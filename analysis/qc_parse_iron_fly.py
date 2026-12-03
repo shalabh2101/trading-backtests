@@ -15,7 +15,8 @@ O.loc[is_call_ex,'cash']=O.loc[is_call_ex,'qty']*O.loc[is_call_ex,'price']*100
 opens=O[O.kind=='open'].groupby('id').time.min()
 def owner(t):
     prior=opens[opens<=t]; return prior.index[-1] if len(prior) else np.nan
-mask=O.id.isna(); O.loc[mask,'id']=O.loc[mask,'time'].map(owner)
+mask=O.id.isna()
+if mask.any(): O.loc[mask,'id']=O.loc[mask,'time'].map(owner).astype(float)
 fee_c=fees_tot/O[O.sec==2].qty.abs().sum()
 O['fee']=np.where((O.sec==2)&(O.typ!=6),O.qty.abs()*fee_c,0)
 print('reconcile: sum cash-fees = %.0f vs account net %.0f (diff = open-position mark/rounding)'%(O.cash.sum()-O.fee.sum(), net))
