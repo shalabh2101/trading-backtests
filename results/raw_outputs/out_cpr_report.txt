@@ -1,0 +1,54 @@
+                                              weeks  trades  puts   win  be_win  avg_win  avg_loss   exp    ci   avgR    ciR  total  worst  maxdd  avg_credit  avg_risk  med_otm  stops
+label                                                                                                                                                                                  
+A base (SPY, rules as written)                  465     234   182  62.8    70.5     45.3    -108.3 -11.8  12.3 -0.033  0.031  -2769   -437   3480        69.2       382     1.05     80
+B +narrow filter                                465     187   143  62.0    70.3     42.1     -99.6 -11.7  12.6 -0.035  0.033  -2195   -354   2571        65.7       379     1.09     65
+B +r1gap filter                                 465     171   127  63.2    70.2     43.6    -102.9 -10.4  13.5 -0.036  0.035  -1774   -354   2309        65.3       386     1.16     58
+B +fomc filter                                  465     195   152  64.6    70.0     43.4    -101.4  -7.8  12.8 -0.019  0.031  -1529   -359   2015        66.5       383     1.07     62
+B +stretch filter                               465     105    80  65.7    70.4     50.7    -120.5  -8.0  20.2 -0.018  0.049   -838   -437   1754        77.1       377     0.87     35
+C all 4 filters                                 465      46    31  63.0    73.1     38.8    -105.6 -14.6  26.6 -0.030  0.063   -670   -354    801        65.0       370     1.09     17
+D base, intraday stop (pessimistic)             465     234   182  44.9    70.1     47.7    -111.7 -40.2  13.4 -0.105  0.034  -9400   -549   9492        69.2       382     1.05    129
+E base, slip 0                                  465     236   182  66.5    68.8     50.1    -110.5  -3.7  12.4 -0.011  0.032   -866   -429   1997        72.6       377     1.06     69
+E base, slip 0.05/leg                           465     229   179  46.3    68.2     43.6     -93.7 -30.1  12.9 -0.080  0.031  -6895   -449   6991        64.5       388     1.05    111
+F base, vol x0.75 of VIX                        465     229   179  60.3    73.5     39.7    -110.3 -19.9  12.9 -0.051  0.031  -4563   -464   4714        60.1       391     1.05     86
+F base, vol x1.00 of VIX                        465     238   182  65.5    68.1     50.1    -107.1  -4.0  11.9 -0.012  0.032   -963   -399   2072        81.3       368     1.06     70
+G no stop (hold to Thu)                         465     234   182  72.2    77.8     45.7    -159.9 -11.4  15.0 -0.032  0.040  -2671   -472   3897        69.2       382     1.05      0
+G no half-close                                 465     234   182  61.5    70.3     47.0    -111.4 -14.0  12.9 -0.038  0.032  -3264   -437   3917        69.2       382     1.05     80
+H benchmark: bull put every week @ 0.94% OTM    465     465   465  62.8    68.5     47.7    -103.7  -8.6   8.3 -0.023  0.022  -4014   -445   4049        69.3       379     1.04    153
+I in-sample 2018-2022                           261     127    98  62.2    71.5     32.2     -80.5 -10.4  11.9 -0.032  0.039  -1323   -261   1429        51.2       301     1.16     43
+I holdout 2023-2026                             204     107    84  63.6    70.2     60.5    -142.6 -13.5  23.1 -0.033  0.049  -1446   -437   2090        90.5       478     0.91     37
+J QQQ base (VIX x1.2 proxy)                     465     234   183  53.8    72.1     34.9     -90.3 -22.9  10.9 -0.077  0.033  -5350   -339   5409        56.4       325     1.42     99
+J QQQ all 4 filters                             465      47    36  51.1    84.2     24.2    -129.3 -50.9  30.3 -0.135  0.078  -2394   -290   2398        65.2       348     1.48     20
+
+By side (base):
+        n   win   exp   total
+side                         
+call   52  46.2 -40.7 -2113.9
+put   182  67.6  -3.6  -655.1
+
+By year $ (base / all-filters / benchmark):
+      A base (SPY, rules as written)  C all 4 filters  H benchmark: bull put every week @ 0.94% OTM
+yr                                                                                                 
+2018                          -178.0             95.0                                        -858.0
+2019                          -199.0            -76.0                                         221.0
+2020                            82.0            -33.0                                        -341.0
+2021                          -166.0           -191.0                                         659.0
+2022                          -863.0           -146.0                                       -1120.0
+2023                          -154.0            118.0                                        -559.0
+2024                         -1177.0            -11.0                                        -625.0
+2025                          -120.0             80.0                                        -482.0
+2026                             4.0           -508.0                                        -910.0
+
+SPY buy-and-hold 2018-01-02..2026-12-01: ~13.4%/yr incl. divs, ~13.1% after div tax (LTCG deferred)
+Sizing (risk f of equity per trade; after-tax = 35% ST rate yearly):
+  A base (SPY, rules as written)         f=0.02  pre-tax CAGR  -1.74%  after-tax  -1.74%  maxDD  17.2% (x2 haircut  34.4%)  halved-return CAGR  -0.87%  MC 1% worst DD  29.3%
+  A base (SPY, rules as written)         f=0.10  pre-tax CAGR  -9.02%  after-tax  -9.02%  maxDD  63.1% (x2 haircut 126.2%)  halved-return CAGR  -4.42%  MC 1% worst DD  83.6%
+  A base (SPY, rules as written)         f=0.25  pre-tax CAGR -23.57%  after-tax -23.57%  maxDD  93.6% (x2 haircut 187.3%)  halved-return CAGR -11.37%  MC 1% worst DD  99.2%
+  C all 4 filters                        f=0.02  pre-tax CAGR  -0.33%  after-tax  -0.36%  maxDD   3.8% (x2 haircut   7.7%)  halved-return CAGR  -0.16%  MC 1% worst DD  10.2%
+  C all 4 filters                        f=0.10  pre-tax CAGR  -1.72%  after-tax  -1.88%  maxDD  18.4% (x2 haircut  36.9%)  halved-return CAGR  -0.83%  MC 1% worst DD  42.2%
+  C all 4 filters                        f=0.25  pre-tax CAGR  -4.73%  after-tax  -5.08%  maxDD  42.3% (x2 haircut  84.5%)  halved-return CAGR  -2.19%  MC 1% worst DD  76.2%
+  D base, intraday stop (pessimistic)    f=0.02  pre-tax CAGR  -5.41%  after-tax  -5.41%  maxDD  39.2% (x2 haircut  78.3%)  halved-return CAGR  -2.73%  MC 1% worst DD  50.0%
+  D base, intraday stop (pessimistic)    f=0.10  pre-tax CAGR -24.93%  after-tax -24.93%  maxDD  92.3% (x2 haircut 184.6%)  halved-return CAGR -13.12%  MC 1% worst DD  97.1%
+  D base, intraday stop (pessimistic)    f=0.25  pre-tax CAGR -53.30%  after-tax -53.30%  maxDD  99.9% (x2 haircut 199.8%)  halved-return CAGR -30.38%  MC 1% worst DD 100.0%
+  J QQQ all 4 filters                    f=0.02  pre-tax CAGR  -1.48%  after-tax  -1.48%  maxDD  12.0% (x2 haircut  24.1%)  halved-return CAGR  -0.74%  MC 1% worst DD  20.7%
+  J QQQ all 4 filters                    f=0.10  pre-tax CAGR  -7.37%  after-tax  -7.37%  maxDD  48.3% (x2 haircut  96.5%)  halved-return CAGR  -3.69%  MC 1% worst DD  69.5%
+  J QQQ all 4 filters                    f=0.25  pre-tax CAGR -18.29%  after-tax -18.29%  maxDD  82.5% (x2 haircut 164.9%)  halved-return CAGR  -9.20%  MC 1% worst DD  95.6%

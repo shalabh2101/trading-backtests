@@ -1,0 +1,3 @@
+pure: no stops/regime/filters, top15/out30    trades 412 CAGR 16.2% after-tax 11.8% maxDD 52.5% held 14.1 %ST 96
+pure 12-1, no stops/regime/filters            trades 289 CAGR 11.3% after-tax 7.5% maxDD 54.8% held 14.7 %ST 92
+pure + regime only                            trades 316 CAGR 12.1% after-tax 8.1% maxDD 51.4% held 11.2 %ST 95

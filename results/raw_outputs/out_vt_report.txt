@@ -1,0 +1,26 @@
+                                                                  cagr_pre_tax  cagr_after_tax   vol  ret_per_vol  maxdd  mc1_dd  avg_invested  turnover/yr    kill20
+period                label                                                                                                                                          
+full 2008-08..2026-11 SPY buy-and-hold                                   11.84           11.45  19.8         0.58   46.5    56.5            99         0.07  breached
+                      SPY vol-target 17% only (no trend)                 10.78            9.13  16.0         0.57   34.0    51.0            90         0.55  breached
+                      SPY vol-target 12% only (no trend)                  9.62            7.75  13.3         0.58   28.2    45.0            80         0.88  breached
+                      SPY 200d trend only (no vol target)                 9.95            7.69  12.8         0.60   27.6    45.0            79         1.54  breached
+                      SPY/GLD risk-budget 17%, trend                      9.37            7.17  10.1         0.71   16.2    36.3            76         2.67        ok
+                      SPY/GLD risk-budget 12%, trend                      7.53            5.74   8.1         0.71   11.7    31.4            62         2.13        ok
+                      SPY/GLD risk-budget 17%, no trend                  10.40            8.35  11.6         0.72   19.7    42.4            94         1.08        ok
+                      SPY/GLD rotate best trending, vol 17%              11.42            8.13  14.7         0.56   24.7    53.6            87         5.07  breached
+                      SPY/GLD/TLT risk-budget 17%, trend                  7.56            5.56   8.2         0.68   12.5    32.4            71         3.02        ok
+                      SPY/QQQ/GLD/TLT risk-budget 17%, trend              8.81            6.63   9.0         0.74   13.4    31.8            74         2.95        ok
+                      SPY/GLD risk-budget 17%, 20d vol                    9.84            6.89  10.5         0.66   16.4    38.9            78         3.80        ok
+                      SPY/GLD risk-budget 17%, trend, cost 20bps          8.93            6.85  10.1         0.68   16.5    37.1            76         2.67        ok
+holdout 2018..2026    SPY buy-and-hold                                   12.89           12.56  19.1         0.66   34.0    50.3            99         0.12  breached
+                      SPY vol-target 17% only (no trend)                  9.93            8.66  17.3         0.50   34.0    50.9            90         0.69  breached
+                      SPY vol-target 12% only (no trend)                  8.82            7.13  14.2         0.50   28.2    47.0            79         1.09  breached
+                      SPY 200d trend only (no vol target)                 7.47            5.71  13.2         0.43   27.1    47.8            79         2.26  breached
+                      SPY/GLD risk-budget 17%, trend                      8.86            6.75  10.9         0.62   16.2    35.3            78         3.35        ok
+                      SPY/GLD risk-budget 12%, trend                      7.39            5.61   8.8         0.64   11.5    30.2            64         2.66        ok
+                      SPY/GLD risk-budget 17%, no trend                  11.27            9.05  12.6         0.72   19.7    36.2            95         1.25        ok
+                      SPY/GLD rotate best trending, vol 17%              10.45            7.41  15.8         0.47   21.7    48.7            87         5.71  breached
+                      SPY/GLD/TLT risk-budget 17%, trend                  6.66            4.79   8.9         0.54   12.4    33.7            69         3.53        ok
+                      SPY/QQQ/GLD/TLT risk-budget 17%, trend              7.74            5.77   9.7         0.60   13.4    33.0            70         3.28        ok
+                      SPY/GLD risk-budget 17%, 20d vol                    9.22            6.45  11.1         0.58   16.4    35.9            80         4.42        ok
+                      SPY/GLD risk-budget 17%, trend, cost 20bps          8.32            6.35  10.9         0.58   16.5    36.4            78         3.35        ok

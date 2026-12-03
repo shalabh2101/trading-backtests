@@ -1,0 +1,96 @@
+# Backtest learnings (living doc)
+
+*Started 2026-12-02. Updated after every batch of results. Pulls together the YouTube-strategy backtests (batch 1, items 1–8), the QuantConnect real-price confirmations, and the earlier tests (CAR/DMA, ETF trend, S3/S8/S9 premium, condition map). The per-strategy numbers live on each Strategy Library card. This doc is about **why** they failed and **what changes because of it**.*
+
+## Scoreboard so far
+- **Nothing has beaten SPY after tax** in Sam's cash account: 0 of 7 YouTube strategies tested, plus 0 of 3 earlier strategies.
+- **Closest calls:**
+  - Pure momentum: beat SPY before tax (16.2% vs 13.7%), lost after tax (11.8%), with a 52% drawdown.
+  - High-VIX iron condors (S9, model-priced): positive, but only about 20 independent trades.
+  - SPY + gold at equal risk: better return per unit of risk than SPY, but a lower return.
+
+## The 12 lessons
+
+**1. If you can't name who pays you, there's probably no edge.**
+The indicator-first ideas (CPR + Supertrend, 50-EMA pullback, VCP proxy, 400-DMA, CAR/DMA) all failed. Only ideas with a known payer came close: momentum (crash-risk premium) and selling premium after VIX spikes (volatility risk premium).
+→ *Rule:* every queued strategy must state its counterparty and why they keep paying before it's tested.
+
+**2. Bearish premium on SPY/QQQ loses in an up-drifting market.**
+Bear-call side of CPR: −$21 per spread on real prices (puts −$3). S8 call spreads: negative in every variant. The condition map found QQQ call spreads lose in almost every condition since 2017.
+→ *Rule:* no standalone directional short calls or call spreads on indexes. Call wings only inside a neutral structure.
+
+**3. Tight stops on short-dated short premium turn noise into losses.**
+2DTE iron butterfly on real prices: trades with no stop hit averaged +$185; one side stopped −$71; both sides −$480. The stop fired on 74% of trades. CPR: 134 of 332 trades stopped.
+→ *Working rule (pending the no-stop run):* define risk with wings, not stops, on short-dated premium. If a stop is used, size on the worst case where both sides lose.
+
+**4. Win rate means nothing without the break-even win rate.**
+Every credit strategy "won" 57–67% of the time and still lost, because it needed 63–70%. The guests quote win rates; the payoff ratio decides.
+→ *Rule:* always report win rate next to break-even win rate.
+
+**5. Tax and turnover are the biggest single hurdle.**
+Momentum: 99% of gains short-term; 16.2% before tax became 11.8% after. Swing strategies hold 26–76 days, so everything is taxed at the short-term rate.
+→ *Rules:*
+- An active stock strategy needs roughly a 4–5 pt/yr pre-tax edge over SPY to break even after tax.
+- For options, check Section 1256 (SPX/XSP options: 60% long-term) before SPY.
+
+**6. Trend and regime filters reduce risk; they don't add return.**
+- Momentum regime filter: cut drawdown, cost about 3 pt/yr.
+- Vol-target trend rule: cost 1–3 pt/yr.
+- 400-DMA switch: tied constant exposure.
+- Earlier ETF trend test: same pattern.
+→ *Rule:* judge a regime filter only on drawdown and kill-switch survival, never as a source of return.
+
+**7. A signal must survive a real bear market.**
+The 400-DMA "buy near the average" signal was excellent in 2009–26 and inverted in 2001–08 (−6.5% over the next 12 months, negative 62% of the time).
+→ *Rule:* test across at least 2000–02 or 2008 wherever data allows. A post-2009-only result is "unproven", not "passed".
+
+**8. Strategies built on Indian options don't transfer to SPY.**
+Indian weekly index options had richer premiums and more retail buyers. SPY options are the world's deepest and most efficiently priced market. CPR and the 2DTE straddle both failed in the US.
+→ *Rule:* Indian options-selling strategies get Low prior unless they state a mechanism that also exists in US markets.
+
+**9. Discretionary methods can't be backtested, only their mechanical skeleton.**
+VCP and harmonic/demand-zone setups lose as mechanical proxies. That proves the skeleton has no edge, not that the trader has none.
+→ *Rule:* a strategy with judgment steps is "not testable" for the automated system until the judgment is written as rules.
+
+**10. Model-priced options tests screen; real prices decide.**
+- CPR: the proxy said −$11.8; real prices −$9.2. Close.
+- 2DTE: the proxy said −$79; real prices −$19.5. Right sign, 4× too pessimistic; short-dated IV is richer than VIX × 0.85.
+→ *Rule:* the proxy can reject an idea. Any option strategy that might be adopted, or that's near break-even, must be confirmed in QuantConnect.
+
+**11. Diversification is the one "free lunch" found.**
+SPY + GLD at equal risk with no trend rule: 8.4% after tax with a ~20% max drawdown, against SPY's 11.5% and 46%.
+→ This is a Bucket 1 allocation question for the quarterly portfolio review, not a trading strategy.
+
+**12. Claimed results need a haircut.**
+Every guest claim tested has come in far below its claim (CPR claimed ~70% profitable weeks; real prices gave 57% winning trades and a loss). Published edges also decay (McLean & Pontiff: 58% lower after publication).
+→ *Rule:* halve claimed returns before comparing them with SPY, and treat unverified claims as hypotheses.
+
+## Screen for new YouTube strategies (before they enter the queue)
+Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
+1. Counterparty named (risk premium, behavioural, or forced flow)?
+2. The mechanism exists in US markets, not just India?
+3. Fully rule-based (no "price-action common sense")?
+4. Holds over a year, or uses 1256 contracts? If not, it needs a 4–5 pt pre-tax edge.
+5. Not a directional short call on an index?
+6. If it sells short-dated premium, risk is defined by wings rather than tight stops?
+7. Testable across a bear market with available data?
+
+## Data and engine traps (process)
+- **Robinhood:**
+  - Dividend-adjusted series is wrong (AAPL +13%/yr); use split-adjusted plus known yields.
+  - Hourly history goes back less than a year.
+  - About 140 delisted S&P names are missing.
+  - About 40k bars per response.
+- **QuantConnect:**
+  - Send spreads as one combo order (separate legs get naked-margin errors).
+  - Turn off early assignment.
+  - Exercise records carry the strike as "price".
+  - The free tier can't write to the Object Store.
+  - The last 90 days are held back.
+  - Rebuild trades from the orders and reconcile to account equity.
+
+## Open questions (update as results arrive)
+- 2DTE butterfly without stops: does removing the stop flip it positive?
+- Monthly SPY iron butterfly (Cboe BFLY rules), with the VIX filter and with tastytrade management: is there a real volatility risk premium at 30–45 days?
+- Momentum in QuantConnect with delisted stocks included and daily bars: does the pre-tax edge survive? This also checks Claude's own backtester.
+- Value + insider buying with point-in-time fundamentals in QuantConnect.

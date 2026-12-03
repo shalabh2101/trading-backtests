@@ -1,0 +1,46 @@
+# trading-backtests
+
+Sam's backtests of trading strategies mined from YouTube (Face2Face episodes) and other sources. Each test is judged against **SPY buy-and-hold after tax**, in a Robinhood cash account (no margin, no naked options, −20% kill switch).
+
+- **Source of each strategy:** the YouTube Strategy Library in Notion, fed by the YouTube pipeline.
+- **Why things failed, and the rules that follow:** [`LEARNINGS.md`](LEARNINGS.md). Read this first.
+
+## Results so far
+
+| # | Strategy | What was tested | Engine | Verdict | Key number |
+|---|---|---|---|---|---|
+| 1 | Weekly CPR + Supertrend credit spread (Vineet Mehra) | Full rules, SPY | QuantConnect, real option prices | **Failed** | −$9.16 ± 9.01 per spread; 57% wins vs 63% needed |
+| 2 | Monthly stock momentum, top 15 / out at 30 (Saddam Shaik) | Full rules, point-in-time S&P 500 | Local engine, weekly Robinhood data | **Failed** | 4.0%/yr after tax vs SPY 13.4%; pure momentum 11.8% after tax |
+| 3 | Value + insider buying (Aditya Sood) | Not tested | — | Candidate | Needs point-in-time fundamentals |
+| 4 | Vol-targeted SPY/GLD/TLT rotation (Souvik Das) | Full rules, unlevered | Local engine, daily ETF data 2007–26 | **Failed** | Best 8.35% after tax vs SPY 11.45% |
+| 5 | Volume spike + 50-EMA pullback (Shiv Singh) | Screen + pullback only (harmonic "D" not tested) | Local engine, daily 2021–26 | **Failed** | +0.003R per trade, −1.2%/yr |
+| 6 | Stage-2 / tight-base breakout (Leoš Mikulka) | Mechanical proxy | Local engine, daily 2021–26 | **Failed** | −0.115R per trade, −4.7%/yr |
+| 7 | 400-DMA switch (Rohit Yadav) | Exposure switch only (strangle not tested) | Local engine, daily SPY 2001–26 | **Failed** | Ties constant exposure; inverts in 2001–08 |
+| 8 | 2DTE ATM straddle as SPY iron butterfly (Kirubakaran) | With 100% stop per side | QuantConnect, real option prices | **Failed** (no-stop run pending) | −$19.49 ± 18.00 per butterfly |
+| — | Monthly SPY iron butterfly (Cboe BFLY rules) ± VIX filter / tastytrade management | Added by Claude | QuantConnect | Queued | — |
+
+## Layout
+
+| Folder | Contents |
+|---|---|
+| `quantconnect/` | Algorithms to paste into QuantConnect (`main.py`). Real SPY minute data and option quotes. Settings in the Parameters panel (variant flags are documented at the top of each file). |
+| `local_engine/` | Python backtests run in Claude's workspace on Robinhood data. Daily/weekly bars; options are model-priced (Black-Scholes from VIX). |
+| `analysis/` | Parsers that rebuild trade-level P&L from a QuantConnect backtest JSON and reconcile it to account equity. |
+| `results/` | Write-ups, trade CSVs from QuantConnect runs, and raw text output of the local runs. |
+| `docs/DATA.md` | Where the data came from, and the data traps found. |
+
+## Method rules (apply to every test)
+
+1. A backtest is an admission ticket, not a report card. Prefer structural variants over parameter tuning.
+2. Always include costs. Options fill at bid/ask; stocks pay 5–10 bps per side.
+3. Judge by expectancy after costs, with win rate shown next to the break-even win rate.
+4. Use 100+ trades or 5+ years, a holdout period, and a full bear market where data allows.
+5. Monte Carlo the trade sequence; the worst-1% drawdown must survive the −20% kill switch.
+6. Compare after-tax: 35% short-term, 21.4% long-term (NJ included). SPX/XSP options are taxed 60/40 under Section 1256.
+
+## How to run a QuantConnect test
+
+1. In QuantConnect, create a new Python algorithm and paste the file into `main.py`.
+2. Set parameters (e.g. `start_year`, `use_stop`, `vix_filter`) in the Parameters panel.
+3. Run, then download the backtest JSON.
+4. Rebuild trades with `analysis/qc_parse_iron_fly.py <backtest.json> <out.csv>` (or `qc_parse_cpr.py`).

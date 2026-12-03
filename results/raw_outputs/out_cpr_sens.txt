@@ -1,0 +1,8 @@
+                             trades   win  be_win   exp    ci   avgR  total  maxdd
+label                                                                             
+best case: vol x1.0, slip 0     240  67.1    65.8   2.2  12.3  0.007    521   1345
+best + all filters               47  72.3    68.3   6.3  24.4  0.038    298    410
+flat skew (slope 0)             236  62.3    69.0 -10.5  12.6 -0.030  -2487   3151
+steep skew (slope 12)           232  62.5    72.8 -16.3  13.0 -0.043  -3786   4474
+vol x1.15, slip 0.01            240  68.3    64.9   5.6  11.9  0.015   1351   1117
+puts only base, best case       182  72.0    66.0   9.3  12.7  0.027   1689    638
