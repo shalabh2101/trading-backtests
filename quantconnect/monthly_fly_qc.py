@@ -37,6 +37,7 @@ class MonthlyIronFly(QCAlgorithm):
         self.profit_take = float(p("profit_take", 0.25 if self.mode == "tasty" else 0))   # 0 = off
         self.exit_dte = int(p("exit_dte", 21 if self.mode == "tasty" else 0))             # 0 = hold to expiry
         self.risk_pct = float(p("risk_pct", 0.02))       # max loss per fly-position as % of equity
+        self.option_res = p("option_res", "minute")      # minute | hour  (hour runs much faster; fine for monthly trades)
 
         self.set_start_date(self.start_year, 1, 1)
         if self.end_year >= 2026:
@@ -56,7 +57,7 @@ class MonthlyIronFly(QCAlgorithm):
         eq = self.add_equity("SPY", Resolution.MINUTE)
         eq.set_data_normalization_mode(DataNormalizationMode.RAW)
         self.spy = eq.symbol
-        opt = self.add_option("SPY", Resolution.MINUTE)
+        opt = self.add_option("SPY", Resolution.HOUR if self.option_res == "hour" else Resolution.MINUTE)
         opt.set_filter(lambda u: u.standards_only().strikes(-60, 60).expiration(0, 70))
         opt.set_option_assignment_model(NullOptionAssignmentModel())
         self.opt_sym = opt.symbol
@@ -70,8 +71,11 @@ class MonthlyIronFly(QCAlgorithm):
         self.want_entry = False
         self.first_day_done = False
 
-        self.schedule.on(self.date_rules.every_day(self.spy), self.time_rules.before_market_close(self.spy, 10), self.daily_exit)
-        self.schedule.on(self.date_rules.every_day(self.spy), self.time_rules.before_market_close(self.spy, 9), self.daily_entry)
+        # with hourly option data the next quote after 15:51 would be the 16:00 bar (market closed),
+        # so in hour mode exit at 14:55 and enter on the 15:00 bar instead
+        ex_min, en_min = (65, 64) if self.option_res == "hour" else (10, 9)
+        self.schedule.on(self.date_rules.every_day(self.spy), self.time_rules.before_market_close(self.spy, ex_min), self.daily_exit)
+        self.schedule.on(self.date_rules.every_day(self.spy), self.time_rules.before_market_close(self.spy, en_min), self.daily_entry)
         if self.profit_take > 0:
             self.schedule.on(self.date_rules.every_day(self.spy), self.time_rules.every(timedelta(minutes=15)), self.check_profit)
 
@@ -94,9 +98,10 @@ class MonthlyIronFly(QCAlgorithm):
             return True
         c = h["close"].values[-252:]
         cur = c[-1]
-        if self.vix_mode == "median":
-            return cur >= sorted(c)[len(c) // 2]
-        return cur >= c.min() + 0.5 * (c.max() - c.min())
+        thr = sorted(c)[len(c) // 2] if self.vix_mode == "median" else c.min() + 0.5 * (c.max() - c.min())
+        ok = cur >= thr
+        self.log(f"{self.time.date()} VIX {cur:.1f} vs {self.vix_mode} threshold {thr:.1f} -> {'TRADE' if ok else 'skip'}")
+        return ok
 
     def is_monthly_expiry_day(self, chain):
         today = self.time.date()
