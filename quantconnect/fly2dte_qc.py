@@ -50,6 +50,14 @@ class TwoDteIronFly(QCAlgorithm):
             self.set_end_date(self.end_year, 12, 31)
         self.set_cash(100000)
 
+        # Turn off simulated early assignment on EVERY option contract. Setting it only on the canonical
+
+        # option (opt.set_option_assignment_model) does not reach individual contracts - runs still showed
+
+        # 'Simulated option assignment before expiration', which broke the hedges.
+
+        self.add_security_initializer(self.no_early_assignment)
+
         eq = self.add_equity("SPY", Resolution.MINUTE)
         eq.set_data_normalization_mode(DataNormalizationMode.RAW)
         self.spy = eq.symbol
@@ -70,6 +78,10 @@ class TwoDteIronFly(QCAlgorithm):
                          self.time_rules.every(timedelta(minutes=self.check_min)), self.manage)
         self.schedule.on(self.date_rules.every_day(self.spy),
                          self.time_rules.before_market_close(self.spy, 10), self.expiry_exit)
+
+    def no_early_assignment(self, security):
+        if security.type == SecurityType.OPTION:
+            security.set_option_assignment_model(NullOptionAssignmentModel())
 
     # ---------- helpers ----------
     def skip(self, why):

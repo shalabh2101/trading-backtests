@@ -7,6 +7,10 @@ O=O[O.status==3].copy()
 m=O.tag.str.extract(r'^T(\d+) (open|close) (\w+) ?(.*)'); O['id']=m[0].astype(float); O['kind']=m[1]; O['side']=m[2]; O['why']=m[3]
 O['mult']=np.where(O.sec==2,100,1)
 O['cash']=-(O.qty*O.price*O.mult)
+# Exercise/assignment rows carry the STRIKE as price. For puts, -(qty*K*100) is the stock cash flow;
+# for calls the stock moves the other way (short call assigned -> sell stock at K), so flip the sign.
+is_call_ex=(O.typ==6)&(O.price>0)&O.sym.str.contains(r'\d{6}C\d{8}$')
+O.loc[is_call_ex,'cash']=O.loc[is_call_ex,'qty']*O.loc[is_call_ex,'price']*100
 # exercise rows and stock clean-ups -> attach to the trade whose expiry is nearest before/at them
 opens=O[O.kind=='open'].groupby('id').time.min()
 def owner(t):
@@ -35,5 +39,9 @@ print(pd.DataFrame([s(T,'ALL'),s(T[T.entry.dt.year<=2021],'2018-21'),s(T[T.entry
 print('stops per trade:',T.stops.value_counts().sort_index().to_dict(),' avg $/fly by stops:',T.groupby('stops').per_fly.mean().round(0).to_dict())
 print('P&L $ by year:',T.groupby(T.entry.dt.year).pnl.sum().round().to_dict())
 print('avg credit/fly $%.0f, wing $%.1f, credit/wing %.2f, fees per fly RT ~$%.2f'%(100*T.credit.mean(),T.wing.mean(),(T.credit/T.wing).mean(),8*fee_c))
-print('worst 3:',T.nsmallest(3,'per_fly')[['entry','per_fly','R_exp','R_worst']].round(2).to_string())
+print('worst 3:',T.nsmallest(3,'per_fly')[['entry','per_fly','R_exp','R_worst']].to_string())
+asg=O[O.tag.str.contains('Simulated option assignment',na=False)].id.dropna().astype(int).unique()
+T['early_assigned']=T.id.isin(asg)
+print('trades hit by simulated early assignment:',int(T.early_assigned.sum()),' their total $:',round(T[T.early_assigned].pnl.sum()))
+x=T[~T.early_assigned]; print('excluding them (biased, for reference only): n=%d exp/fly %.2f'%(len(x),x.per_fly.mean()))
 T.to_csv(sys.argv[2],index=False)

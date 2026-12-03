@@ -19,9 +19,15 @@ The indicator-first ideas (CPR + Supertrend, 50-EMA pullback, VCP proxy, 400-DMA
 Bear-call side of CPR: −$21 per spread on real prices (puts −$3). S8 call spreads: negative in every variant. The condition map found QQQ call spreads lose in almost every condition since 2017.
 → *Rule:* no standalone directional short calls or call spreads on indexes. Call wings only inside a neutral structure.
 
-**3. Tight stops on short-dated short premium turn noise into losses.**
-2DTE iron butterfly on real prices: trades with no stop hit averaged +$185; one side stopped −$71; both sides −$480. The stop fired on 74% of trades. CPR: 134 of 332 trades stopped.
-→ *Working rule (pending the no-stop run):* define risk with wings, not stops, on short-dated premium. If a stop is used, size on the worst case where both sides lose.
+**3. A stop can't be judged by splitting trades into "stopped" and "not stopped". (Corrected 2026-12-03.)**
+First reading: in the 2DTE butterfly, trades with no stop hit averaged +$185 and stopped ones lost, so I blamed the stop. That was **hindsight selection**: the trades where no stop fired were, by definition, the calm weeks.
+The real test, rerunning **without** the stop, was worse:
+- No stop: **−$40.82 ± $35.08 per butterfly** (48.1% wins vs 55.7% needed).
+- With stop: −$19.61.
+The 2-day ATM structure itself has negative expectancy on SPY. The stop was cutting losers short, not causing them.
+→ *Rules:*
+- Test a stop only by rerunning with and without it, never by comparing stopped and unstopped trades.
+- Prefer wings for defined risk, but they don't create an edge.
 
 **4. Win rate means nothing without the break-even win rate.**
 Every credit strategy "won" 57–67% of the time and still lost, because it needed 63–70%. The guests quote win rates; the payoff ratio decides.
@@ -83,14 +89,14 @@ Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
   - About 40k bars per response.
 - **QuantConnect:**
   - Send spreads as one combo order (separate legs get naked-margin errors).
-  - Turn off early assignment.
+  - Turn off early assignment **on every contract** with `add_security_initializer`. Setting it on the canonical option doesn't reach individual contracts.
   - Exercise records carry the strike as "price".
   - The free tier can't write to the Object Store.
   - The last 90 days are held back.
   - Rebuild trades from the orders and reconcile to account equity.
 
 ## Open questions (update as results arrive)
-- 2DTE butterfly without stops: does removing the stop flip it positive?
+- ~~2DTE butterfly without stops~~ **Answered:** worse (−$40.82 per butterfly). Item 8 is closed as Failed.
 - Monthly SPY iron butterfly (Cboe BFLY rules), with the VIX filter and with tastytrade management: is there a real volatility risk premium at 30–45 days?
 - Momentum in QuantConnect with delisted stocks included and daily bars: does the pre-tax edge survive? This also checks Claude's own backtester.
 - Value + insider buying with point-in-time fundamentals in QuantConnect.

@@ -58,6 +58,14 @@ class CprCreditSpread(QCAlgorithm):
             self.set_end_date(self.end_year, 12, 31)
         self.set_cash(100000)
 
+        # Turn off simulated early assignment on EVERY option contract. Setting it only on the canonical
+
+        # option (opt.set_option_assignment_model) does not reach individual contracts - runs still showed
+
+        # 'Simulated option assignment before expiration', which broke the hedges.
+
+        self.add_security_initializer(self.no_early_assignment)
+
         eq = self.add_equity(self.ticker, Resolution.MINUTE)
         eq.set_data_normalization_mode(DataNormalizationMode.RAW)   # strikes must match raw prices
         self.spy = eq.symbol
@@ -92,6 +100,10 @@ class CprCreditSpread(QCAlgorithm):
 
         self.schedule.on(self.date_rules.every_day(self.spy), self.time_rules.every(timedelta(minutes=15)), self.manage)
         self.schedule.on(self.date_rules.every_day(self.spy), self.time_rules.before_market_close(self.spy, 15), self.expiry_exit)   # handles half-days
+
+    def no_early_assignment(self, security):
+        if security.type == SecurityType.OPTION:
+            security.set_option_assignment_model(NullOptionAssignmentModel())
 
     # ---------------- weekly levels + signal ----------------
     def on_hour(self, sender, bar):
