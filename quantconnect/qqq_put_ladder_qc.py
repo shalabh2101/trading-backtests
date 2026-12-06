@@ -34,6 +34,17 @@ Paste into main.py of a new Python algorithm. Change settings in the Parameters 
 Results print in the Logs tab: summary block + trades CSV. Send the backtest JSON for the trade rebuild.
 """
 
+# =====================================================================================
+#  WHICH RUN?  Change ONLY these two lines, then press Backtest.
+#     Run A : both False            (30 delta, 30 days, with stop)
+#     Run B : RUN_B = True          (15 delta, 90 days, with stop)
+#     Run C : RUN_C = True          (30 delta, 30 days, NO stop)
+#  Only one of them should be True at a time.
+# =====================================================================================
+RUN_B = True
+RUN_C = False
+# =====================================================================================
+
 RATES = {2016: 0.005, 2017: 0.01, 2018: 0.02, 2019: 0.02, 2020: 0.005, 2021: 0.001,
          2022: 0.02, 2023: 0.05, 2024: 0.05, 2025: 0.043, 2026: 0.038}
 
@@ -86,6 +97,13 @@ class QQQPutLadder(QCAlgorithm):
         self.kill_dd = float(p("kill_dd", 0))
         self.option_res = p("option_res", "minute")     # minute | hour (hour = faster, optimistic fills)
         self.weeklies = int(p("weeklies", 0))           # 1 = include weekly expiries (slower)
+
+        # the switches at the top of the file override the defaults above
+        if RUN_B:
+            self.delta, self.target_dte = 0.15, 90
+        if RUN_C:
+            self.use_stop = 0
+        self.run_name = "B" if RUN_B else ("C" if RUN_C else "A")
 
         self.n_tranches = max(1, math.ceil(self.target_dte / 7)) if self.ladder else 1
 
@@ -267,7 +285,7 @@ class QQQPutLadder(QCAlgorithm):
 
     # ---------- summary ----------
     def on_end_of_algorithm(self):
-        self.log(f"===== QQQ PUT LADDER SUMMARY ===== delta={self.delta} dte={self.target_dte} ladder={self.ladder} "
+        self.log(f"===== QQQ PUT LADDER SUMMARY ===== RUN {self.run_name} delta={self.delta} dte={self.target_dte} ladder={self.ladder} "
                  f"n_tranches={self.n_tranches} wing={self.wing_pct} stop={self.use_stop}x{self.stop_mult} "
                  f"profit_take={self.profit_take} book_risk={self.book_risk} vix_max={self.vix_max} "
                  f"trend={self.trend_filter} kill={self.kill_dd} res={self.option_res} halted={self.halted}")
