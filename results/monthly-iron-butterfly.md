@@ -8,6 +8,7 @@ Trades are rebuilt with `analysis/qc_parse_iron_fly.py` and reconcile to account
 |---|---|---|---|---|---|---|---|
 | A | BFLY rules: roll on the monthly expiry day, ATM short, 5% wings, hold to expiry | 94 | 40.4 (48.0) | **−94.34 ± 153.98** | −0.152 ± 0.176 | −19.8% (−2.5%/yr) | 22.8% |
 | B | A + VIX filter (VIX ≥ its 1-year median), **hourly data** | 54 | 50.0 (42.8) | **+97.82 ± 228.28** | +0.026 ± 0.247 | −3.0% (−0.35%/yr) | 11.1% |
+| A-hour | A on hourly data (same entry/exit times as B) | 95 | 50.5 (47.9) | +33.36 ± 156.84 | −0.010 ± 0.162 | −7.0% (−0.83%/yr) | 15.9% |
 | C | tastytrade: ~45 DTE entry, 25% profit take, close at 21 DTE | — | — | — | — | — | — |
 | D | C + VIX filter | — | — | — | — | — | — |
 
@@ -32,3 +33,21 @@ Trades are rebuilt with `analysis/qc_parse_iron_fly.py` and reconcile to account
   - So most of B's improvement comes from **execution timing** (hourly data: exit 14:55 and enter on the 15:00 bar, versus minute data at 15:50/15:51), not from the VIX filter.
   - That gap (~0.16R) shows how sensitive monthly butterfly results are to execution details. It's itself a warning against trusting small edges.
 - **To isolate the filter:** rerun A on hourly data (`option_res=hour`, `vix_filter=0`). This is now "run A-hour".
+
+**Run A-hour (isolating the filter), 2026-12-06:**
+
+| Slice (hourly data) | Trades | Avg R (95% CI) | $/butterfly |
+|---|---|---|---|
+| A-hour, all months | 95 | −0.010 ± 0.162 | +33 |
+| A-hour, months the filter traded | 54 | +0.007 ± 0.249 | +81 |
+| A-hour, months the filter skipped | 41 | −0.032 ± 0.185 | −29 |
+| B (filter on) | 54 | +0.026 ± 0.247 | +98 |
+
+- **The VIX filter adds about +0.04R per trade**, well inside the noise. Not a real effect on this sample.
+- **Hourly data reads about +0.09R per trade better than minute data** on the same months (94 matched months, correlation 0.97). Hourly fills use quotes up to an hour stale, so treat the hourly numbers as **optimistic**. Minute data is the reference.
+- **Verdict for the monthly butterfly (BFLY rules ± VIX filter): no edge.**
+  - Minute data: −0.15R per trade.
+  - Hourly data: about 0R.
+  - The filter makes no measurable difference.
+  - None of these beats SPY or justifies a trading lane.
+- Remaining: tastytrade management (C, D), run on **minute** data to avoid the hourly optimism.
