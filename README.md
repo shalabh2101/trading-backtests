@@ -17,7 +17,7 @@ Sam's backtests of trading strategies mined from YouTube (Face2Face episodes) an
 | 6 | Stage-2 / tight-base breakout (Leoš Mikulka) | Mechanical proxy | Local engine, daily 2021–26 | **Failed** | −0.115R per trade, −4.7%/yr |
 | 7 | 400-DMA switch (Rohit Yadav) | Exposure switch only (strangle not tested) | Local engine, daily SPY 2001–26 | **Failed** | Ties constant exposure; inverts in 2001–08 |
 | 8 | 2DTE ATM straddle as SPY iron butterfly (Kirubakaran) | With and without the 100% stop | QuantConnect, real option prices | **Failed** | −$19.61/butterfly with stop; −$40.82 without |
-| — | Monthly SPY iron butterfly (Cboe BFLY rules) ± VIX filter / tastytrade management | Added by Claude | QuantConnect | Queued | — |
+| — | Monthly SPY iron butterfly (Cboe BFLY rules) ± VIX filter / tastytrade management | Added by Claude | QuantConnect, real option prices | **Failed** | −0.15R/trade (Cboe rules); filter ≈ no change; tastytrade −0.28R |
 
 ## Layout
 

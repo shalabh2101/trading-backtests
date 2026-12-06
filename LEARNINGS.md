@@ -29,6 +29,11 @@ The 2-day ATM structure itself has negative expectancy on SPY. The stop was cutt
 - Test a stop only by rerunning with and without it, never by comparing stopped and unstopped trades.
 - Prefer wings for defined risk, but they don't create an edge.
 
+**3b. Early management can destroy a premium structure. (Added 2026-12-06.)**
+Monthly SPY iron butterfly with tastytrade management (in at ~45 days, out at 21 days or 25% profit): **−0.278R ± 0.091 per trade**, 29% wins against 68% needed, losses in every year. Holding the same structure to expiry: −0.15R (minute data).
+An at-the-money butterfly's time decay comes in the last weeks; exiting at 21 days keeps the movement risk, gives up the decay, and pays the bid/ask on 8 legs instead of 4.
+→ *Rule:* a management rule (profit target, time exit) is a structural change and must be backtested on its own, never assumed to "reduce risk".
+
 **4. Win rate means nothing without the break-even win rate.**
 Every credit strategy "won" 57–67% of the time and still lost, because it needed 63–70%. The guests quote win rates; the payoff ratio decides.
 → *Rule:* always report win rate next to break-even win rate.
@@ -97,6 +102,6 @@ Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
 
 ## Open questions (update as results arrive)
 - ~~2DTE butterfly without stops~~ **Answered:** worse (−$40.82 per butterfly). Item 8 is closed as Failed.
-- Monthly SPY iron butterfly (Cboe BFLY rules), with the VIX filter and with tastytrade management: is there a real volatility risk premium at 30–45 days?
+- ~~Monthly SPY iron butterfly~~ **Answered:** no edge in any variant (Cboe rules −0.15R, VIX filter no change, tastytrade management −0.28R). Closed as Failed.
 - Momentum in QuantConnect with delisted stocks included and daily bars: does the pre-tax edge survive? This also checks Claude's own backtester.
 - Value + insider buying with point-in-time fundamentals in QuantConnect.

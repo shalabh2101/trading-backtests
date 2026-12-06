@@ -9,8 +9,8 @@ Trades are rebuilt with `analysis/qc_parse_iron_fly.py` and reconcile to account
 | A | BFLY rules: roll on the monthly expiry day, ATM short, 5% wings, hold to expiry | 94 | 40.4 (48.0) | **−94.34 ± 153.98** | −0.152 ± 0.176 | −19.8% (−2.5%/yr) | 22.8% |
 | B | A + VIX filter (VIX ≥ its 1-year median), **hourly data** | 54 | 50.0 (42.8) | **+97.82 ± 228.28** | +0.026 ± 0.247 | −3.0% (−0.35%/yr) | 11.1% |
 | A-hour | A on hourly data (same entry/exit times as B) | 95 | 50.5 (47.9) | +33.36 ± 156.84 | −0.010 ± 0.162 | −7.0% (−0.83%/yr) | 15.9% |
-| C | tastytrade: ~45 DTE entry, 25% profit take, close at 21 DTE | — | — | — | — | — | — |
-| D | C + VIX filter | — | — | — | — | — | — |
+| C | tastytrade: ~45 DTE entry, 25% profit take, close at 21 DTE (minute data) | 97 | 28.9 (68.1) | **−211.52 ± 66.01** | −0.278 ± 0.091 | −37.3% (−5.2%/yr) | 37.3% |
+| D | C + VIX filter | — | — | — | — | — | — | **Not run**: the filter adds ~0.04R and C is −0.28R ± 0.09, so it can't rescue C |
 
 **Run A detail:**
 - Average credit $1,192 per butterfly on a $21 wing (credit is 56% of the wing).
@@ -51,3 +51,18 @@ Trades are rebuilt with `analysis/qc_parse_iron_fly.py` and reconcile to account
   - The filter makes no measurable difference.
   - None of these beats SPY or justifies a trading lane.
 - Remaining: tastytrade management (C, D), run on **minute** data to avoid the hourly optimism.
+
+**Run C detail (2026-12-06):**
+- Exits: 92 at 21 days left, 5 at the 25% profit target. The target almost never hits in 24 days.
+- Lost money in **every year** 2018–2026 (−$1.2k to −$7.9k a year).
+- Average credit $1,427 on a $21.7 wing (credit is 67% of the wing).
+
+**Why management made it worse:**
+1. An at-the-money butterfly earns most of its time decay in the **last 2–3 weeks**. Closing at 21 days left gives up exactly that part.
+2. Between 45 and 21 days, the position mostly carries **movement risk** (any SPY move away from the short strike hurts) with little decay to offset it.
+3. Every trade pays the bid/ask on **8 legs** (4 in, 4 out before expiry) instead of 4 plus expiry.
+- Result: 29% wins against 68% needed. The confidence interval is far below zero. The −20% kill switch is breached.
+
+**FINAL VERDICT, monthly SPY iron butterfly: Failed (closed).**
+- No variant shows an edge: Cboe rules −0.15R (minute data), VIX filter ≈ no change, tastytrade management −0.28R.
+- The monthly butterfly is not a candidate for the options lane.
