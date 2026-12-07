@@ -55,9 +55,28 @@ QC backtest: *Logical Fluorescent Orange Baboon* (`RUN_B = True`). Trades CSV: `
 
 **Verdict: Failed — worse than run A.** Clearly negative expectancy, losing in both halves of the sample.
 
-## Still to run
+## Run C — 30 delta / ~30 DTE, weekly ladder, NO stop, 90% profit take
 
-| Run | Parameters | Question |
+QC backtest: *Emotional Brown Kitten* (`RUN_C = True`). Trades CSV: `qc_qqq_ladder_C_trades.csv`.
+
+| Metric | Run C | Run A (with stop) |
 |---|---|---|
-| C | `use_stop=0` | Is the stop helping or hurting? (Test the stop only by rerunning without it.) |
-| D | `ladder=0` | Does laddering beat one-shot? (Low priority now that A is flat.) |
+| Annual return (pre-tax) | **−3.2%** (net −24.3%) | +1.1% |
+| Max drawdown | **55.4%** (Sep 2018 → Oct 2022) | 24.7% |
+| −20% kill switch | Would have fired 18 Dec 2018 | 14 Jun 2022 |
+
+- Win rate jumps to ~84%, but 39 trades lost more than 80% of their maximum loss, together about −$150k, wiping out the many small wins.
+- Account P&L by year ($, rebuilt trades): 2018 −14.7k, 2019 +14.7k, 2020 −3.5k, 2021 +11.6k, 2022 −26.8k, 2023 +10.2k, 2024 +5.8k, 2025 +6.0k, 2026 +1.2k.
+- Some expiry-day combo closes were rejected by QC, so those spreads were exercised; the trade rebuild can't assign those exercises to the right tranche (21 incomplete). Use the account-level figures above, which are exact.
+
+**Verdict: Failed — the worst of the three.** The stop doesn't create an edge, but removing it turns a flat strategy into a 55% drawdown.
+
+## Final verdict: Failed (all variants)
+
+| Run | Setup | Return/yr | Max drawdown | Per spread |
+|---|---|---|---|---|
+| A | 30Δ / 30 DTE, stop | +1.1% | 24.7% | +$1 ± 20 |
+| B | 15Δ / 90 DTE, stop | −0.7% | 7.3% | −$17 ± 13 |
+| C | 30Δ / 30 DTE, no stop | −3.2% | 55.4% | (account level) |
+
+QQQ buy-and-hold over the same period: ~20%/yr. Run D (one-shot vs ladder) dropped: with no per-trade edge in A–C, spacing entries can't create one. See lesson 13 in `LEARNINGS.md`.

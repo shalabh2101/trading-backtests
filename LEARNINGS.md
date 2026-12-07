@@ -3,13 +3,13 @@
 *Started 2026-12-02. Updated after every batch of results. Pulls together the YouTube-strategy backtests (batch 1, items 1–8), the QuantConnect real-price confirmations, and the earlier tests (CAR/DMA, ETF trend, S3/S8/S9 premium, condition map). The per-strategy numbers live on each Strategy Library card. This doc is about **why** they failed and **what changes because of it**.*
 
 ## Scoreboard so far
-- **Nothing has beaten SPY after tax** in Sam's cash account: 0 of 7 YouTube strategies tested, plus 0 of 3 earlier strategies.
+- **Nothing has beaten SPY after tax** in Sam's cash account: 0 of 8 YouTube strategies tested, plus 0 of 3 earlier strategies.
 - **Closest calls:**
   - Pure momentum: beat SPY before tax (16.2% vs 13.7%), lost after tax (11.8%), with a 52% drawdown.
   - High-VIX iron condors (S9, model-priced): positive, but only about 20 independent trades.
   - SPY + gold at equal risk: better return per unit of risk than SPY, but a lower return.
 
-## The 12 lessons
+## The lessons
 
 **1. If you can't name who pays you, there's probably no edge.**
 The indicator-first ideas (CPR + Supertrend, 50-EMA pullback, VCP proxy, 400-DMA, CAR/DMA) all failed. Only ideas with a known payer came close: momentum (crash-risk premium) and selling premium after VIX spikes (volatility risk premium).
@@ -76,6 +76,15 @@ SPY + GLD at equal risk with no trend rule: 8.4% after tax with a ~20% max drawd
 Every guest claim tested has come in far below its claim (CPR claimed ~70% profitable weeks; real prices gave 57% winning trades and a loss). Published edges also decay (McLean & Pontiff: 58% lower after publication).
 → *Rule:* halve claimed returns before comparing them with SPY, and treat unverified claims as hypotheses.
 
+**13. Mechanical index put-selling (naked-put-style) has no edge after costs, with or without a stop.**
+Laddered QQQ put credit spreads (Naresh Kusunam), real prices 2018–2026:
+- 30Δ/30 DTE with a 2x-credit stop: 1.1%/yr, +$1 ± 20 per spread, 24.7% drawdown.
+- 15Δ/90 DTE with the stop: −0.7%/yr, −$17 ± 13 per spread.
+- 30Δ/30 DTE with no stop: −3.2%/yr, 55% drawdown (kill switch would have fired Dec 2018).
+The stop doesn't create an edge (it fills at 1.3–1.5x the credit, not 1x), but removing it turns a flat strategy into a large-drawdown one. Laddering spreads the entries; it can't fix a negative per-trade edge.
+→ *Rule:* stop testing variants of "sell index puts on a schedule." Any new premium-selling idea must bring a *condition* that changes the odds (a volatility spike, an event, a specific stock), not a new delta, DTE or ladder.
+→ *Rule:* a 2x-credit stop on credit spreads realistically costs about 1.3x the credit in calm markets and more in fast ones; size with that, not 1x.
+
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
 1. Counterparty named (risk premium, behavioural, or forced flow)?
@@ -99,9 +108,11 @@ Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
   - The free tier can't write to the Object Store.
   - The last 90 days are held back.
   - Rebuild trades from the orders and reconcile to account equity.
+  - Combo closes on expiry day can be rejected (status Invalid); the spread is then exercised and the exercise rows can't be tied to a tranche when tranches overlap. Trust account-level P&L in that case.
 
 ## Open questions (update as results arrive)
 - ~~2DTE butterfly without stops~~ **Answered:** worse (−$40.82 per butterfly). Item 8 is closed as Failed.
 - ~~Monthly SPY iron butterfly~~ **Answered:** no edge in any variant (Cboe rules −0.15R, VIX filter no change, tastytrade management −0.28R). Closed as Failed.
+- ~~Laddered QQQ short puts~~ **Answered:** no edge in any variant (lesson 13). Closed as Failed.
 - Momentum in QuantConnect with delisted stocks included and daily bars: does the pre-tax edge survive? This also checks Claude's own backtester.
 - Value + insider buying with point-in-time fundamentals in QuantConnect.
