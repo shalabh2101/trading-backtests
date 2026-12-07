@@ -18,7 +18,7 @@ Sam's backtests of trading strategies mined from YouTube (Face2Face episodes) an
 | 7 | 400-DMA switch (Rohit Yadav) | Exposure switch only (strangle not tested) | Local engine, daily SPY 2001–26 | **Failed** | Ties constant exposure; inverts in 2001–08 |
 | 8 | 2DTE ATM straddle as SPY iron butterfly (Kirubakaran) | With and without the 100% stop | QuantConnect, real option prices | **Failed** | −$19.61/butterfly with stop; −$40.82 without |
 | — | Monthly SPY iron butterfly (Cboe BFLY rules) ± VIX filter / tastytrade management | Added by Claude | QuantConnect, real option prices | **Failed** | −0.15R/trade (Cboe rules); filter ≈ no change; tastytrade −0.28R |
-| — | Laddered QQQ short puts as put credit spreads (Naresh Kusunam) | Run A: 30Δ/30 DTE weekly ladder, 2x-credit stop (B–D pending) | QuantConnect, real option prices | **Failed (run A)** | +$1.06 ± 20 per spread; 1.1%/yr vs QQQ 20%; 24.7% drawdown |
+| — | Laddered QQQ short puts as put credit spreads (Naresh Kusunam) | A: 30Δ/30 DTE; B: 15Δ/90 DTE; weekly ladder, 2x-credit stop (C no-stop pending) | QuantConnect, real option prices | **Failed (A, B)** | A +$1.06 ± 20/spread, 1.1%/yr vs QQQ 20%, 24.7% DD; B −$16.96 ± 13/spread, −0.7%/yr |
 
 ## Layout
 

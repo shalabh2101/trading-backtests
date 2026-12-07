@@ -32,10 +32,32 @@ Trade level (400 complete tranches; parser reconciles to within the open positio
 
 **Verdict for the source's headline version: Failed.** About break-even per trade (win rate 0.3 points above break-even, inside noise), 1.1% a year against 20% for QQQ, and a drawdown that trips the kill switch. It makes money in calm up-years and gives it back in 2018, 2022 and 2026 — selling downside insurance with a stop that slips.
 
+## Run B — 15 delta / ~90 DTE, weekly ladder (up to 13 tranches), 2x-credit stop, 90% profit take
+
+QC backtest: *Logical Fluorescent Orange Baboon* (`RUN_B = True`). Trades CSV: `qc_qqq_ladder_B_trades.csv`.
+
+| Metric | Run B |
+|---|---|
+| Annual return (pre-tax) | **−0.7%** (net −6.1% over 8.7 years) |
+| Max drawdown | 7.3% (Oct 2025) |
+| Sharpe | −2.2 |
+
+| | All | 2018–21 | 2022–26 |
+|---|---|---|---|
+| Win rate / break-even | 57.1% / 65.4% | 62.1% / 63.0% | 51.3% / 65.1% |
+| Avg win / avg loss per spread | +$70 / −$133 | +$57 / −$98 | +$88 / −$164 |
+| Expectancy per spread | **−$16.96 ± $13** | −$1.32 ± $13 | −$34.58 ± $24 |
+
+- 319 complete tranches: 204 profit takes, 120 stops, 2 at expiry. Median 87 days to expiry at entry.
+- The credit is small: $0.93 on a $9.40 spread (10% of width). Round-trip fees of ~$6 eat 7% of it before bid/ask.
+- Winners keep 0.79x the credit; stopped trades lose **1.46x** the credit. Over three months a 15-delta put has plenty of time to be tested, so the stop fires often and slips further than in run A.
+- Low drawdown only because the book is small (1–4 spreads per tranche); the edge per trade is negative and statistically clear (CI excludes zero).
+
+**Verdict: Failed — worse than run A.** Clearly negative expectancy, losing in both halves of the sample.
+
 ## Still to run
 
 | Run | Parameters | Question |
 |---|---|---|
-| B | `delta=0.15`, `target_dte=90` | Does the slower 15Δ/90-day ladder do better? |
 | C | `use_stop=0` | Is the stop helping or hurting? (Test the stop only by rerunning without it.) |
 | D | `ladder=0` | Does laddering beat one-shot? (Low priority now that A is flat.) |
