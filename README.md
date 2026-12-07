@@ -19,6 +19,7 @@ Sam's backtests of trading strategies mined from YouTube (Face2Face episodes) an
 | 8 | 2DTE ATM straddle as SPY iron butterfly (Kirubakaran) | With and without the 100% stop | QuantConnect, real option prices | **Failed** | −$19.61/butterfly with stop; −$40.82 without |
 | — | Monthly SPY iron butterfly (Cboe BFLY rules) ± VIX filter / tastytrade management | Added by Claude | QuantConnect, real option prices | **Failed** | −0.15R/trade (Cboe rules); filter ≈ no change; tastytrade −0.28R |
 | — | Laddered QQQ short puts as put credit spreads (Naresh Kusunam) | A: 30Δ/30 DTE; B: 15Δ/90 DTE; C: no stop | QuantConnect, real option prices | **Failed** | A 1.1%/yr (24.7% DD); B −0.7%/yr; C −3.2%/yr (55% DD); QQQ 20%/yr |
+| — | 52-week-high breakout, 20% trailing stop, max 50 (Navy Ramavat) | Run A: source rules, top-1000 survivorship-free universe 2007–26 | QuantConnect, daily stock data | **Failed (run A)** | 6.9%/yr vs SPY 11.0% pre-tax; ~5.8% vs ~10% after tax; 42% DD |
 
 ## Layout
 
@@ -44,4 +45,4 @@ Sam's backtests of trading strategies mined from YouTube (Face2Face episodes) an
 1. In QuantConnect, create a new Python algorithm and paste the file into `main.py`.
 2. Set parameters (e.g. `start_year`, `use_stop`, `vix_filter`) in the Parameters panel.
 3. Run, then download the backtest JSON.
-4. Rebuild trades with `analysis/qc_parse_iron_fly.py <backtest.json> <out.csv>` (or `qc_parse_cpr.py`).
+4. Rebuild trades with `analysis/qc_parse_iron_fly.py <backtest.json> <out.csv>` (or `qc_parse_cpr.py`; stock strategies: `qc_parse_stock_trades.py`).
