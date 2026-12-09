@@ -104,6 +104,13 @@ High-VIX SPY iron condor (S9), real prices 2010–2026: −0.8%/yr, −$381 ± $
 → *Rule:* no "neutral" call wings sold right after selloffs; after a spike, the only side with support is the put side.
 → *Rule:* a pattern found inside one backtest (here, put-side-only) is a new hypothesis and needs its own test with enough trades.
 
+**16. Low correlation is what makes an add-on useful, and it buys safety, not profit.**
+Multi-asset trend mix (SPY, EFA, IEF, TLT, GLD, DBC; each held only above its 10-month average), 2007–2026: 5.3%/yr, 8.8% max drawdown, +12.3% in 2008, correlation with SPY 0.28.
+- Blends: 80/20 SPY/trend 9.87%/yr with 43.8% drawdown; 50/50 8.38% with 26.1% (SPY alone 10.66% with 55.2%). Sharpe rises from 0.61 to 0.80.
+- Each 10% moved in costs ~0.4 pt/yr but cuts ~6 pts off the worst drawdown — the opposite of the breakout sleeve (correlation 0.78), which cost return and saved almost no drawdown.
+- Monthly switching is tax-inefficient (short-term gains, bond income).
+→ *Rule:* no long-only strategy found so far adds return to SPY; the useful add-ons trade return for much smaller drawdowns. Treat them as Bucket 1 allocation decisions (with the advisor, ideally in tax-advantaged accounts), not Bucket 2 income.
+
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
 1. Counterparty named (risk premium, behavioural, or forced flow)?
