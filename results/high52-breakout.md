@@ -49,3 +49,23 @@ QC backtest: *Determined Violet Eagle* (`RUN_STOP_30 = True`). Trades CSV: `qc_h
 ## Final verdict: Failed
 
 The breakout signal has a real, statistically clear positive edge per trade — the first strategy in the queue that does — but an equal-weighted 50-stock book with trailing stops earns less than cap-weighted SPY. Looser stops help (letting winners run is where the edge is). Runs B (15% stop) and D (SPY filter) dropped: tighter stops move the wrong way, and regime filters reduce risk rather than add return (lesson 6). See lesson 14 in `LEARNINGS.md`.
+
+## Follow-up — breakout as a slice next to SPY (core + satellite), tested 2026-12-09
+
+Script: `analysis/blend_core_satellite.py` (blends run C's daily equity curve with QC's SPY benchmark, rebalanced yearly; no new QC run needed).
+
+| Breakout share | Return/yr (pre-tax) | Max drawdown | Sharpe |
+|---|---|---|---|
+| 0% (SPY only) | 10.96% | 55.2% | 0.62 |
+| 10% | 10.71% | 54.3% | 0.63 |
+| **20%** | **10.45%** | **53.5%** | **0.63** |
+| 30% | 10.19% | 52.7% | 0.63 |
+| 50% | 9.65% | 51.0% | 0.62 |
+| 100% | 8.21% | 47.6% | 0.55 |
+
+- Daily correlation with SPY is 0.78, so the sleeve diversifies very little: each 10% moved into breakouts costs ~0.25 pt/yr and trims the worst drawdown by under 1 point. Sharpe is flat.
+- No rebalancing or quarterly rebalancing gives the same answer (10.50% / 10.46%).
+- Over rolling 5-year windows, 80/20 trailed SPY by 0.34 pt/yr at the median and beat it by at most 0.31 pt/yr.
+- After tax the gap widens: the SPY core is untaxed until sold, while the sleeve realizes gains every year.
+
+**Verdict: no.** As a slice, the strategy just dilutes SPY. Closes the 52-week-high card for good.

@@ -93,7 +93,8 @@ The stop doesn't create an edge (it fills at 1.3–1.5x the credit, not 1x), but
 - Looser stop = longer holds = more long-term gains: trend-following can be tax-efficient, unlike premium selling.
 → *Rule:* judge a stock-selection strategy against SPY at the portfolio level, not by its win rate or mean trade.
 → *Rule:* for trend/breakout ideas, test wider stops first; tight stops cut the few big winners the edge depends on.
-→ *Idea, not tested:* breakout signal as a tilt on top of an index core (e.g. 80% SPY + 20% breakouts) rather than a replacement.
+→ *Tested (core + satellite):* 80% SPY + 20% breakouts gave 10.45%/yr vs SPY 10.96%, drawdown 53.5% vs 55.2%, same Sharpe. Correlation with SPY is 0.78, so a weaker strategy in the same market just dilutes the index.
+→ *Rule:* a satellite only earns its place if it beats the core on its own, or has low correlation (below ~0.5) with it.
 
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
