@@ -6,7 +6,7 @@
 - **Nothing has beaten SPY after tax** in Sam's cash account: 0 of 9 YouTube strategies tested, plus 0 of 3 earlier strategies.
 - **Closest calls:**
   - Pure momentum: beat SPY before tax (16.2% vs 13.7%), lost after tax (11.8%), with a 52% drawdown.
-  - High-VIX iron condors (S9, model-priced): positive, but only about 20 independent trades.
+  - ~~High-VIX iron condors (S9)~~: positive in the model, **negative on real prices** (lesson 15).
   - SPY + gold at equal risk: better return per unit of risk than SPY, but a lower return.
 
 ## The lessons
@@ -95,6 +95,14 @@ The stop doesn't create an edge (it fills at 1.3–1.5x the credit, not 1x), but
 → *Rule:* for trend/breakout ideas, test wider stops first; tight stops cut the few big winners the edge depends on.
 → *Tested (core + satellite):* 80% SPY + 20% breakouts gave 10.45%/yr vs SPY 10.96%, drawdown 53.5% vs 55.2%, same Sharpe. Correlation with SPY is 0.78, so a weaker strategy in the same market just dilutes the index.
 → *Rule:* a satellite only earns its place if it beats the core on its own, or has low correlation (below ~0.5) with it.
+
+**15. After a volatility spike, the call side is the danger, not the put side.**
+High-VIX SPY iron condor (S9), real prices 2010–2026: −0.8%/yr, −$381 ± $337 per condor, 50% wins vs 75% needed, 34 trades.
+- Put spreads: +$5.6k (82% winners). Call spreads: −$16.6k (53% winners).
+- Volatility spikes often mark bottoms (Dec 2012, Oct 2014, Nov 2016, Mar 2020); the rebound runs through the short calls.
+- The model test said +$28/trade with 73% wins; real prices reversed it. Lesson 10 again: proxies screen, real prices decide.
+→ *Rule:* no "neutral" call wings sold right after selloffs; after a spike, the only side with support is the put side.
+→ *Rule:* a pattern found inside one backtest (here, put-side-only) is a new hypothesis and needs its own test with enough trades.
 
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**

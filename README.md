@@ -20,6 +20,7 @@ Sam's backtests of trading strategies mined from YouTube (Face2Face episodes) an
 | — | Monthly SPY iron butterfly (Cboe BFLY rules) ± VIX filter / tastytrade management | Added by Claude | QuantConnect, real option prices | **Failed** | −0.15R/trade (Cboe rules); filter ≈ no change; tastytrade −0.28R |
 | — | Laddered QQQ short puts as put credit spreads (Naresh Kusunam) | A: 30Δ/30 DTE; B: 15Δ/90 DTE; C: no stop | QuantConnect, real option prices | **Failed** | A 1.1%/yr (24.7% DD); B −0.7%/yr; C −3.2%/yr (55% DD); QQQ 20%/yr |
 | — | 52-week-high breakout, 20% trailing stop, max 50 (Navy Ramavat) | A: 20% stop; C: 30% stop; top-1000 survivorship-free universe 2007–26 | QuantConnect, daily stock data | **Failed** (best so far) | A 6.9%/yr, C 8.2%/yr vs SPY 11.0% pre-tax; C ~7.1–7.6% vs ~10% after tax; 48% DD |
+| — | High-VIX SPY iron condor (S9 from the premium model test) | Run A: VIX top half of 252-day range, 16Δ, 2% wings, 50%/2x stop/21 DTE | QuantConnect, real option prices | **Failed** | −0.8%/yr, −$381 ± 337 per condor; puts +$5.6k, calls −$16.6k |
 
 ## Layout
 
