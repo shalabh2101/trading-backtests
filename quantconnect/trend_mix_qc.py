@@ -95,7 +95,7 @@ class TrendMix(QCAlgorithm):
                 for t, v in vols.items():
                     weights[t] = (1.0 / v) / norm
         total = sum(weights.values())
-        targets = [PortfolioTarget(self.symbol(t), weights.get(t, 0.0)) for t in ASSETS]
+        targets = [PortfolioTarget(self.sym_of(t), weights.get(t, 0.0)) for t in ASSETS]
         targets.append(PortfolioTarget(self.cash, max(0.0, 1.0 - total)))
         self.set_holdings(targets)
         self.months += 1
@@ -103,7 +103,7 @@ class TrendMix(QCAlgorithm):
             self.held_counts[t] += 1
         self.log(f"{self.time.date()} weights " + " ".join(f"{t}:{w:.2f}" for t, w in weights.items()) + f" SHY:{1-total:.2f}")
 
-    def symbol(self, ticker):
+    def sym_of(self, ticker):
         return [s for s in self.syms if s.value == ticker][0]
 
     def on_end_of_algorithm(self):
