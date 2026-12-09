@@ -27,9 +27,25 @@ Equity by year: 2008 −31.5% (SPY −38.3%), 2009 +10.0% (SPY +29.5%), 2013 +30
 
 **Verdict for the source rules: Failed.** About 4 points a year behind SPY before tax and after; it cuts the worst drawdown from 55% to 42%, still far past the −20% kill switch.
 
-## Possible follow-ups
-| Run | Switch | Why |
-|---|---|---|
-| C | `RUN_STOP_30 = True` | Looser stop = longer holds = more long-term gains. The only variant with a plausible path to closing a 4-point gap. |
-| B | `RUN_STOP_15 = True` | Tighter stop; expected to be worse (more short-term churn). Low priority. |
-| D | `RUN_SPY_FILTER = True` | Regime filters cut drawdown, not add return (lesson 6). Only useful as a risk check. |
+## Run C — looser 30% trailing stop
+
+QC backtest: *Determined Violet Eagle* (`RUN_STOP_30 = True`). Trades CSV: `qc_high52_C_trades.csv`.
+
+| Metric | Run C (30% stop) | Run A (20% stop) | SPY |
+|---|---|---|---|
+| Annual return, pre-tax | **8.2%** | 6.9% | 11.0% |
+| Annual return, after tax (est.) | **~7.1–7.6%** | ~5.8% | ~9.6–10.6% |
+| Max drawdown | 47.6% (2009) | 42.3% | 55.2% |
+| Sharpe | 0.33 | 0.27 | — |
+| Round trips | 764 | 1,521 | — |
+
+- Win rate 42.7% vs 23.8% break-even; avg win +66.4%, avg loss −20.8%; mean trade **+16.5% ± 7.0%**.
+- Median hold 188 days; 32% of trades held over a year produce 72% of gross gains. Tax paid along the way ~$49k; ~$157k of gains still unrealized at the end (after-tax range = holding on vs selling everything at the end).
+- Top 10 trades = 61% of P&L: results depend on a handful of big winners.
+- Equity by year: 2008 −37.8%, 2009 +11.5%, 2013 +25.1%, 2019 +22.6%, 2021 +16.7%, 2022 −10.6%, 2024 +33.3%.
+
+**Verdict: Failed, but the best of the queue.** The looser stop adds ~1.3 points a year and is more tax-efficient, yet it still trails SPY by ~3 points a year after tax, with a drawdown that would trip the −20% kill switch in 2008.
+
+## Final verdict: Failed
+
+The breakout signal has a real, statistically clear positive edge per trade — the first strategy in the queue that does — but an equal-weighted 50-stock book with trailing stops earns less than cap-weighted SPY. Looser stops help (letting winners run is where the edge is). Runs B (15% stop) and D (SPY filter) dropped: tighter stops move the wrong way, and regime filters reduce risk rather than add return (lesson 6). See lesson 14 in `LEARNINGS.md`.

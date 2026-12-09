@@ -3,7 +3,7 @@
 *Started 2026-12-02. Updated after every batch of results. Pulls together the YouTube-strategy backtests (batch 1, items 1–8), the QuantConnect real-price confirmations, and the earlier tests (CAR/DMA, ETF trend, S3/S8/S9 premium, condition map). The per-strategy numbers live on each Strategy Library card. This doc is about **why** they failed and **what changes because of it**.*
 
 ## Scoreboard so far
-- **Nothing has beaten SPY after tax** in Sam's cash account: 0 of 8 YouTube strategies tested, plus 0 of 3 earlier strategies.
+- **Nothing has beaten SPY after tax** in Sam's cash account: 0 of 9 YouTube strategies tested, plus 0 of 3 earlier strategies.
 - **Closest calls:**
   - Pure momentum: beat SPY before tax (16.2% vs 13.7%), lost after tax (11.8%), with a 52% drawdown.
   - High-VIX iron condors (S9, model-priced): positive, but only about 20 independent trades.
@@ -85,6 +85,16 @@ The stop doesn't create an edge (it fills at 1.3–1.5x the credit, not 1x), but
 → *Rule:* stop testing variants of "sell index puts on a schedule." Any new premium-selling idea must bring a *condition* that changes the odds (a volatility spike, an event, a specific stock), not a new delta, DTE or ladder.
 → *Rule:* a 2x-credit stop on credit spreads realistically costs about 1.3x the credit in calm markets and more in fast ones; size with that, not 1x.
 
+**14. A real per-trade edge isn't enough: it has to beat the index it replaces.**
+52-week-high breakout (Navy Ramavat), survivorship-free top-1,000 US stocks, 2007–2026:
+- 20% trailing stop: 6.9%/yr; 30% stop: 8.2%/yr; SPY 11.0%/yr. After tax ~7.1–7.6% (30% stop) vs ~10%.
+- Mean trade +16.5% ± 7% with the 30% stop (wins 43% vs 24% needed): the first statistically clear positive edge in the queue.
+- Why it still lags: an equal-weighted 50-stock book is also a bet on the average stock, which trailed the mega-caps that drove SPY (2019–21, 2023–25). The top 10 trades made 61% of P&L.
+- Looser stop = longer holds = more long-term gains: trend-following can be tax-efficient, unlike premium selling.
+→ *Rule:* judge a stock-selection strategy against SPY at the portfolio level, not by its win rate or mean trade.
+→ *Rule:* for trend/breakout ideas, test wider stops first; tight stops cut the few big winners the edge depends on.
+→ *Idea, not tested:* breakout signal as a tilt on top of an index core (e.g. 80% SPY + 20% breakouts) rather than a replacement.
+
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
 1. Counterparty named (risk premium, behavioural, or forced flow)?
@@ -114,5 +124,6 @@ Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
 - ~~2DTE butterfly without stops~~ **Answered:** worse (−$40.82 per butterfly). Item 8 is closed as Failed.
 - ~~Monthly SPY iron butterfly~~ **Answered:** no edge in any variant (Cboe rules −0.15R, VIX filter no change, tastytrade management −0.28R). Closed as Failed.
 - ~~Laddered QQQ short puts~~ **Answered:** no edge in any variant (lesson 13). Closed as Failed.
+- ~~52-week-high breakout~~ **Answered:** positive per-trade edge, but 3 points/yr behind SPY after tax (lesson 14). Closed as Failed.
 - Momentum in QuantConnect with delisted stocks included and daily bars: does the pre-tax edge survive? This also checks Claude's own backtester.
 - Value + insider buying with point-in-time fundamentals in QuantConnect.

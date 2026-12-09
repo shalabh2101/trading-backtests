@@ -19,7 +19,7 @@ Sam's backtests of trading strategies mined from YouTube (Face2Face episodes) an
 | 8 | 2DTE ATM straddle as SPY iron butterfly (Kirubakaran) | With and without the 100% stop | QuantConnect, real option prices | **Failed** | −$19.61/butterfly with stop; −$40.82 without |
 | — | Monthly SPY iron butterfly (Cboe BFLY rules) ± VIX filter / tastytrade management | Added by Claude | QuantConnect, real option prices | **Failed** | −0.15R/trade (Cboe rules); filter ≈ no change; tastytrade −0.28R |
 | — | Laddered QQQ short puts as put credit spreads (Naresh Kusunam) | A: 30Δ/30 DTE; B: 15Δ/90 DTE; C: no stop | QuantConnect, real option prices | **Failed** | A 1.1%/yr (24.7% DD); B −0.7%/yr; C −3.2%/yr (55% DD); QQQ 20%/yr |
-| — | 52-week-high breakout, 20% trailing stop, max 50 (Navy Ramavat) | Run A: source rules, top-1000 survivorship-free universe 2007–26 | QuantConnect, daily stock data | **Failed (run A)** | 6.9%/yr vs SPY 11.0% pre-tax; ~5.8% vs ~10% after tax; 42% DD |
+| — | 52-week-high breakout, 20% trailing stop, max 50 (Navy Ramavat) | A: 20% stop; C: 30% stop; top-1000 survivorship-free universe 2007–26 | QuantConnect, daily stock data | **Failed** (best so far) | A 6.9%/yr, C 8.2%/yr vs SPY 11.0% pre-tax; C ~7.1–7.6% vs ~10% after tax; 48% DD |
 
 ## Layout
 
