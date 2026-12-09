@@ -11,7 +11,8 @@ spy = ser(ch['Benchmark']['series']['Benchmark']['values'])
 df = pd.concat([strat, spy], axis=1, keys=['brk', 'spy']).dropna()
 df = df[df.index.dayofweek < 5]
 r = df.pct_change().dropna()
-print(f"period {r.index[0].date()} to {r.index[-1].date()}; daily return correlation breakout vs SPY: {r.brk.corr(r.spy):.2f}")
+wk = df.resample('W').last().pct_change().dropna()
+print(f"period {r.index[0].date()} to {r.index[-1].date()}; correlation with SPY: daily {r.brk.corr(r.spy):.2f}, weekly {wk.brk.corr(wk.spy):.2f}")
 def run(w, freq):
     vb, vs = w, 1 - w; out = []; last = None
     for t, row in r.iterrows():
@@ -24,12 +25,12 @@ def run(w, freq):
     dr = e.pct_change().dropna()
     return (e.iloc[-1]) ** (1 / yrs) - 1, (e / e.cummax() - 1).min(), dr.mean() / dr.std() * np.sqrt(252), e
 rows = []
-for w in (0, 0.1, 0.2, 0.3, 0.5, 1.0):
+for w in (0, 0.1, 0.2, 0.3, 0.5, 1.0):  # weight in the strategy; rest in SPY
     for freq in ('Y',):
         car, dd, sh, e = run(w, freq)
         yr = e.resample('YE').last().pct_change()
         rows.append(dict(breakout_weight=f"{int(w*100)}%", rebalance=freq, CAR=f"{100*car:.2f}%", maxDD=f"{100*dd:.1f}%", sharpe=round(sh, 2),
-                         y2008=f"{100*(e[e.index.year==2008].iloc[-1]/e[e.index.year==2007].iloc[-1]-1):.1f}%"))
+                         worst_year=f"{100*yr.min():.1f}% ({yr.idxmin().year})"))
 print(pd.DataFrame(rows).to_string(index=False))
 car0 = run(0.2, 'none'); carQ = run(0.2, 'Q')
 print(f"20% sleeve, never rebalanced: CAR {100*car0[0]:.2f}% DD {100*car0[1]:.1f}%; quarterly: CAR {100*carQ[0]:.2f}% DD {100*carQ[1]:.1f}%")

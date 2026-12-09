@@ -1,0 +1,48 @@
+# SPY LEAPs sleeve (deep ITM long calls, ~2x exposure) — QuantConnect results
+
+Algorithm: `quantconnect/leaps_sleeve_qc.py`. Real SPY hourly option quotes, 2010-03 to 2026-09. The algorithm is the sleeve on its own; blends with SPY are computed afterwards on weekly closes.
+Rules (run A): buy ~80-delta SPY calls ~18 months out, sized so exposure = 2x the sleeve; spare cash in SHY; roll yearly. No margin, no naked options.
+
+## Run A — 2x exposure
+
+QC backtest: *Alert Apricot Dinosaur*. 17 rolls, 66 orders, fees $1.9k.
+
+| Metric (weekly closes) | LEAPs sleeve | SPY |
+|---|---|---|
+| Annual return, pre-tax | **23.1%** | 14.2% |
+| Max drawdown | **50.1%** (Jan → Oct 2022) | 31.8% (Feb → Mar 2020) |
+| Sharpe (weekly) | 0.81 | 0.90 |
+| 2022 | −43.0% | −17.3% |
+| 2020 crash (Feb–Mar) | −46.8% | −31.8% |
+| 2018 Q4 | −31.5% | −17.1% |
+| Weekly correlation with SPY | 0.99 | 1 |
+
+- QC's own drawdown figure (69.6%) is an artifact: two bad option marks on 7–8 Apr 2010 briefly valued the sleeve at ~$295k. Weekly closes remove it.
+- Cost of the leverage looks modest: 2x SPY's 14.2% minus financing and volatility drag lands near 23%.
+- **Tax flaw in run A:** each roll was held 363–364 days, one day short of long-term treatment, so every gain would have been short-term (35%). Fixed in the algorithm: roll after 367 days (or 120 days left).
+
+### Blended with SPY (yearly rebalance, weekly closes)
+
+| LEAPs share | Return/yr | Max drawdown | Sharpe | 2022 |
+|---|---|---|---|---|
+| 0% (SPY) | 14.16% | 31.8% | 0.90 | −17.3% |
+| 10% | 15.17% | 33.4% | 0.88 | −19.9% |
+| **20%** | **16.15%** | **34.9%** | **0.87** | **−22.4%** |
+| 30% | 17.11% | 36.4% | 0.86 | −25.0% |
+| 50% | 18.95% | 39.4% | 0.85 | −30.1% |
+| 100% | 23.10% | 50.1% | 0.81 | −43.0% |
+
+- 80/20 adds ~2.0 pts/yr over SPY for ~3 pts more drawdown and ~5 pts more loss in a 2022-type year. Over rolling 5-year windows: +1.6 pts/yr median, range −3.5 to +3.0.
+- Sharpe falls slightly: this is **more market exposure (leverage), not an edge**. 80% SPY + 20% 2x LEAPs behaves like ~120% SPY.
+
+## Caveats
+- 2010–2026 was one of the strongest bull markets on record; leverage looks best in exactly that kind of period.
+- **No 2008 in the data.** SPY fell ~55% peak to trough; 2x deep-ITM calls would likely have lost most of their value. In a flat decade (2000–2012) leverage plus option costs would lag.
+- The sleeve's 50% drawdown breaks the trading account's −20% kill switch; as 20% of the whole portfolio, the total drawdown rises from ~32% to ~35%.
+
+**Verdict:** the only test so far that raised return above SPY — but by taking more of the same risk, not by finding an edge. A sizing decision (how much equity risk to carry), not a trading strategy.
+
+## Next
+- Run C (1x control) to measure the pure cost of holding SPY through calls; run B (3x).
+- Model-priced 2008 estimate before any real money.
+- Rerun A with the 367-day roll for the after-tax figure.

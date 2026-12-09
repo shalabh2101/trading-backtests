@@ -111,6 +111,14 @@ Multi-asset trend mix (SPY, EFA, IEF, TLT, GLD, DBC; each held only above its 10
 - Monthly switching is tax-inefficient (short-term gains, bond income).
 → *Rule:* no long-only strategy found so far adds return to SPY; the useful add-ons trade return for much smaller drawdowns. Treat them as Bucket 1 allocation decisions (with the advisor, ideally in tax-advantaged accounts), not Bucket 2 income.
 
+**17. Leverage raises return in a bull market; it is not an edge.**
+SPY LEAPs sleeve (deep ITM ~18-month calls, 2x exposure), real prices 2010–2026: 23.1%/yr vs SPY 14.2%, drawdown 50% vs 32%, 2022 −43% vs −17%, weekly correlation 0.99, Sharpe 0.81 vs 0.90.
+- 80% SPY + 20% sleeve: 16.2%/yr vs 14.2%, drawdown 34.9% vs 31.8% — behaves like ~120% SPY.
+- It's the only test that beat SPY, and it did it by carrying more market risk in one of the best bull markets on record; 2008 isn't in the data.
+- Tax detail matters: rolls held 363–364 days were all short-term. Roll after 367 days.
+→ *Rule:* separate "more exposure" from "edge". Leverage is a sizing decision for the whole portfolio, judged on worst-case loss (2008, 2022), not on bull-market returns.
+→ *Rule:* QC equity curves can contain bad option marks; measure drawdowns on weekly closes and check spikes.
+
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
 1. Counterparty named (risk premium, behavioural, or forced flow)?

@@ -13,8 +13,8 @@ RULES
   * Buy SPY calls with about 80 delta (deep in the money), expiring about 18 months out (400-700 days).
   * Size: number of calls so that exposure = LEVERAGE x sleeve value (exposure = contracts x delta x SPY price x 100).
     LEVERAGE 2 -> the sleeve moves about like 2x SPY. The money not spent on calls sits in SHY (short Treasuries).
-  * Roll: when the calls have 160 days or less left, sell them and buy new ~18-month calls, re-sized to the target.
-    Holding ~12+ months makes most gains long-term for tax.
+  * Roll: once the calls have been held 1 year + 1 day (or have 120 days left), sell them and buy new ~18-month
+    calls, re-sized to the target. Holding over a year makes the gains long-term for tax.
   * No other trading in between: leverage drifts with the market until the next roll (realistic for a hands-off sleeve).
   * Fills at bid/ask + IB fees. Hourly option data (rolls only happen a few times a year).
   * Period: 2010 (start of QC's SPY option data) to now. Covers 2011, 2015-16, 2018, 2020, 2022 - NOT 2008.
@@ -35,7 +35,8 @@ RUN_LEV_1 = False
 
 TARGET_DELTA = 0.80
 TARGET_DTE = 540
-ROLL_DTE = 160
+ROLL_DTE = 120          # safety: always roll by 120 days left
+MIN_HOLD_DAYS = 367     # roll after 1 year + 1 day so gains are long-term (run A held 363-364 days = short-term)
 
 RATES = {2010: 0.003, 2011: 0.003, 2012: 0.003, 2013: 0.003, 2014: 0.004, 2015: 0.006, 2016: 0.008, 2017: 0.015,
          2018: 0.025, 2019: 0.02, 2020: 0.003, 2021: 0.003, 2022: 0.03, 2023: 0.048, 2024: 0.045, 2025: 0.04, 2026: 0.037}
@@ -102,7 +103,11 @@ class LeapsSleeve(QCAlgorithm):
 
     def check_roll(self):
         self.park_cash()
-        if self.held is not None and (self.held["exp"] - self.time.date()).days <= ROLL_DTE:
+        if self.held is None:
+            return
+        held_days = (self.time.date() - self.held["entry"].date()).days
+        dte = (self.held["exp"] - self.time.date()).days
+        if held_days >= MIN_HOLD_DAYS or dte <= ROLL_DTE:
             self.need_entry = True
 
     def on_data(self, data: Slice):
@@ -163,4 +168,4 @@ class LeapsSleeve(QCAlgorithm):
 
     def on_end_of_algorithm(self):
         self.log(f"===== LEAPS SLEEVE SUMMARY ===== RUN {self.run_name} leverage={self.leverage} delta={TARGET_DELTA} "
-                 f"target_dte={TARGET_DTE} roll_dte={ROLL_DTE} rolls={len(self.rolls)} skips={self.skips}")
+                 f"target_dte={TARGET_DTE} min_hold={MIN_HOLD_DAYS} roll_dte={ROLL_DTE} rolls={len(self.rolls)} skips={self.skips}")
