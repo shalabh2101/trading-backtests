@@ -61,7 +61,22 @@ QC backtest: *Jumping Red Parrot*. Same rules, rolls after 367 days.
 
 Verdict unchanged: leverage, not edge. Still missing: 1x control (cost of holding SPY through calls) and a 2008 estimate.
 
+## Run C — 1x control (cost of owning SPY through calls)
+
+QC backtest: *Hipster Yellow Green Pelican* (`RUN_LEV_1 = True`; same roll dates as the 367-day run, i.e. before the 500-day expiry fix).
+
+| Metric (weekly closes) | 1x calls | SPY |
+|---|---|---|
+| Annual return, pre-tax | **12.0%** | 14.2% |
+| Max drawdown | 29.2% (Oct 2022) | 31.8% (Mar 2020) |
+| Beta to SPY | 0.92 | 1 |
+
+- Holding SPY through deep ITM calls costs about **2.2 pts/yr**: roughly half from running slightly under 1x (delta drifts, cash in SHY), half from option costs (bid/ask on rolls, the financing built into call prices).
+- Lagged SPY in 15 of 16 years; worst in 2022 (−7.7 pts) and 2012 (−4.7).
+- Read-across to 2x: 2 x 14.2% = 28.4% before costs vs 22.4% achieved, so leverage through calls cost about 6 pts/yr at 2x — still a net gain in this bull market, but only because SPY returned far more than the cost of borrowing.
+- The leverage only pays while SPY's return beats roughly 3%/yr per extra unit of exposure; in a flat or falling decade it loses on both counts.
+
 ## Next
-- Run C (1x control) to measure the pure cost of holding SPY through calls; run B (3x).
+- ~~Run C (1x control)~~ done: ~2.2 pts/yr cost. Run B (3x) optional.
 - Model-priced 2008 estimate before any real money.
 - Rerun A with the 367-day roll for the after-tax figure.
