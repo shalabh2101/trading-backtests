@@ -29,3 +29,6 @@ QC backtest: *Retrospective Asparagus Armadillo*. Trades CSV: `qc_sector_rot_1b_
 2. Run 1b2 (top 2, 50/50): less concentrated.
 3. Run 1a (buy-and-hold report): how far apart the sectors were.
 4. Run 1c (monthly): responsiveness vs short-term tax.
+
+## Wider universes added (2026-12-12)
+`UNIVERSE = "global"` adds EFA, EEM, VGK, EWJ (broad regions only: single small countries add country risk, e.g. the Russia ETF went to ~0 in 2022). `UNIVERSE = "all"` also adds GLD, TLT, IEF, VNQ, DBC. `DUAL = True` holds SHY when the winner can't beat T-bills (absolute momentum, as in Antonacci's dual momentum). Each extra fund is one more chance to fit noise, so the wider runs must pass the same START_MONTH check.

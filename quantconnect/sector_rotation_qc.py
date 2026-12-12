@@ -7,10 +7,14 @@ Sector rotation vs SPY (step 1 of the sector-LEAPs idea) - no leverage yet.
 Question: is there a simple, rule-based sector choice that beats just holding SPY, after tax?
 Only if the answer is yes is it worth doing with LEAPs (step 2).
 
-UNIVERSE: the 9 original SPDR sector ETFs (data from Dec 1998) + SMH (semiconductors).
-  XLK tech | XLF financials | XLE energy | XLV health | XLY consumer discretionary | XLP staples
-  XLI industrials | XLU utilities | XLB materials | SMH semiconductors
-  An ETF is only eligible once it has 13 months of history.
+UNIVERSE (UNIVERSE setting below):
+  "sectors": the 9 original SPDR sector ETFs (data from Dec 1998) + SMH (semiconductors).
+     XLK tech | XLF financials | XLE energy | XLV health | XLY consumer discretionary | XLP staples
+     XLI industrials | XLU utilities | XLB materials | SMH semiconductors
+  "global": + EFA developed ex-US (2001) | EEM emerging markets (2003) | VGK Europe (2005) | EWJ Japan
+  "all":    + GLD gold (2004) | TLT long Treasuries (2002) | IEF 7-10y Treasuries (2002) | VNQ real estate (2004) | DBC commodities (2006)
+  An ETF is only eligible once it has 13 months of history, so the later funds join the race as their history builds.
+  DUAL = True adds "absolute momentum": if the winner did worse than T-bills (SHY) over the same months, hold SHY.
 SIGNAL: "12-1 momentum" = return over the last 12 months, skipping the most recent month
   (the standard definition; the last month tends to reverse).
 PERIOD: 2000 to now, so the 2000-02 dot-com bust and 2008 are both inside.
@@ -31,9 +35,15 @@ RUN_REPORT = False
 RUN_TOP2 = False
 RUN_MONTHLY = False
 START_MONTH = 1     # robustness check for the yearly runs: 1, 4, 7 or 10 = month of the first pick (and so of every yearly switch)
+UNIVERSE = "sectors"  # "sectors" = 10 US sectors | "global" = + international regions | "all" = + gold, bonds, real estate, commodities
+DUAL = False        # True = "dual momentum": if the winner's 12-1 return is below SHY's (T-bills), hold SHY instead
 # =====================================================================================
 
-SECTORS = ["XLK", "XLF", "XLE", "XLV", "XLY", "XLP", "XLI", "XLU", "XLB", "SMH"]
+US_SECTORS = ["XLK", "XLF", "XLE", "XLV", "XLY", "XLP", "XLI", "XLU", "XLB", "SMH"]
+REGIONS = ["EFA", "EEM", "VGK", "EWJ"]          # developed ex-US, emerging markets, Europe, Japan (broad funds, no single small countries)
+ASSETS = ["GLD", "TLT", "IEF", "VNQ", "DBC"]   # gold, long Treasuries, 7-10y Treasuries, US real estate, commodities
+SECTORS = US_SECTORS + (REGIONS if UNIVERSE in ("global", "all") else []) + (ASSETS if UNIVERSE == "all" else [])
+CASH = "SHY"
 HOLD_DAYS = 367
 
 
@@ -47,6 +57,7 @@ class SectorRotation(QCAlgorithm):
         self.add_security_initializer(lambda s: s.set_slippage_model(ConstantSlippageModel(0.0005)))
         self.syms = {t: self.add_equity(t, Resolution.DAILY).symbol for t in SECTORS}
         self.spy = self.add_equity("SPY", Resolution.DAILY).symbol
+        self.cash = self.add_equity(CASH, Resolution.DAILY).symbol
         self.set_benchmark("SPY")
         self.top_n = 2 if RUN_TOP2 else 1
         self.run_name = "1a" if RUN_REPORT else ("1c" if RUN_MONTHLY else ("1b2" if RUN_TOP2 else "1b"))
@@ -62,17 +73,18 @@ class SectorRotation(QCAlgorithm):
 
     def momentum(self):
         """12-1 momentum for every sector with 13+ months of history, from completed month-end closes."""
-        h = self.history(list(self.syms.values()), 300, Resolution.DAILY)
+        h = self.history(list(self.syms.values()) + [self.cash], 300, Resolution.DAILY)
         if h.empty:
             return {}
         closes = h["close"].unstack(level=0)
         names = {s: t for t, s in self.syms.items()}
+        names[self.cash] = CASH
         closes.columns = [names.get(c, str(c)) for c in closes.columns]
         m = closes.resample("ME").last()
         if m.index[-1].month == self.time.month and m.index[-1].year == self.time.year:
             m = m.iloc[:-1]
         out = {}
-        for t in SECTORS:
+        for t in SECTORS + [CASH]:
             if t in m:
                 s = m[t].dropna()
                 if len(s) >= 13:
@@ -85,13 +97,22 @@ class SectorRotation(QCAlgorithm):
 
     def rebalance(self):
         mom = self.momentum()
+        cash_mom = mom.pop(CASH, 0.0)
         if len(mom) < 3:
             return
         ranked = sorted(mom, key=mom.get, reverse=True)
         picks = ranked[:self.top_n]
+        if DUAL:
+            # absolute momentum: a pick that can't beat T-bills is replaced by T-bills
+            picks = [t if mom[t] > cash_mom else CASH for t in picks]
+            mom[CASH] = cash_mom
         if picks != self.held:
             w = 1.0 / len(picks)
-            targets = [PortfolioTarget(self.syms[t], w if t in picks else 0.0) for t in SECTORS]
+            allsyms = dict(self.syms); allsyms[CASH] = self.cash
+            weights = {}
+            for t in picks:
+                weights[t] = weights.get(t, 0.0) + w
+            targets = [PortfolioTarget(sym, weights.get(t, 0.0)) for t, sym in allsyms.items()]
             self.set_holdings(targets)
             self.held = picks
         self.last_switch = self.time.date()
@@ -104,7 +125,7 @@ class SectorRotation(QCAlgorithm):
             return
         changes = sum(1 for i in range(1, len(self.picks)) if self.picks[i][1] != self.picks[i - 1][1])
         self.log(f"===== SECTOR ROTATION SUMMARY ===== RUN {self.run_name} top_n={self.top_n} "
-                 f"monthly={RUN_MONTHLY} start_month={START_MONTH} checks={len(self.picks)} switches={changes}")
+                 f"monthly={RUN_MONTHLY} start_month={START_MONTH} universe={UNIVERSE} dual={DUAL} checks={len(self.picks)} switches={changes}")
         counts = {}
         for _, p, _ in self.picks:
             for t in p:
@@ -113,14 +134,14 @@ class SectorRotation(QCAlgorithm):
 
     def report(self):
         """Buy-and-hold for each ETF from its first full year (or 2000) to the end, with worst drawdown."""
-        h = self.history(list(self.syms.values()) + [self.spy], self.start_date, self.end_date, Resolution.DAILY)
+        h = self.history(list(self.syms.values()) + [self.spy, self.cash], self.start_date, self.end_date, Resolution.DAILY)
         closes = h["close"].unstack(level=0)
         names = {s: t for t, s in self.syms.items()}
-        names[self.spy] = "SPY"
+        names[self.spy] = "SPY"; names[self.cash] = CASH
         closes.columns = [names.get(c, str(c)) for c in closes.columns]
         self.log("===== SECTOR BUY-AND-HOLD REPORT (adjusted closes, 2000-2026) =====")
         self.log("ticker,start,end,CAGR,max_drawdown,worst_year,best_year")
-        for t in ["SPY"] + SECTORS:
+        for t in ["SPY"] + SECTORS + [CASH]:
             if t not in closes:
                 self.log(f"{t},no data"); continue
             s = closes[t].dropna()
