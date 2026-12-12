@@ -32,3 +32,18 @@ QC backtest: *Retrospective Asparagus Armadillo*. Trades CSV: `qc_sector_rot_1b_
 
 ## Wider universes added (2026-12-12)
 `UNIVERSE = "global"` adds EFA, EEM, VGK, EWJ (broad regions only: single small countries add country risk, e.g. the Russia ETF went to ~0 in 2022). `UNIVERSE = "all"` also adds GLD, TLT, IEF, VNQ, DBC. `DUAL = True` holds SHY when the winner can't beat T-bills (absolute momentum, as in Antonacci's dual momentum). Each extra fund is one more chance to fit noise, so the wider runs must pass the same START_MONTH check.
+
+## Robustness: same rule, switching in April (`START_MONTH = 4`)
+
+QC backtest: *Calculating Apricot Fly*. Trades CSV: `qc_sector_rot_1b_m4_trades.csv`. Summary script: `analysis/sector_rot_summary.py`.
+
+| From Apr 2001 | Rotation, April switch | Rotation, January switch | SPY |
+|---|---|---|---|
+| Return/yr | **5.7%** | 11.3% | 9.75% (from Apr 2001) |
+| 2010–2026 | 7.7% | 16.7% | 14.2% |
+| Max drawdown | 55.5% | 52.4% | 54.6% |
+| Beat SPY | 12 of 25 years | 14 of 26 | — |
+| Mean yearly excess (t) | −3.5 pts (t −1.5) | +3.4 pts (t +1.1) | — |
+
+- Different picks entirely: April missed SMH in 2020 (held XLU, −10.7% vs +16.4%) and held XLE into 2022's second half (−25.7%).
+- Moving the switch date by three months swung the result by ~7 pts/yr. **The January result was mostly calendar luck**, not a reliable rule.
