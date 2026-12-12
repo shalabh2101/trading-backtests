@@ -42,6 +42,25 @@ QC backtest: *Alert Apricot Dinosaur*. 17 rolls, 66 orders, fees $1.9k.
 
 **Verdict:** the only test so far that raised return above SPY — but by taking more of the same risk, not by finding an edge. A sizing decision (how much equity risk to carry), not a trading strategy.
 
+## Run A again — with the 367-day roll (tax fix)
+
+QC backtest: *Jumping Red Parrot*. Same rules, rolls after 367 days.
+
+| Metric (weekly closes) | LEAPs sleeve | SPY |
+|---|---|---|
+| Annual return, pre-tax | **22.4%** | 14.1% |
+| Annual return, after tax (rough) | **~19–21%** | ~13.5–14% |
+| Max drawdown | 50.4% (Mar 2020 low) | 31.8% |
+| 2022 | −43.4% | −17.3% |
+| Beta to SPY (weekly) | 1.98 | 1 |
+
+- 13 of 16 rolls held 366–369 days: ~81% of gross gains now long-term (21.4%) instead of short-term (35%). Total tax ~$0.56M on a $2.95M gain; after-tax return depends on when the tax is paid (range shown).
+- Three rolls were still short-term (346, 346, 363 days): the chosen expiry was too close, so the 120-day safety exit fired first. Fixed: expiries must now be at least 500 days out.
+- Pre-tax result within 0.7 pt/yr of the first run: the roll date matters little, the leverage is what drives everything.
+- As a 20% sleeve: roughly +1.7 pts/yr after tax over SPY, for the same higher drawdowns as before.
+
+Verdict unchanged: leverage, not edge. Still missing: 1x control (cost of holding SPY through calls) and a 2008 estimate.
+
 ## Next
 - Run C (1x control) to measure the pure cost of holding SPY through calls; run B (3x).
 - Model-priced 2008 estimate before any real money.
