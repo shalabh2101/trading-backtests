@@ -47,3 +47,15 @@ QC backtest: *Calculating Apricot Fly*. Trades CSV: `qc_sector_rot_1b_m4_trades.
 
 - Different picks entirely: April missed SMH in 2020 (held XLU, −10.7% vs +16.4%) and held XLE into 2022's second half (−25.7%).
 - Moving the switch date by three months swung the result by ~7 pts/yr. **The January result was mostly calendar luck**, not a reliable rule.
+
+## Robustness: July switch (`START_MONTH = 7`)
+
+QC backtest: *Pensive Fluorescent Yellow Hamster*. **4.7%/yr vs SPY 9.6%** (from Jul 2001); 2010–2026 8.1% vs 14.2%; max drawdown 55.8%; beat SPY in 8 of 25 years; mean yearly excess −4.0 pts (t −1.7).
+
+| Switch month | Return/yr | SPY (same start) | Gap |
+|---|---|---|---|
+| January | 11.3% | 8.25% | **+3.0** |
+| April | 5.7% | 9.75% | −4.1 |
+| July | 4.7% | 9.6% | −4.9 |
+
+Two of three switch months lose to SPY by 4–5 pts/yr. **Verdict for yearly single-sector rotation: Failed** — the January result was the lucky calendar draw. October not needed to decide.
