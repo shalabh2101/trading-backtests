@@ -76,7 +76,25 @@ QC backtest: *Hipster Yellow Green Pelican* (`RUN_LEV_1 = True`; same roll dates
 - Read-across to 2x: 2 x 14.2% = 28.4% before costs vs 22.4% achieved, so leverage through calls cost about 6 pts/yr at 2x — still a net gain in this bull market, but only because SPY returned far more than the cost of borrowing.
 - The leverage only pays while SPY's return beats roughly 3%/yr per extra unit of exposure; in a flat or falling decade it loses on both counts.
 
+## 2008 estimate (model-priced) — 2026-12-12
+
+Script: `analysis/leaps_2008_model.py` (runs: `leaps_2008_model_runs.csv`). SPY and VIX daily closes 2006–2011 from Robinhood; calls priced with Black-Scholes at VIX x 0.8 / 0.9 / 1.0, 1% half-spread on every trade, same rules as the QC algorithm (2x, ~80 delta, ~540 days, roll after 367 days). Started on each of the 24 months Jul 2006 – Jun 2008 and held to Dec 2011, because the outcome depends heavily on where the yearly roll falls.
+
+| IV = VIX x 0.9 (middle case) | Best start | Median start | Worst start | SPY |
+|---|---|---|---|---|
+| Sleeve, calendar 2008 | −44.8% | **−54.0%** | −58.3% | −37.0% |
+| Sleeve, worst peak-to-trough | −48.1% | **−68.9%** | −79.4% | −48.7 to −54.7% |
+| Sleeve, return/yr to Dec 2011 | +8.7% | −0.1% | −13.4% | −2.8 to +1.8% |
+| 80/20 blend, worst peak-to-trough | −47.4% | **−57.4%** | −60.1% | −54.7% |
+
+- The other volatility assumptions move these by only 2–3 points.
+- **The model is optimistic.** Over Mar 2010 – Dec 2011, where real prices exist, the model made +29.6% against +20.6% in QuantConnect, with a smaller drawdown. Real 2008 losses were probably worse than the table.
+- The sleeve is not wiped out: calls can't go below zero, part of the money sits in T-bills, and the yearly roll re-buys at the lower level, so it rides the 2009 rebound with leverage. Starting near the 2007 peak, though, it lost up to ~80% and was still deeply behind by 2011.
+- At 20% of the portfolio the extra damage is modest: the whole-portfolio worst drop goes from ~55% (SPY) to ~57–60%.
+
+**What it means:** in a 2008-type crash, expect the 2x sleeve to lose roughly two-thirds of its value peak to trough, and possibly more. The extra ~2 pts/yr in a bull market is paid for with that.
+
 ## Next
 - ~~Run C (1x control)~~ done: ~2.2 pts/yr cost. Run B (3x) optional.
-- Model-priced 2008 estimate before any real money.
+- ~~Model-priced 2008 estimate~~ done: median −69% peak-to-trough for the sleeve, −57% for the 80/20 portfolio.
 - Rerun A with the 367-day roll for the after-tax figure.
