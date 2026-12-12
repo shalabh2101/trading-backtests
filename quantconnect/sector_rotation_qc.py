@@ -30,6 +30,7 @@ Paste into main.py of a new Python algorithm and press Backtest. Daily data only
 RUN_REPORT = False
 RUN_TOP2 = False
 RUN_MONTHLY = False
+START_MONTH = 1     # robustness check for the yearly runs: 1, 4, 7 or 10 = month of the first pick (and so of every yearly switch)
 # =====================================================================================
 
 SECTORS = ["XLK", "XLF", "XLE", "XLV", "XLY", "XLP", "XLI", "XLU", "XLB", "SMH"]
@@ -39,7 +40,7 @@ HOLD_DAYS = 367
 class SectorRotation(QCAlgorithm):
 
     def initialize(self):
-        self.set_start_date(2000, 1, 1)
+        self.set_start_date(2000, START_MONTH, 1)
         self.set_end_date(2026, 11, 27)
         self.set_cash(100000)
         self.settings.free_portfolio_value_percentage = 0.01
@@ -103,7 +104,7 @@ class SectorRotation(QCAlgorithm):
             return
         changes = sum(1 for i in range(1, len(self.picks)) if self.picks[i][1] != self.picks[i - 1][1])
         self.log(f"===== SECTOR ROTATION SUMMARY ===== RUN {self.run_name} top_n={self.top_n} "
-                 f"monthly={RUN_MONTHLY} checks={len(self.picks)} switches={changes}")
+                 f"monthly={RUN_MONTHLY} start_month={START_MONTH} checks={len(self.picks)} switches={changes}")
         counts = {}
         for _, p, _ in self.picks:
             for t in p:

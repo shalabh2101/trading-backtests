@@ -1,0 +1,31 @@
+# Sector rotation vs SPY (step 1 of the sector-LEAPs idea) — QuantConnect results
+
+Algorithm: `quantconnect/sector_rotation_qc.py`. 9 SPDR sector ETFs + SMH, 12-1 momentum, daily adjusted data 2000-01 to 2026-09, 5 bps slippage + IB fees. No leverage.
+
+## Run 1b — yearly, hold the #1 sector (switch only after 367 days)
+
+QC backtest: *Retrospective Asparagus Armadillo*. Trades CSV: `qc_sector_rot_1b_trades.csv`.
+
+| Weekly closes | Rotation 1b | SPY |
+|---|---|---|
+| Return/yr, pre-tax, 2000–2026 | **11.3%** | 8.25% |
+| 2000–2009 | 3.0% | −0.9% |
+| 2010–2026 | 16.7% | 14.2% |
+| Return/yr, after tax (rough) | **~9.5–10%** | ~7.5–8% |
+| Max drawdown | 52.4% (Mar 2009) | 54.6% |
+| Sharpe (weekly) | 0.58 | 0.54 |
+| Correlation with SPY | 0.68 | 1 |
+
+- 18 picks in 26 years: XLY ×5 (plus holds), SMH ×4, XLU ×3, XLE ×2, XLV, XLK, XLP, XLB. Every holding lasted 366–368 days, so **all gains were long-term** (~$352k tax on $1.65M realized).
+- Beat SPY in 14 of 26 years; rolling 5-year gap: median +3.1 pts/yr, worst −5.1, best +17.4.
+- **The edge rests on three years:** 2007 (XLE +38% vs +6%), 2020 (SMH +59% vs +16%) and 2022 (XLE +15.5% vs −17.3%). Without those, the average yearly excess is **−0.8 pts**.
+- Average yearly excess +3.4 pts with a standard deviation of 16.3 over 26 years: t ≈ 1.1. **Not statistically distinguishable from luck.** Bad years too: 2023 (−0.2% vs +26%), 2025 (+7% vs +17%), 2026 (−6% vs +11%).
+- Only 18 decisions, one sector at a time: the result depends heavily on which day each year the switch happens.
+
+**Status: promising, not proven.** First strategy in the queue to beat SPY after tax in a backtest, but the margin comes from three lucky-or-skilful years and could be a calendar artefact.
+
+## Robustness checks needed before step 2 (LEAPs)
+1. Rebalance month: `START_MONTH = 4`, `7`, `10` (same rule, different switch dates). If the edge survives in most, it's the rule; if not, it was the calendar.
+2. Run 1b2 (top 2, 50/50): less concentrated.
+3. Run 1a (buy-and-hold report): how far apart the sectors were.
+4. Run 1c (monthly): responsiveness vs short-term tax.
