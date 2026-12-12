@@ -69,3 +69,20 @@ Every run had buy orders that QuantConnect rejected (status Invalid) on switch d
 - October (*Virtual Brown Manatee*, 12.5%/yr vs SPY 10.2%): SMH Nov 2023, then in cash through 2026 (0% in 2024–26).
 
 Cause: the sale of the old sector and the buy of the new one were sent together; the buy was checked against buying power before the sale filled. **Fix:** sell on day 1, buy on day 2, retry any rejected buy daily, and log rejections. The April/July "Failed" verdict above is withdrawn until all four start months are rerun with the fixed code.
+
+## Rerun with the fixed code — January (`START_MONTH = 1`)
+
+QC backtest: *Measured Violet Chimpanzee*. **No rejected orders.** Trades CSV: `qc_sector_rot_fixed_m1_trades.csv`.
+
+| From Jan 2000 | Rotation (fixed) | Rotation (buggy run) | SPY |
+|---|---|---|---|
+| Return/yr | **8.8%** | 11.3% | 8.3% |
+| 2000–2009 | −1.3% | 3.0% | −0.7% |
+| 2010–2026 | 15.3% | 16.7% | 14.2% |
+| Max drawdown | **61.8%** | 52.4% | 54.6% |
+| Beat SPY | 12 of 26 years | 14 of 26 | — |
+| Mean yearly excess (t) | +2.5 pts (t 0.85) | +3.4 (t 1.1) | — |
+
+- The first pick is now made in Jan 2000 (XLK at the dot-com top), which the buggy run had skipped.
+- About 30% of holdings were still 1–3 days short of a year (sale counted from the switch date, buy a weekend later). Fixed: the holding period now counts from the actual buy date.
+- With the bug removed, January is roughly a tie with SPY before tax, with a deeper drawdown; after tax it is likely behind (gains realised yearly vs SPY's deferral).

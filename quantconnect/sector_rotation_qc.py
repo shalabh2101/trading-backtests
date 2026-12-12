@@ -44,7 +44,7 @@ REGIONS = ["EFA", "EEM", "VGK", "EWJ"]          # developed ex-US, emerging mark
 ASSETS = ["GLD", "TLT", "IEF", "VNQ", "DBC"]   # gold, long Treasuries, 7-10y Treasuries, US real estate, commodities
 SECTORS = US_SECTORS + (REGIONS if UNIVERSE in ("global", "all") else []) + (ASSETS if UNIVERSE == "all" else [])
 CASH = "SHY"
-HOLD_DAYS = 368   # buys happen the day after the switch, so 368 keeps every holding over one year
+HOLD_DAYS = 368   # counted from the day the new holding was bought, so every holding is over one year
 
 
 class SectorRotation(QCAlgorithm):
@@ -123,6 +123,7 @@ class SectorRotation(QCAlgorithm):
             allsyms = dict(self.syms); allsyms[CASH] = self.cash
             if all(self.portfolio[allsyms[t]].invested for t in set(self.pending)):
                 self.pending = None
+                self.last_switch = self.time.date()     # count the holding period from the actual buy date
 
     def rebalance(self):
         mom = self.momentum()
