@@ -64,10 +64,13 @@ class SectorRotation(QCAlgorithm):
         self.last_switch = None
         self.picks = []
         self.held = []
+        self.pending = None       # picks waiting to be bought (sell day 1, buy day 2; retried until filled)
+        self.rejected = []
         if RUN_REPORT:
             return
         if RUN_MONTHLY:
             self.schedule.on(self.date_rules.month_start(self.spy), self.time_rules.after_market_open(self.spy, 30), self.rebalance)
+            self.schedule.on(self.date_rules.every_day(self.spy), self.time_rules.after_market_open(self.spy, 60), self.retry_pending)
         else:
             self.schedule.on(self.date_rules.every_day(self.spy), self.time_rules.after_market_open(self.spy, 30), self.yearly_check)
 
@@ -92,8 +95,34 @@ class SectorRotation(QCAlgorithm):
         return out
 
     def yearly_check(self):
-        if self.last_switch is None or (self.time.date() - self.last_switch).days >= HOLD_DAYS:
+        if self.pending:
+            self.buy_pending()
+        elif self.last_switch is None or (self.time.date() - self.last_switch).days >= HOLD_DAYS:
             self.rebalance()
+
+    def retry_pending(self):
+        if self.pending and self.time.date() > self.last_switch:
+            self.buy_pending()
+
+    def buy_pending(self):
+        """Day 2 of a switch: buy the new picks with the cash freed by yesterday's sales (retried daily until filled)."""
+        allsyms = dict(self.syms); allsyms[CASH] = self.cash
+        w = 1.0 / len(self.pending)
+        weights = {}
+        for t in self.pending:
+            weights[t] = weights.get(t, 0.0) + w
+        self.set_holdings([PortfolioTarget(allsyms[t], wt) for t, wt in weights.items()])
+
+    def on_order_event(self, e: OrderEvent):
+        if e.status == OrderStatus.INVALID:
+            self.rejected.append((str(self.time.date()), str(e.symbol.value), e.message))
+            self.log(f"REJECTED {self.time.date()} {e.symbol.value}: {e.message} - will retry")
+            if self.pending is None and self.held:
+                self.pending = list(self.held)          # retry the buy on the next check
+        elif e.status == OrderStatus.FILLED and self.pending:
+            allsyms = dict(self.syms); allsyms[CASH] = self.cash
+            if all(self.portfolio[allsyms[t]].invested for t in set(self.pending)):
+                self.pending = None
 
     def rebalance(self):
         mom = self.momentum()
@@ -106,15 +135,16 @@ class SectorRotation(QCAlgorithm):
             # absolute momentum: a pick that can't beat T-bills is replaced by T-bills
             picks = [t if mom[t] > cash_mom else CASH for t in picks]
             mom[CASH] = cash_mom
-        if picks != self.held:
-            w = 1.0 / len(picks)
-            allsyms = dict(self.syms); allsyms[CASH] = self.cash
-            weights = {}
-            for t in picks:
-                weights[t] = weights.get(t, 0.0) + w
-            targets = [PortfolioTarget(sym, weights.get(t, 0.0)) for t, sym in allsyms.items()]
-            self.set_holdings(targets)
+        allsyms = dict(self.syms); allsyms[CASH] = self.cash
+        actually_held = sorted(t for t, sym in allsyms.items() if self.portfolio[sym].invested)
+        if picks != self.held or sorted(set(picks)) != actually_held:
+            # day 1: sell everything that is no longer picked; day 2 (next check): buy the picks
+            for t, sym in allsyms.items():
+                if t not in picks and self.portfolio[sym].invested:
+                    self.liquidate(sym)
             self.held = picks
+            self.pending = picks
+
         self.last_switch = self.time.date()
         self.picks.append((str(self.time.date()), picks, {t: round(mom[t], 3) for t in picks}))
         self.log(f"{self.time.date()} pick {picks} 12-1 mom " + " ".join(f"{t}:{mom[t]:+.1%}" for t in ranked))
@@ -131,6 +161,7 @@ class SectorRotation(QCAlgorithm):
             for t in p:
                 counts[t] = counts.get(t, 0) + 1
         self.log(f"times picked: {counts}")
+        self.log(f"rejected orders ({len(self.rejected)}): {self.rejected}")
 
     def report(self):
         """Buy-and-hold for each ETF from its first full year (or 2000) to the end, with worst drawdown."""

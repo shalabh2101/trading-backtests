@@ -59,3 +59,13 @@ QC backtest: *Pensive Fluorescent Yellow Hamster*. **4.7%/yr vs SPY 9.6%** (from
 | July | 4.7% | 9.6% | −4.9 |
 
 Two of three switch months lose to SPY by 4–5 pts/yr. **Verdict for yearly single-sector rotation: Failed** — the January result was the lucky calendar draw. October not needed to decide.
+
+## Correction (2026-12-12): rejected buys invalidated the start-month comparison
+
+Every run had buy orders that QuantConnect rejected (status Invalid) on switch day; the algorithm then sat in cash until the next yearly switch (or, if the same sector was picked again, indefinitely):
+- January: SMH, Mar 2026 (small effect).
+- April: XLU 2007, XLK 2020, XLE 2022, XLF 2025 (large effect).
+- July: XLP 2009, SMH Aug 2023 (missed SMH's 2023–24 run).
+- October (*Virtual Brown Manatee*, 12.5%/yr vs SPY 10.2%): SMH Nov 2023, then in cash through 2026 (0% in 2024–26).
+
+Cause: the sale of the old sector and the buy of the new one were sent together; the buy was checked against buying power before the sale filled. **Fix:** sell on day 1, buy on day 2, retry any rejected buy daily, and log rejections. The April/July "Failed" verdict above is withdrawn until all four start months are rerun with the fixed code.
