@@ -110,6 +110,22 @@ Crash brake: on the first trading day of each month, if SPY's last month-end clo
 - The brake's cost shows up in choppy markets (2011, 2015–16, 2018, a fast V like 2020), which the 2008 window barely tests — that is what QC runs D and E (2010–2026, real prices) measure.
 - Tax note: brake sells and re-buys create short-term gains or losses, and lots bought on a brake-off date are held under a year at the next roll.
 
+## Run D — 1.5x (real prices, all fixes in)
+
+QC backtest: *Muscular Black Falcon* (`RUN_LEV_15 = True`). All 16 rolls held 367–368 days, so every gain is long-term (the 500-day expiry fix works).
+
+| Weekly closes | 1x (run C) | **1.5x (run D)** | 2x (run A) | SPY |
+|---|---|---|---|---|
+| Return/yr, pre-tax | 12.0% | **18.1%** | 22.4% | 14.2% |
+| Max drawdown | 29.2% | **39.0%** (Mar 2020) | 50.4% | 31.8% |
+| 2022 | — | **−32.7%** | −43.4% | −17.3% |
+| 2018 | — | −13.4% | −17.9% | −5.4% |
+| Sharpe (weekly) | — | 0.81 | 0.81 | 0.90 |
+| 80/20 with SPY: return / max drawdown | — | **15.1% / 33.3%** | ~16.2% / ~35% | 14.2% / 31.8% |
+
+- Return and drawdown scale almost linearly with leverage; return per unit of risk is the same at 1.5x and 2x. Choosing the leverage is choosing how big a loss you can sit through, not a better strategy.
+- QC's own 63.2% drawdown figure again includes the Apr-2010 bad option mark; weekly closes give 39.0%.
+
 ## Next
 - ~~Run C (1x control)~~ done: ~2.2 pts/yr cost. Run B (3x) optional.
 - ~~Model-priced 2008 estimate~~ done: median −69% peak-to-trough for the sleeve, −57% for the 80/20 portfolio.
