@@ -117,6 +117,8 @@ SPY LEAPs sleeve (deep ITM ~18-month calls, 2x exposure), real prices 2010–202
 - It's the only test that beat SPY, and it did it by carrying more market risk in one of the best bull markets on record; 2008 isn't in the data.
 - Tax detail matters: rolls held 363–364 days were all short-term. Roll after 367 days.
 - 1x control: holding SPY through calls costs ~2.2 pts/yr. 2008 model estimate: the 2x sleeve loses ~55% in calendar 2008 and ~69% peak to trough (median start; up to ~80%); the 80/20 portfolio's worst drop goes from ~55% to ~57–60%. The model is optimistic vs real prices.
+- Variants (real prices): 1.5x 18.1%/yr, drawdown 39%, same Sharpe as 2x. A 10-month-average "crash brake" (2x, cut to 1x below the average) gave 17.8%/yr with a 47.9% drawdown: it whipsawed 15 times, helped in 2020, not in 2022. The 2008 model had flattered it (one long clean downtrend).
+→ *Rule:* a trend brake that sells and rebuys leverage monthly whipsaws in V-shaped markets; to cut leverage risk, lower the leverage instead.
 → *Rule:* separate "more exposure" from "edge". Leverage is a sizing decision for the whole portfolio, judged on worst-case loss (2008, 2022), not on bull-market returns.
 → *Rule:* QC equity curves can contain bad option marks; measure drawdowns on weekly closes and check spikes.
 

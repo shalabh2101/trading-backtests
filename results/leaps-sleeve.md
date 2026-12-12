@@ -126,6 +126,27 @@ QC backtest: *Muscular Black Falcon* (`RUN_LEV_15 = True`). All 16 rolls held 36
 - Return and drawdown scale almost linearly with leverage; return per unit of risk is the same at 1.5x and 2x. Choosing the leverage is choosing how big a loss you can sit through, not a better strategy.
 - QC's own 63.2% drawdown figure again includes the Apr-2010 bad option mark; weekly closes give 39.0%.
 
+## Run E — 2x with crash brake (real prices)
+
+QC backtest: *Calculating Light Brown Guanaco* (`RUN_BRAKE = True`). 15 brake-on / 15 brake-off switches in 16.5 years, 141 orders.
+
+| Weekly closes | 2x (A) | 1.5x (D) | **2x + brake (E)** | SPY |
+|---|---|---|---|---|
+| Return/yr, pre-tax | 22.4% | 18.1% | **17.8%** | 14.2% |
+| Max drawdown | 50.4% | 39.0% | **47.9%** (to Mar 2023) | 31.8% |
+| 2022 | −43.4% | −32.7% | **−42.7%** | −17.3% |
+| 2018 | −17.9% | −13.4% | −18.3% | −5.4% |
+| 2015 | −6.2% | −3.9% | −12.0% | +0.7% |
+| Sharpe (weekly) | 0.81 | 0.81 | **0.75** | 0.90 |
+| 80/20 with SPY: return / max drawdown | ~16.2% / ~35% | 15.1% / 33.3% | 15.1% / 32.4% | 14.2% / 31.8% |
+
+- **The brake whipsawed.** It cut to 1x after drops and rebuilt after rebounds — selling low and buying back higher 15 times: e.g. sold Jan 2019 at $37.31, rebought Mar 2019 at $61.98; in 2022–23 it flipped five times (sold May 2022 at $92.55, rebought Dec at $85.02, sold Jan 2023 at $60.70, rebought Feb at $75.69).
+- It helped in 2020 (cut on 2 Mar, rebuilt in June: +37.9% vs +30.6% for plain 2x) but did almost nothing in 2022 and hurt in 2015 and 2018–19.
+- Worse than plain 1.5x on return, drawdown and Sharpe, with twice the trades and many short-term gains.
+- The 2008 model flattered it: 2008 was one long, clean downtrend, the best case for a trend brake. 2010–2026 was mostly sharp dips and V-shaped recoveries, the worst case.
+
+**Verdict:** the brake is not worth it as designed. It is insurance that pays only in slow, prolonged bear markets (2000–02, 2008) and costs in every choppy year. **1.5x is the better way to cut risk**: same return as the brake, a smaller drawdown, no extra trades, all gains long-term.
+
 ## Next
 - ~~Run C (1x control)~~ done: ~2.2 pts/yr cost. Run B (3x) optional.
 - ~~Model-priced 2008 estimate~~ done: median −69% peak-to-trough for the sleeve, −57% for the 80/20 portfolio.
