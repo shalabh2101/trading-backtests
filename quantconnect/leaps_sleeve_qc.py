@@ -24,7 +24,7 @@ Paste into main.py of a new Python algorithm and press Backtest. Send the backte
 
 # =====================================================================================
 #  WHICH RUN?  Change ONLY these lines, then press Backtest.
-#     Run A : both False           (2x SPY exposure)
+#     Run A : all False            (2x SPY exposure)
 #     Run B : RUN_LEV_3 = True     (3x SPY exposure - more aggressive)
 #     Run C : RUN_LEV_1 = True     (1x - control: should track plain SPY minus option costs)
 #     Run D : RUN_LEV_15 = True    (1.5x - milder leverage)
