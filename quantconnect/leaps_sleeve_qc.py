@@ -10,7 +10,7 @@ This algorithm IS the 20% sleeve on its own (100k = the sleeve). Afterwards it i
 No margin, no naked options: the most you can lose is what was paid for the calls.
 
 RULES
-  * Buy SPY calls with about 80 delta (deep in the money), expiring about 18 months out (500-720 days).
+  * Buy SPY calls with about 80 delta (deep in the money), expiring about 18 months out (500-900 days; closest to 540).
   * Size: number of calls so that exposure = LEVERAGE x sleeve value (exposure = contracts x delta x SPY price x 100).
     LEVERAGE 2 -> the sleeve moves about like 2x SPY. The money not spent on calls sits in SHY (short Treasuries).
   * Roll: once the calls have been held 1 year + 1 day (or have 120 days left), sell them and buy new ~18-month
@@ -83,7 +83,7 @@ class LeapsSleeve(QCAlgorithm):
         self.spy = eq.symbol
         self.shy = self.add_equity("SHY", Resolution.HOUR).symbol
         opt = self.add_option("SPY", Resolution.HOUR)
-        opt.set_filter(lambda u: u.include_weeklys().calls_only().strikes(-150, 5).expiration(480, 720))
+        opt.set_filter(lambda u: u.include_weeklys().calls_only().strikes(-150, 5).expiration(480, 900))
         opt.set_option_assignment_model(NullOptionAssignmentModel())
         self.opt_sym = opt.symbol
         self.set_benchmark("SPY")
@@ -120,7 +120,7 @@ class LeapsSleeve(QCAlgorithm):
             return
         today = self.time.date()
         # at least 500 days so the calls can be held 367 days and still have >120 days left
-        exps = sorted({c.expiry.date() for c in chain if 500 <= (c.expiry.date() - today).days <= 720})
+        exps = sorted({c.expiry.date() for c in chain if 500 <= (c.expiry.date() - today).days <= 900})
         if not exps:
             self.skip("no_expiry"); return
         exp = min(exps, key=lambda e: abs((e - today).days - TARGET_DTE))
