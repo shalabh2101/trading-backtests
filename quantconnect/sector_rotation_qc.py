@@ -44,7 +44,7 @@ REGIONS = ["EFA", "EEM", "VGK", "EWJ"]          # developed ex-US, emerging mark
 ASSETS = ["GLD", "TLT", "IEF", "VNQ", "DBC"]   # gold, long Treasuries, 7-10y Treasuries, US real estate, commodities
 SECTORS = US_SECTORS + (REGIONS if UNIVERSE in ("global", "all") else []) + (ASSETS if UNIVERSE == "all" else [])
 CASH = "SHY"
-HOLD_DAYS = 367
+HOLD_DAYS = 368   # buys happen the day after the switch, so 368 keeps every holding over one year
 
 
 class SectorRotation(QCAlgorithm):
