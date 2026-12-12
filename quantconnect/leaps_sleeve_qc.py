@@ -27,10 +27,14 @@ Paste into main.py of a new Python algorithm and press Backtest. Send the backte
 #     Run A : both False           (2x SPY exposure)
 #     Run B : RUN_LEV_3 = True     (3x SPY exposure - more aggressive)
 #     Run C : RUN_LEV_1 = True     (1x - control: should track plain SPY minus option costs)
+#     Run D : RUN_LEV_15 = True    (1.5x - milder leverage)
+#     Run E : RUN_BRAKE = True     (2x, but drop to 1x while SPY is below its 10-month average = "crash brake")
 #  Only one of them should be True at a time.
 # =====================================================================================
 RUN_LEV_3 = False
 RUN_LEV_1 = False
+RUN_LEV_15 = False
+RUN_BRAKE = False
 # =====================================================================================
 
 TARGET_DELTA = 0.80
@@ -71,8 +75,11 @@ def call_delta_from_mid(S, K, T, r, q, mid):
 class LeapsSleeve(QCAlgorithm):
 
     def initialize(self):
-        self.leverage = 3.0 if RUN_LEV_3 else (1.0 if RUN_LEV_1 else 2.0)
-        self.run_name = "B" if RUN_LEV_3 else ("C" if RUN_LEV_1 else "A")
+        self.leverage = 3.0 if RUN_LEV_3 else (1.0 if RUN_LEV_1 else (1.5 if RUN_LEV_15 else 2.0))
+        self.run_name = "B" if RUN_LEV_3 else ("C" if RUN_LEV_1 else ("D" if RUN_LEV_15 else ("E" if RUN_BRAKE else "A")))
+        self.cur_lev = self.leverage      # the brake can lower this to 1x
+        self.brake_on = False
+        self.brake_log = []
         self.set_start_date(2010, 3, 1)
         self.set_end_date(2026, 11, 27)
         self.set_cash(100000)
@@ -93,6 +100,8 @@ class LeapsSleeve(QCAlgorithm):
         self.rolls = []
         self.skips = {}
         self.schedule.on(self.date_rules.every_day(self.spy), self.time_rules.after_market_open(self.spy, 60), self.check_roll)
+        if RUN_BRAKE:
+            self.schedule.on(self.date_rules.month_start(self.spy), self.time_rules.after_market_open(self.spy, 90), self.check_brake)
 
     def no_early_assignment(self, security):
         if security.type == SecurityType.OPTION:
@@ -144,7 +153,7 @@ class LeapsSleeve(QCAlgorithm):
         if old is not None and self.portfolio[old["sym"]].invested:
             self.market_order(old["sym"], -self.portfolio[old["sym"]].quantity, tag=f"R{len(self.rolls)} close")
         equity = self.portfolio.total_portfolio_value
-        qty = int(self.leverage * equity / (delta * S * 100))
+        qty = int(self.cur_lev * equity / (delta * S * 100))
         cost = qty * c.ask_price * 100
         cash_after_shy = self.portfolio.cash + self.portfolio[self.shy].holdings_value
         if cost > 0.97 * cash_after_shy:
@@ -160,6 +169,50 @@ class LeapsSleeve(QCAlgorithm):
         self.log(f"ROLL {len(self.rolls)} {self.time.date()} SPY {S:.2f} K {c.strike} exp {exp} delta {delta:.2f} "
                  f"qty {qty} price {c.ask_price:.2f} exposure {qty*delta*S*100/equity:.2f}x premium {cost/equity:.0%} of sleeve")
 
+    # ---------- crash brake (run E) ----------
+    def check_brake(self):
+        """First trading day of each month: SPY's last month-end close vs its 10-month average of month-end closes.
+        Below -> cut exposure to 1x by selling some calls. Back above -> rebuild to 2x by buying more of the same calls."""
+        h = self.history(self.spy, 260, Resolution.DAILY)
+        if h.empty:
+            return
+        closes = h["close"].droplevel(0) if h.index.nlevels > 1 else h["close"]
+        m = closes.resample("ME").last()
+        if m.index[-1].month == self.time.month and m.index[-1].year == self.time.year:
+            m = m.iloc[:-1]                      # use completed months only
+        if len(m) < 10:
+            return
+        below = m.iloc[-1] < m.iloc[-10:].mean()
+        if below == self.brake_on:
+            return
+        self.brake_on = below
+        self.cur_lev = 1.0 if below else self.leverage
+        self.brake_log.append((self.time.date(), "ON" if below else "OFF"))
+        self.resize_to(self.cur_lev, "brake on" if below else "brake off")
+
+    def resize_to(self, lev, why):
+        h = self.held
+        if h is None or not self.portfolio[h["sym"]].invested:
+            return
+        sec = self.securities[h["sym"]]
+        S = self.securities[self.spy].price
+        if sec.bid_price <= 0 or sec.ask_price <= 0:
+            return
+        T = (h["exp"] - self.time.date()).days / 365.0
+        d = call_delta_from_mid(S, h["K"], T, RATES.get(self.time.year, 0.03), 0.016, 0.5 * (sec.bid_price + sec.ask_price)) or 0.85
+        target = int(lev * self.portfolio.total_portfolio_value / (d * S * 100))
+        cur = self.portfolio[h["sym"]].quantity
+        diff = target - cur
+        if diff < 0:
+            self.market_order(h["sym"], diff, tag=f"{why} sell")
+        elif diff > 0:
+            if self.portfolio[self.shy].invested:
+                self.liquidate(self.shy)
+            afford = int(0.97 * self.portfolio.cash / (sec.ask_price * 100))
+            if min(diff, afford) > 0:
+                self.market_order(h["sym"], min(diff, afford), tag=f"{why} buy")
+        self.log(f"BRAKE {why} {self.time.date()} SPY {S:.2f} delta {d:.2f} contracts {cur} -> {target}")
+
     def park_cash(self):
         # keep idle cash in short Treasuries (QC cash earns nothing); leave 1% as a buffer
         spare = self.portfolio.cash - 0.01 * self.portfolio.total_portfolio_value
@@ -170,3 +223,5 @@ class LeapsSleeve(QCAlgorithm):
     def on_end_of_algorithm(self):
         self.log(f"===== LEAPS SLEEVE SUMMARY ===== RUN {self.run_name} leverage={self.leverage} delta={TARGET_DELTA} "
                  f"target_dte={TARGET_DTE} min_hold={MIN_HOLD_DAYS} roll_dte={ROLL_DTE} rolls={len(self.rolls)} skips={self.skips}")
+        if RUN_BRAKE:
+            self.log(f"brake switches ({len(self.brake_log)}): {self.brake_log}")

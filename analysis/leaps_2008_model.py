@@ -18,17 +18,36 @@ def strike_for_delta(S, T, r, v, target=0.8):
         if bs(S, m, T, r, v)[1] > target: lo = m
         else: hi = m
     return round((lo + hi) / 2)
-def run(start, lev=2.0, k_iv=0.9, end=None):
+MONTH_END = df.spy.resample('ME').last()
+def brake_signal(t):
+    """True if SPY's last completed month-end close is below its 10-month average (known on the first day of a month)."""
+    m = MONTH_END[MONTH_END.index < t.replace(day=1)]
+    return len(m) >= 10 and m.iloc[-1] < m.iloc[-10:].mean()
+def run(start, lev=2.0, k_iv=0.9, end=None, brake=False):
     d = df.loc[start:end]; eq = []; cash = 100000.0; qty = 0; K = None; exp = None; entry = None
+    cur_lev = lev; last_month = None
     for t, row in d.iterrows():
         S, v, r = row.spy, max(row.vix / 100 * k_iv, 0.08), RATES[t.year]
         if eq: cash *= 1 + r / 252
+        if brake and qty and t.month != last_month:         # first trading day of a month
+            want = 1.0 if brake_signal(t) else lev
+            if want != cur_lev:
+                cur_lev = want
+                p, dl = bs(S, K, (exp - t).days / 365, r, v)
+                target = cur_lev * (cash + qty * p * 100) / (dl * S * 100)
+                if target < qty: cash += (qty - target) * p * (1 - HS) * 100
+                else:
+                    add = min(target - qty, 0.97 * cash / (p * (1 + HS) * 100)); cash -= add * p * (1 + HS) * 100; target = qty + add
+                qty = target
+        if brake and t.month != last_month and qty == 0:
+            cur_lev = 1.0 if brake_signal(t) else lev
+        last_month = t.month
         if qty and (t - entry).days >= 367:       # roll: sell old calls at bid
             cash += qty * bs(S, K, (exp - t).days / 365, r, v)[0] * (1 - HS) * 100; qty = 0
         if qty == 0:
             T = 540 / 365; K = strike_for_delta(S, T, r, v); p, dl = bs(S, K, T, r, v)
             exp = t + pd.Timedelta(days=540); entry = t
-            q = lev * cash / (dl * S * 100); cost = q * p * (1 + HS) * 100
+            q = cur_lev * cash / (dl * S * 100); cost = q * p * (1 + HS) * 100
             if cost > 0.97 * cash: q = 0.97 * cash / (p * (1 + HS) * 100); cost = q * p * (1 + HS) * 100
             qty = q; cash -= cost
         eq.append((t, cash + qty * bs(S, K, (exp - t).days / 365, r, v)[0] * 100))
@@ -42,6 +61,26 @@ def stats(e):
     y08 = e[e.index.year == 2008]
     r08 = y08.iloc[-1] / e[e.index < '2008-01-01'].iloc[-1] - 1 if (e.index < '2008-01-01').any() else float('nan')
     return (e.iloc[-1] / e.iloc[0]) ** (1 / yrs) - 1, dd, r08, e.min() / e.iloc[0] - 1
+def compare():
+    """2x vs 1.5x vs 2x with crash brake vs SPY, every start month Jul 2006 - Jun 2008, IV = VIX x 0.9."""
+    rows = []
+    for start in pd.date_range('2006-07-01', '2008-06-01', freq='MS'):
+        s0 = df.index[df.index >= start][0]
+        out = dict(start=s0.date())
+        for name, kw in (('2x', dict(lev=2.0)), ('1.5x', dict(lev=1.5)), ('2x_brake', dict(lev=2.0, brake=True))):
+            e = run(s0, k_iv=0.9, **kw); car, dd, r08, _ = stats(e)
+            b = 0.8 * spy_tr(s0) + 0.2 * e; _, bdd, _, _ = stats(b)
+            out.update({f'{name}_car': car, f'{name}_dd': dd, f'{name}_2008': r08, f'{name}_blend_dd': bdd})
+        car, dd, r08, _ = stats(spy_tr(s0)); out.update(spy_car=car, spy_dd=dd, spy_2008=r08)
+        rows.append(out)
+    R = pd.DataFrame(rows)
+    T = (R.drop(columns='start').describe().loc[['min', '50%', 'max']] * 100).round(1).T
+    T.columns = ['worst start', 'median start', 'best start']
+    print(T.to_string())
+    R.to_csv('/home/claude/trading-backtests/results/leaps_2008_variants.csv', index=False)
+
+if __name__ == '__main__' and len(sys.argv) > 2 and sys.argv[2] == 'compare':
+    compare(); sys.exit()
 if __name__ == '__main__':
     rows = []
     for k in (0.8, 0.9, 1.0):

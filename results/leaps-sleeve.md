@@ -94,6 +94,22 @@ Script: `analysis/leaps_2008_model.py` (runs: `leaps_2008_model_runs.csv`). SPY 
 
 **What it means:** in a 2008-type crash, expect the 2x sleeve to lose roughly two-thirds of its value peak to trough, and possibly more. The extra ~2 pts/yr in a bull market is paid for with that.
 
+## 2008 model: 2x vs 1.5x vs 2x with a crash brake — 2026-12-12
+
+Crash brake: on the first trading day of each month, if SPY's last month-end close is below its 10-month average, cut the sleeve to 1x (sell calls); when it closes back above, rebuild to 2x. Model as above (IV = VIX x 0.9), every start month Jul 2006 – Jun 2008, held to Dec 2011. Runs: `leaps_2008_variants.csv`.
+
+| Median start (worst start) | 2x | 1.5x | **2x + brake** | SPY |
+|---|---|---|---|---|
+| Sleeve, calendar 2008 | −54.0% (−58.3%) | −41.6% (−45.6%) | **−32.1% (−35.3%)** | −37.0% |
+| Sleeve, peak-to-trough | −68.9% (−79.4%) | −55.2% (−66.0%) | **−47.4% (−54.4%)** | −54.7% |
+| Sleeve, return/yr to Dec 2011 | −0.1% (−13.4%) | +1.6% (−8.9%) | **+4.7% (−2.9%)** | −0.8% (−2.8%) |
+| 80/20 portfolio, peak-to-trough | −57.4% (−60.1%) | −54.6% (−57.0%) | **−52.4% (−54.6%)** | −54.7% |
+
+- The brake turned 2008 from the strategy's worst case into roughly SPY's: SPY was already below its 10-month average by early 2008, so the sleeve rode most of the crash at 1x.
+- 1.5x helps less than the brake and gives up bull-market return all the time.
+- The brake's cost shows up in choppy markets (2011, 2015–16, 2018, a fast V like 2020), which the 2008 window barely tests — that is what QC runs D and E (2010–2026, real prices) measure.
+- Tax note: brake sells and re-buys create short-term gains or losses, and lots bought on a brake-off date are held under a year at the next roll.
+
 ## Next
 - ~~Run C (1x control)~~ done: ~2.2 pts/yr cost. Run B (3x) optional.
 - ~~Model-priced 2008 estimate~~ done: median −69% peak-to-trough for the sleeve, −57% for the 80/20 portfolio.
