@@ -54,4 +54,33 @@ QC backtest *Claude momentum A pure (top500 from 2005)*: universe = 500 largest 
 
 **Reading:** the rule genuinely buys the stocks that end up with the biggest gains — that is how momentum is supposed to work, and why it has a documented payer. But the result rests on catching a few extreme winners each decade, and on a period that produced unusually many of them. Expect long stretches of lagging SPY (2006, 2011, 2019, 2021–23 here).
 
-## Robustness: rebalance on the 15th instead of the 1st (running)
+## Robustness: rebalance on the 15th instead of the 1st
+
+QC backtest *Claude momentum A pure (SPY members, rebalance day 15)*. 1,583 orders, none rejected. Trades CSV: `qc_momentum_A_d15_trades.csv`.
+
+| 2010–2026, weekly closes | Day 15 | Day 1 (run A) | SPY |
+|---|---|---|---|
+| Return/yr, pre-tax | **17.6%** | 18.0% | 14.2% |
+| Return/yr, after tax (est.) | ~14.2–15.0% | ~14.4–15.2% | ~12.4–13.8% |
+| Max drawdown | 41.8% | 38.3% | 31.8% |
+| 2010–2016 | 12.4% | 14.2% | 12.9% |
+| 2017–2026 | 21.2% | 20.5% | 15.1% |
+| Beat SPY | 8 of 16 years | 10 of 16 | — |
+| Mean yearly excess (t) | +4.9 (0.83) | +5.4 (1.1) | — |
+| Excess without best 3 years | −3.3 | −1.5 | — |
+
+- **Passes the calendar test**: shifting the rebalance by two weeks moved the result by 0.4 pts/yr (sector rotation moved by ~7). The two versions' weekly returns correlate 0.97 and hold the same big winners (NVDA 2016–18 and 2023–25, PLTR, DVN, HWM).
+- But the shape is the same: lumpy, concentrated (top 10 trades = 84% of P&L), weaker than SPY in 2010–2016 in this version, and carried by 2024–2026.
+
+## Verdict (2026-12-13): the first real candidate — promising, not proven
+
+| Test | Result |
+|---|---|
+| Survivorship-free universe | Passed (QC 20.5% vs local engine 16.2% for 2017–26) |
+| Includes 2008 | Passed, but no protection: −52% in 2008, 65% max drawdown |
+| Rebalance-day shift | Passed (18.0% vs 17.6%) |
+| After tax vs SPY | Ahead by ~1–2.5 pts (2010–26) and ~4–5 pts (2005–26) |
+| Statistical strength | Weak: t ≈ 0.8–1.5; without the best three years it trails SPY |
+| Concentration | Extreme: a handful of trades per decade make all the profit |
+
+Momentum has a documented payer (investors under-react; the academic effect since 1993), passes every robustness test so far, and beats SPY after tax in every version. What it does not have is proof that the next decade will supply the same few giant winners, and it carries a deeper drawdown than SPY. Treat it as a candidate for a small live trial, not as a proven edge.

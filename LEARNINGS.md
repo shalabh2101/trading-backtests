@@ -3,7 +3,7 @@
 *Started 2026-12-02. Updated after every batch of results. Pulls together the YouTube-strategy backtests (batch 1, items 1–8), the QuantConnect real-price confirmations, and the earlier tests (CAR/DMA, ETF trend, S3/S8/S9 premium, condition map). The per-strategy numbers live on each Strategy Library card. This doc is about **why** they failed and **what changes because of it**.*
 
 ## Scoreboard so far
-- **Nothing has beaten SPY after tax** in Sam's cash account: 0 of 9 YouTube strategies tested, plus 0 of 3 earlier strategies.
+- **One candidate has beaten SPY after tax:** pure momentum (queue item 2, QuantConnect rerun 2026-12-13, lesson 19) — promising, not proven. Everything else (17 strategies) failed.
 - **Closest calls:**
   - Pure momentum: beat SPY before tax (16.2% vs 13.7%), lost after tax (11.8%), with a 52% drawdown.
   - ~~High-VIX iron condors (S9)~~: positive in the model, **negative on real prices** (lesson 15).
@@ -128,6 +128,15 @@ Sector rotation (12-1 momentum, hold the #1 of 10 US sectors for a year), 2000�
 → *Rule:* any strategy that makes a few large decisions must be rerun with shifted decision dates; if the result moves by several points, it's noise.
 → *Rule:* check every QC run for orders with status other than Filled before reading the result.
 
+**19. Momentum is the first edge that survives every check — and it lives in the right tail.**
+Pure momentum (top 15 by average 1/3/6/12-month return, hold until rank > 30), QuantConnect, survivorship-free:
+- S&P 500 members 2010–26: 18.0%/yr (rebalance day 1), 17.6% (day 15) vs SPY 14.1–14.2%; after tax ~14.2–15.2% vs ~12.4–13.8%.
+- 500 largest companies 2005–26: 17.7% vs 10.9%; after tax ~14.7–15.2% vs ~9.4–10.4%; but −52% in 2008 and a 65% max drawdown.
+- The top 10 trades make ~85–104% of all profit (APP, PLTR, NVDA ×2, HOOD, SPOT, MRNA, TSLA…). Without the best three years it trails SPY; t-stats 0.8–1.5.
+- My local engine was not inflated by missing delisted stocks (QC 20.5% vs local 16.2% for 2017–26).
+→ *Rule:* a strategy whose edge is a few huge winners must never be cut short by tight stops or frequent filters (consistent with lesson 14), and must be judged over a decade, not a year.
+→ *Rule:* "beats SPY in every version" is necessary, not sufficient; trial it small and live before sizing up.
+
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
 1. Counterparty named (risk premium, behavioural, or forced flow)?
@@ -158,5 +167,5 @@ Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
 - ~~Monthly SPY iron butterfly~~ **Answered:** no edge in any variant (Cboe rules −0.15R, VIX filter no change, tastytrade management −0.28R). Closed as Failed.
 - ~~Laddered QQQ short puts~~ **Answered:** no edge in any variant (lesson 13). Closed as Failed.
 - ~~52-week-high breakout~~ **Answered:** positive per-trade edge, but 3 points/yr behind SPY after tax (lesson 14). Closed as Failed.
-- Momentum in QuantConnect with delisted stocks included and daily bars: does the pre-tax edge survive? This also checks Claude's own backtester.
+- ~~Momentum in QuantConnect with delisted stocks~~ **Answered:** yes — 17.6–18.0%/yr vs SPY 14.1% (2010–26), 17.7% vs 10.9% (2005–26), robust to rebalance day; edge concentrated in a few giant winners (lesson 19). Next: regime-filter run B and a small live trial decision.
 - Value + insider buying with point-in-time fundamentals in QuantConnect.
