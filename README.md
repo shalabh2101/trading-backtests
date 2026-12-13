@@ -24,6 +24,7 @@ Sam's backtests of trading strategies mined from YouTube (Face2Face episodes) an
 | — | Multi-asset trend mix (Faber 10-month rule, 6 ETFs + SHY) | Run A, monthly, 2007–26; judged as a blend with SPY | QuantConnect, daily ETF data | **Risk reducer, not return booster** | 5.3%/yr, 8.8% DD, corr 0.28; 80/20 with SPY 9.9% vs 10.7%, DD 44% vs 55% |
 | — | SPY LEAPs sleeve (deep ITM 18-month calls, 2x exposure) | Run A, 2010–26; judged as a blend with SPY | QuantConnect, real option prices | **Beats SPY via leverage, not edge** | 23.1%/yr vs 14.2%, DD 50% vs 32%; 80/20 16.2% vs 14.2% |
 | — | Sector / multi-asset rotation (12-1 momentum, yearly or monthly, optional dual momentum) | 4 switch months + wider universe + monthly, 2000–26 | QuantConnect, daily ETF data | **Failed** | Yearly avg 8.7% vs SPY 8.4% with deeper DD; monthly dual 11.3% pre-tax but short-term taxed, −51% in 2008 |
+| 2 (rerun) | Pure momentum, S&P 500 members point-in-time (top 15, hold to rank 30) | Run A, 2010–26, run by Claude in QC | QuantConnect, daily, survivorship-free | **Promising, not proven** | 18.0%/yr vs SPY 14.1% pre-tax; ~14.4–15.2% vs ~12.4–13.8% after tax; DD 38%; top 10 trades = 86% of P&L |
 
 ## Layout
 
