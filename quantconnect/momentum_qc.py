@@ -34,6 +34,7 @@ Paste into main.py of a new Python algorithm and press Backtest.
 RUN_REGIME = False
 RUN_FULL = False
 UNIVERSE = "spy"      # "spy" = S&P 500 members (from 2010) | "top500" = 500 largest by market cap (from 2005, includes 2008)
+REBALANCE_DAY = 1     # 1 = first trading day of the month | 15 = first trading day on/after the 15th (robustness check)
 # =====================================================================================
 
 TOP = 15
@@ -87,7 +88,7 @@ class MomentumQC(QCAlgorithm):
             self.buy_pending()
         if self.full:
             self.check_stops()
-        if self.month_done != (self.time.year, self.time.month) and self.members:
+        if self.month_done != (self.time.year, self.time.month) and self.time.day >= REBALANCE_DAY and self.members:
             self.month_done = (self.time.year, self.time.month)
             self.rebalance()
 
@@ -204,4 +205,4 @@ class MomentumQC(QCAlgorithm):
 
     def on_end_of_algorithm(self):
         self.log(f"===== MOMENTUM SUMMARY ===== RUN {self.run_name} universe={UNIVERSE} top={TOP} out_rank={OUT_RANK} "
-                 f"regime={self.regime} full={self.full} counts={self.counts} rejected={self.rejected} open={len(self.pos)}")
+                 f"regime={self.regime} full={self.full} rebalance_day={REBALANCE_DAY} counts={self.counts} rejected={self.rejected} open={len(self.pos)}")
