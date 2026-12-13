@@ -86,3 +86,18 @@ QC backtest: *Measured Violet Chimpanzee*. **No rejected orders.** Trades CSV: `
 - The first pick is now made in Jan 2000 (XLK at the dot-com top), which the buggy run had skipped.
 - About 30% of holdings were still 1–3 days short of a year (sale counted from the switch date, buy a weekend later). Fixed: the holding period now counts from the actual buy date.
 - With the bug removed, January is roughly a tie with SPY before tax, with a deeper drawdown; after tax it is likely behind (gains realised yearly vs SPY's deferral).
+
+## Rerun with the fixed code — April (`START_MONTH = 4`), run by Claude in QuantConnect
+
+Backtest *Claude sector rotation START_MONTH=4* (launched and pulled through Sam's QuantConnect session; compact results in `raw_outputs/qc_sector_rot_fixed_m4.json`). No rejected orders; all 23 holdings held over a year.
+
+| From Apr 2000 | Rotation (fixed) | SPY |
+|---|---|---|
+| Return/yr | **6.1%** | 8.2% |
+| 2000–2009 | −6.6% | −1.1% |
+| 2010–2026 | 14.4% | 14.1% |
+| Max drawdown | **67.4%** | 53.5% |
+| Beat SPY | 14 of 26 years | — |
+| Mean yearly excess (t) | +0.6 pts (t 0.27) | — |
+
+Lost 51% in 2008 (held XLE from May 2008) vs SPY −40%.
