@@ -120,3 +120,25 @@ No rejected orders in any of the four fixed runs; every holding was held over a 
 - After tax it falls behind: gains are realised every year (long-term, ~21.4%) while SPY's are deferred.
 
 **Verdict: Failed.** No reliable edge, more risk. Step 2 (LEAPs on the winning sector) is dropped. Remaining question: the wider universe with dual momentum (`UNIVERSE = "all"`, `DUAL = True`).
+
+## Wider universe + dual momentum (run by Claude in QuantConnect)
+
+Universe "all" (10 US sectors + EFA, EEM, VGK, EWJ + GLD, TLT, IEF, VNQ, DBC), `DUAL = True` (hold SHY when the winner can't beat T-bills).
+
+| From Jan 2000 | Yearly (Jan) | **Monthly** | SPY |
+|---|---|---|---|
+| Return/yr, pre-tax | 8.0% | **11.3%** | 8.4% |
+| 2000–2009 | −10.2% | −5.9% | −0.5% |
+| 2010–2026 | 20.6% | 22.9% | 14.2% |
+| Max drawdown | 69.1% | 63.0% | 54.6% |
+| 2008 | −41.1% | −50.8% | −39.5% |
+| Beat SPY | 16 of 26 years | 17 of 26 | — |
+| Mean yearly excess (t) | +1.8 (0.52) | +5.6 (1.20) | — |
+| Excess without best 3 years | −1.6 | −1.2 | — |
+| Holdings over a year (tax) | 100% | **1.9%** (median hold 33 days) | — |
+
+- **The T-bill switch did not protect in crashes.** 12-1 momentum looks back a year and skips the last month, so in 2008 the winners (energy in the yearly run; similar in the monthly run) were still "up" when they collapsed. SHY was bought only 3 times in 26 years in the monthly run; 2008 was worse than SPY in both.
+- **Monthly beats SPY before tax (11.3% vs 8.4%)** but almost every gain is short-term: ~$328k tax on $1.1M realised, roughly a third of each year's gain. After tax it lands around SPY's after-tax return, with a deeper drawdown.
+- The lead is concentrated in 2022–2026 (XLE +62% in 2022, SMH +76% in 2026): recent, theme-driven years, without which the edge is negative.
+
+**Verdict: Failed.** Neither the yearly nor the monthly dual-momentum version is a reliable after-tax improvement on SPY, and both fall harder in crashes. Monthly dual momentum is the only version with a plausible pre-tax edge; it would only make sense inside a tax-free account (a Bucket 1 / advisor question), and even there it relies on a few recent years.
