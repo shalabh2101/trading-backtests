@@ -122,6 +122,12 @@ SPY LEAPs sleeve (deep ITM ~18-month calls, 2x exposure), real prices 2010–202
 → *Rule:* separate "more exposure" from "edge". Leverage is a sizing decision for the whole portfolio, judged on worst-case loss (2008, 2022), not on bull-market returns.
 → *Rule:* QC equity curves can contain bad option marks; measure drawdowns on weekly closes and check spikes.
 
+**18. One big yearly bet is a calendar lottery; check the switch date before believing it.**
+Sector rotation (12-1 momentum, hold the #1 of 10 US sectors for a year), 2000–2026: January 8.8%, April 6.1%, July 10.1%, October 9.7% vs SPY ~8.4% — average +0.3 pts/yr, every version with a deeper drawdown (58–71% vs 54%), and no edge without its three best years. Adding countries, bonds, gold and a T-bill switch ("dual momentum"): yearly 8.0%, monthly 11.3% pre-tax but almost all short-term gains and −51% in 2008 (the 12-1 signal was too slow to step aside).
+- A first January run showed 11.3%; most of that came from a bug (rejected buys left it in cash at lucky moments). Always check for rejected orders.
+→ *Rule:* any strategy that makes a few large decisions must be rerun with shifted decision dates; if the result moves by several points, it's noise.
+→ *Rule:* check every QC run for orders with status other than Filled before reading the result.
+
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
 1. Counterparty named (risk premium, behavioural, or forced flow)?
