@@ -5,7 +5,7 @@
 ## Scoreboard so far
 - **One candidate has beaten SPY after tax:** pure momentum (queue item 2, QuantConnect rerun 2026-12-13, lesson 19) — promising, not proven. Everything else (17 strategies) failed.
 - **Closest calls:**
-  - Pure momentum: beat SPY before tax (16.2% vs 13.7%), lost after tax (11.8%), with a 52% drawdown.
+  - Pure momentum, local engine (superseded by the QC rerun): beat SPY before tax (16.2% vs 13.7%), lost after tax (11.8%), with a 52% drawdown.
   - ~~High-VIX iron condors (S9)~~: positive in the model, **negative on real prices** (lesson 15).
   - SPY + gold at equal risk: better return per unit of risk than SPY, but a lower return.
 
