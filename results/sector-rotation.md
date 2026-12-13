@@ -101,3 +101,22 @@ Backtest *Claude sector rotation START_MONTH=4* (launched and pulled through Sam
 | Mean yearly excess (t) | +0.6 pts (t 0.27) | — |
 
 Lost 51% in 2008 (held XLE from May 2008) vs SPY −40%.
+
+## July and October reruns (fixed code, run by Claude in QuantConnect) and verdict
+
+No rejected orders in any of the four fixed runs; every holding was held over a year (median 370 days).
+
+| Switch month | Return/yr | SPY (same start) | Gap | Max drawdown (SPY ~54%) | Beat SPY | Mean excess (t) | Excess without best 3 years |
+|---|---|---|---|---|---|---|---|
+| January | 8.8% | 8.3% | +0.4 | 61.8% | 12/26 | +2.5 (0.85) | −1.3 |
+| April | 6.1% | 8.2% | −2.1 | 67.4% | 14/26 | +0.6 (0.27) | −1.7 |
+| July | 10.1% | 8.45% | +1.6 | 70.8% | 10/26 | +4.5 (1.08) | −1.7 |
+| October | 9.7% | 8.5% | +1.2 | 58.0% | 12/26 | +2.7 (0.83) | −1.5 |
+| **Average** | **8.7%** | **8.4%** | **+0.3** | **64.5%** | | | |
+
+- Before tax, yearly single-sector rotation is a coin flip around SPY (+0.3 pts/yr on average across switch months, none statistically significant).
+- Every version had a **deeper drawdown** than SPY (58–71% vs ~54%), and lost more in 2000–2009 in all four.
+- In every version the edge disappears without its three best years (one lucky sector call each: XLE 2005/2007/2022, SMH 2020/2024–26).
+- After tax it falls behind: gains are realised every year (long-term, ~21.4%) while SPY's are deferred.
+
+**Verdict: Failed.** No reliable edge, more risk. Step 2 (LEAPs on the winning sector) is dropped. Remaining question: the wider universe with dual momentum (`UNIVERSE = "all"`, `DUAL = True`).
