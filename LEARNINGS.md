@@ -134,7 +134,9 @@ Pure momentum (top 15 by average 1/3/6/12-month return, hold until rank > 30), Q
 - 500 largest companies 2005–26: 17.7% vs 10.9%; after tax ~14.7–15.2% vs ~9.4–10.4%; but −52% in 2008 and a 65% max drawdown.
 - The top 10 trades make ~85–104% of all profit (APP, PLTR, NVDA ×2, HOOD, SPOT, MRNA, TSLA…). Without the best three years it trails SPY; t-stats 0.8–1.5.
 - My local engine was not inflated by missing delisted stocks (QC 20.5% vs local 16.2% for 2017–26).
+- Adding a market filter to new buys (SPY above its 200-day average, breadth ≥ 50%), 2005–26: 16.4%/yr vs 17.5% unfiltered; 2008 −14% instead of −52%; max drawdown 41% instead of 65%; Sharpe 0.90 vs 0.70 (SPY 0.73). The cost was missing the 2009 rebound and 2023. Lesson 6 confirmed: the filter trades about 1 pt/yr for a survivable worst case. It does not protect against momentum's own slumps (the 41% drop was 2021–23).
 → *Rule:* a strategy whose edge is a few huge winners must never be cut short by tight stops or frequent filters (consistent with lesson 14), and must be judged over a decade, not a year.
+→ *Rule:* if the live version uses a market filter, filter only **new buys**, never force sells; that keeps the right tail and still drains to cash in a broad crash.
 → *Rule:* "beats SPY in every version" is necessary, not sufficient; trial it small and live before sizing up.
 
 ## Screen for new YouTube strategies (before they enter the queue)

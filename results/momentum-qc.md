@@ -27,7 +27,7 @@ Rules (run A, "pure"): S&P 500 members on each date (SPY constituents, point-in-
 
 ## Next checks
 1. `UNIVERSE = "top500"` from 2005, to include 2008 and the 2009 "momentum crash" (running).
-2. Run B (regime filter) — expected to cut drawdown and cost return (lesson 6).
+2. Run B (regime filter) — expected to cut drawdown and cost return (lesson 6). **Done 2026-12-14: confirmed, see below.**
 3. A different rebalance day (e.g. mid-month), the same test that sank sector rotation.
 
 ## Run A on the 500 largest US companies, 2005–2026 (includes 2008)
@@ -84,3 +84,27 @@ QC backtest *Claude momentum A pure (SPY members, rebalance day 15)*. 1,583 orde
 | Concentration | Extreme: a handful of trades per decade make all the profit |
 
 Momentum has a documented payer (investors under-react; the academic effect since 1993), passes every robustness test so far, and beats SPY after tax in every version. What it does not have is proof that the next decade will supply the same few giant winners, and it carries a deeper drawdown than SPY. Treat it as a candidate for a small live trial, not as a proven edge.
+
+## Run B — market filter, 500 largest companies, 2005–2026 (2026-12-14)
+
+QC backtest *Momentum B regime top500* (run by Claude). Same rules as run A, plus: **new buys only when SPY is above its 200-day average and no more than half the universe is below its 50-day average**. Existing holdings are still sold only on rank. 1,649 orders, none rejected. Trades CSV: `qc_momentum_B_top500_trades.csv`. Comparison script: `analysis/mom_compare.py`.
+
+| Weekly closes, Jan 2005 – Sep 2026 | Run B (filter) | Run A (pure) | SPY |
+|---|---|---|---|
+| Return/yr, pre-tax | **16.4%** | 17.5% | 11.0% |
+| Return/yr, after tax (est.) | **~13.5–14%** | ~14.7–15.2% | ~9.4–10.4% |
+| Max drawdown | **40.9%** (Feb 2021 → Oct 2023) | 64.7% (2007 → Mar 2009) | 52.2% |
+| Sharpe (weekly) | **0.90** | 0.70 | 0.73 |
+| 2008 | **−14.2%** | −52.5% | −39.7% |
+| Oct 2007 peak → Mar 2009 low | **−15.7%** | −56.7% | −52.2% |
+| Mar–Dec 2009 rebound | +15.3% | +41.1% | +57.7% |
+| 2005–2012 | 7.3% | 4.3% | 4.3% |
+| 2010–2026 | 18.8% | 22.3% | 14.2% |
+| Correlation with SPY (weekly) | 0.58 | — | 1 |
+
+- **The filter did its job in 2008.** It stopped buying as the market broke, so the portfolio drained into cash as holdings fell out of the top 30: −14% in 2008 against −52% for run A and −40% for SPY. The worst drop over the 21 years fell from 65% to 41%, and risk-adjusted return went from worse than SPY (0.70) to clearly better (0.90).
+- **The price was paid in rebounds**, exactly as lesson 6 predicted. It sat in cash through most of the 2009 recovery (+15% vs SPY +58%) and lost ground in 2010–2026 (18.8% vs 22.3%). 2023 was −7.5% vs SPY +25.7%: the filter blocked re-entry after 2022. Its worst drop moved to 2021–2023 (−41%), so it is **not** a shield against momentum's own slumps, only against broad crashes.
+- Per trade: 817 round trips, 43% winners vs 26% needed, mean trade +7.7% ± 3.8%. Still a right-tail strategy: top 10 trades = 118% of realised P&L. 63% of gross gains came from the 3.8% of trades held over a year.
+- Yearly vs SPY: beat it in 13 of 21 years; mean excess +6.8 pts (t 1.16); **without the best three years −1.0 pts**. Same weakness as run A.
+
+**Reading:** over a period that includes 2008, the filter costs about 1 point a year of return and buys a much shallower worst case (41% vs 65%) and a better Sharpe than SPY. For someone who would abandon the strategy in a 50–65% drawdown, run B is the more *holdable* version. It is still promising, not proven: the edge still rests on a handful of giant winners and on 2020/2024–26.
