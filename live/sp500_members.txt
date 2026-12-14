@@ -1,4 +1,4 @@
-# S&P 500 members as of 2026-08-18 (source: fja05680/sp500 historical components). Refresh monthly.
+# S&P 500 members as of 2026-12-14 (Wikipedia)
 A
 AAPL
 ABBV
@@ -43,6 +43,7 @@ APTV
 ARE
 ARES
 ATO
+AVB
 AVGO
 AVY
 AWK
@@ -149,6 +150,7 @@ DUK
 DVA
 DVN
 DXCM
+EA
 EBAY
 ECHO
 ECL
@@ -162,6 +164,7 @@ EME
 EMR
 EOG
 EQIX
+EQR
 EQT
 ERIE
 ES
@@ -183,7 +186,6 @@ FDS
 FDX
 FDXF
 FE
-FERG
 FFIV
 FICO
 FIS
@@ -384,7 +386,6 @@ PYPL
 Q
 QCOM
 RCL
-RDDT
 REG
 REGN
 RF
@@ -468,7 +469,6 @@ VICI
 VLO
 VLTO
 VMC
-VMRK
 VRSK
 VRSN
 VRT

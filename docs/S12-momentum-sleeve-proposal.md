@@ -24,9 +24,9 @@ Live signal: `live/momentum_signal.py` (same logic as `quantconnect/momentum_qc.
 
 | Rule | Conflict | Proposed handling |
 |---|---|---|
-| G-10 (max 3 new setups per day) | The first month buys 15 stocks; later months average ~3. | The monthly S12 rebalance counts as **one setup**. Alternative: build the first 15 over 5 days (3 a day), a small deviation from the backtest. |
+| G-10 (max 3 new setups per day) | The first month buys 15 stocks; later months average ~3. | **Decided by Sam 2026-12-14: S12 is exempt from G-10.** The whole rebalance is placed as the rules say. |
 | G-12 (first 10 trades at half size) | 15 positions open at once, so "trade 1–10" isn't meaningful. | S12-06's $15k sleeve *is* the reduced size (the full-size limit would be 15 × $1,480 ≈ $22k). Review after 12 months instead of 10 trades. |
-| G-20 (3 consecutive losers → pause) | 57% of momentum trades lose; streaks of 3 are normal and expected. | S12 is judged as a sleeve monthly (S12-07, G-15), not per trade. Exempt from G-20. |
+| G-20 (3 consecutive losers → pause) | 57% of momentum trades lose; streaks of 3 are normal and expected. | **Decided by Sam 2026-12-14: S12 is exempt from G-20.** Judged as a sleeve monthly (S12-07, G-15), not per trade. |
 | G-09 (tax check before a sale) | Sells are mechanical. | The signal shows each sell's holding period (short- vs long-term) for information; it does not change the sell. |
 | G-08 (AI/semis concentration, review item) | Momentum concentrates in whatever is leading. A test run on Oct 2026 data held 13 semiconductor and hardware names out of 15, on top of Sam's existing AI/semis exposure. | Accept it inside S12 (diversifying it would change the strategy), but count it in the quarterly G-08 review. |
 | H-06 (buckets) | None: Bucket 2 money only. | Gains stay in Bucket 2 unless moved under H-06(b). |
@@ -35,5 +35,8 @@ Live signal: `live/momentum_signal.py` (same logic as `quantconnect/momentum_qc.
 ## Open decisions for the January review
 1. Approve S12 (or not).
 2. Account: which Robinhood account holds the sleeve (a separate account makes holdings unambiguous).
-3. G-10 handling: one setup per rebalance, or build over 5 days.
+3. ~~G-10 handling~~ decided 2026-12-14: exempt (G-20 too).
 4. Taxable vs Roth: Roth keeps the full edge but is Bucket 1 / advisor territory (H-06, S7-01). Default: taxable Bucket 2.
+
+## Signal check 2026-12-14 (not a rebalance day)
+Run on closes through 2026-12-11: **market filter FAILS** (SPY $705.29 vs 200-day average $733.15; 58% of the S&P 500 below its 50-day average). Under S12-04 nothing would be bought today. Top of the ranking: MRNA, PANW, BIIB, FTNT, CRL, REGN, BDX, MU, PTC, HAS, AMGN, CBOE, CRWD, TGT, LH: leadership has rotated from semis to healthcare and cybersecurity.
