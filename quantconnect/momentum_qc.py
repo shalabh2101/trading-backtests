@@ -35,6 +35,7 @@ RUN_REGIME = False
 RUN_FULL = False
 UNIVERSE = "spy"      # "spy" = S&P 500 members (from 2010) | "top500" = 500 largest by market cap (from 2005, includes 2008)
 REBALANCE_DAY = 1     # 1 = first trading day of the month | 15 = first trading day on/after the 15th (robustness check)
+PERIOD = "default"    # "default" = 2005 (top500) or 2010 (spy) to Nov 2026 | "dotcom" = 1999-2005, top500 only (out-of-sample stress test)
 # =====================================================================================
 
 TOP = 15
@@ -47,8 +48,12 @@ class MomentumQC(QCAlgorithm):
         self.regime = RUN_REGIME or RUN_FULL
         self.full = RUN_FULL
         self.run_name = "C" if RUN_FULL else ("B" if RUN_REGIME else "A")
-        self.set_start_date(2005 if UNIVERSE == "top500" else 2010, 1, 1)
-        self.set_end_date(2026, 11, 27)
+        if PERIOD == "dotcom":
+            self.set_start_date(1999, 1, 1)
+            self.set_end_date(2005, 12, 31)
+        else:
+            self.set_start_date(2005 if UNIVERSE == "top500" else 2010, 1, 1)
+            self.set_end_date(2026, 11, 27)
         self.set_cash(100000)
         self.settings.free_portfolio_value_percentage = 0.01
         self.add_security_initializer(lambda s: s.set_slippage_model(ConstantSlippageModel(0.001)))
