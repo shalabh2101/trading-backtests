@@ -136,6 +136,9 @@ Pure momentum (top 15 by average 1/3/6/12-month return, hold until rank > 30), Q
 - My local engine was not inflated by missing delisted stocks (QC 20.5% vs local 16.2% for 2017–26).
 - Adding a market filter to new buys (SPY above its 200-day average, breadth ≥ 50%), 2005–26: 16.4%/yr vs 17.5% unfiltered; 2008 −14% instead of −52%; max drawdown 41% instead of 65%; Sharpe 0.90 vs 0.70 (SPY 0.73). The cost was missing the 2009 rebound and 2023. Lesson 6 confirmed: the filter trades about 1 pt/yr for a survivable worst case. It does not protect against momentum's own slumps (the 41% drop was 2021–23).
 → *Rule:* a strategy whose edge is a few huge winners must never be cut short by tight stops or frequent filters (consistent with lesson 14), and must be judged over a decade, not a year.
+- Out-of-sample 1999–2005 (dot-com), with the filter: 16.3%/yr vs SPY 1.9%, but entirely from 1999 (+196%). 2000–05 tied SPY (≈ −1%/yr each) with a 55% drawdown vs 46%. The filter missed the first leg of the tech crash (SPY stayed above its 200-day in 2000) and then blocked buys in 2001–02.
+→ *Rule:* a market filter protects against broad bear markets, not against the collapse of the theme a momentum book is riding. Size for a 55% drawdown.
+→ *Rule:* never put a drawdown stop measured from the peak on a right-tail strategy; it fires after the best years, near the bottom. Measure from the money put in.
 → *Rule:* if the live version uses a market filter, filter only **new buys**, never force sells; that keeps the right tail and still drains to cash in a broad crash.
 → *Rule:* "beats SPY in every version" is necessary, not sufficient; trial it small and live before sizing up.
 

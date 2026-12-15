@@ -108,3 +108,26 @@ QC backtest *Momentum B regime top500* (run by Claude). Same rules as run A, plu
 - Yearly vs SPY: beat it in 13 of 21 years; mean excess +6.8 pts (t 1.16); **without the best three years −1.0 pts**. Same weakness as run A.
 
 **Reading:** over a period that includes 2008, the filter costs about 1 point a year of return and buys a much shallower worst case (41% vs 65%) and a better Sharpe than SPY. For someone who would abandon the strategy in a 50–65% drawdown, run B is the more *holdable* version. It is still promising, not proven: the edge still rests on a handful of giant winners and on 2020/2024–26.
+
+## Out-of-sample stress test: run B, 1999–2005 (dot-com bubble and crash) — 2026-12-14
+
+QC backtest *Momentum B regime top500 dotcom 1999-2005* (`PERIOD = "dotcom"`). Same rules as run B; a period the strategy had never been tested on. 366 orders, none rejected. Trades CSV: `qc_momentum_B_dotcom_trades.csv`.
+
+| Weekly closes | Run B | SPY |
+|---|---|---|
+| Return/yr, 1999–2005 | 16.3% | 1.9% |
+| 1999 | **+196%** | +20% |
+| 2000 | −34% | −9% |
+| 2001 | −0.4% | −12% |
+| 2002 | −9% | −21% |
+| 2003 / 2004 / 2005 | +27% / +12% / +14% | +24% / +13% / +7% |
+| **2000–2005 (excluding the bubble year)** | **≈ −1%/yr** | **≈ −1%/yr** |
+| Max drawdown | **54.8%** (Mar 2000 → May 2003) | 45.9% |
+
+- **The whole 7-year win is 1999.** It rode the bubble (DISH, QCOM, VRSN, VIAV, AMCC, CMGI, RNWK: the top 7 trades, all opened in 1999) and the rank rule sold them in early-to-mid 2000, near the top. Top 10 trades = 161% of realised P&L.
+- **The market filter did not stop the crash's first leg.** In 2000 the tech crash was concentrated, while SPY stayed above its 200-day average and breadth was fine, so the filter let the strategy keep buying falling tech names (2000 buys lost $78k; the year was −34%). It then blocked all new buys in 2001 and most of 2002, which is why 2001–02 were much better than SPY.
+- **From 2000 to 2005 it tied SPY** (both about −1%/yr) with a deeper drawdown. No edge outside the bubble, but no disaster either: at the May 2003 low the account was still 34% above its 1999 starting value.
+
+**Reading:** the out-of-sample period confirms the pattern instead of contradicting it. Momentum's results come from riding a few extreme runs (1999, 2020, 2024–26), and between them it roughly matches the market with bigger drops. The filter protects against a broad bear market (2008, 2001–02), not against the collapse of the theme it is riding (2000, 2021–23).
+
+**Consequence for S12-07:** "stop the trial if the sleeve falls 45% from its high" would have fired in this period (−55% from the March 2000 peak), at close to the bottom, after a +196% year. A stop measured from the peak punishes the strategy for its best years. See the S12 proposal for the proposed change.
