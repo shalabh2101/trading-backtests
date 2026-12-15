@@ -25,6 +25,7 @@ Sam's backtests of trading strategies mined from YouTube (Face2Face episodes) an
 | — | SPY LEAPs sleeve (deep ITM 18-month calls, 2x exposure) | Run A, 2010–26; judged as a blend with SPY | QuantConnect, real option prices | **Beats SPY via leverage, not edge** | 23.1%/yr vs 14.2%, DD 50% vs 32%; 80/20 16.2% vs 14.2% |
 | — | Sector / multi-asset rotation (12-1 momentum, yearly or monthly, optional dual momentum) | 4 switch months + wider universe + monthly, 2000–26 | QuantConnect, daily ETF data | **Failed** | Yearly avg 8.7% vs SPY 8.4% with deeper DD; monthly dual 11.3% pre-tax but short-term taxed, −51% in 2008 |
 | 2 (rerun) | Pure momentum, S&P 500 members point-in-time (top 15, hold to rank 30) | S&P members 2010–26 (day 1 and day 15) + top-500 2005–26, run by Claude in QC | QuantConnect, daily, survivorship-free | **Candidate (promising, not proven)** | 18.0% / 17.6%/yr vs SPY 14.1% (2010–26); 17.7% vs 10.9% (2005–26); after tax ~+1–5 pts; DD 38–65%; with market filter (2005–26) 16.4%, 2008 −14%, DD 41%, Sharpe 0.90; out-of-sample 1999–2005 16.3% vs 1.9% but all from 1999, DD 55%; top 10 trades ≈ all P&L |
+| — | S3 (live) QQQ put spreads + VIX gate (Sanjay Baid overlay) | Rulebook S3 on real QQQ options 2012–26; gates: none / VIX>35 / 85th / 75th percentile | QuantConnect, hourly option quotes | **Gate not adopted; S3 edge tiny** | 85 trades, +0.025R ± 0.039/trade (~$37 at full size), 0.6%/yr at 5% risk; 85th-pct gate +0.038R (noise) |
 
 ## Layout
 

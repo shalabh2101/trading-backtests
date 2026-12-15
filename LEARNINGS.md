@@ -142,6 +142,11 @@ Pure momentum (top 15 by average 1/3/6/12-month return, hold until rank > 30), Q
 → *Rule:* if the live version uses a market filter, filter only **new buys**, never force sells; that keeps the right tail and still drains to cash in a broad crash.
 → *Rule:* "beats SPY in every version" is necessary, not sufficient; trial it small and live before sizing up.
 
+**20. A filter has to beat its own noise, and a tiny edge confirmed is still tiny.**
+S3 (Sam's live QQQ put spreads) on real QQQ option prices 2012–26: 85 trades, 87% wins, +0.025R per trade ± 0.039 (about +$37 a trade at full size), 0.6%/yr on the account at 5% risk per trade. A VIX-percentile gate (skip above the 85th) moved that to +0.038R by dropping 12 trades, well inside the noise; PS-04 (VIX > 35) fired twice in 15 years. The credit floor (15% of width) blocked 3 of 4 oversold days on real quotes.
+→ *Rule:* don't add a filter whose improvement is smaller than its own confidence interval; fewer trades with the same edge is not an improvement.
+→ *Rule:* judge a live strategy in dollars per year at real size, not win rate: 87% wins can still mean ~$150 a year.
+
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
 1. Counterparty named (risk premium, behavioural, or forced flow)?
