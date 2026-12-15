@@ -100,7 +100,8 @@ class S3VixGate(QCAlgorithm):
         self.next_id = 1
         self.last_chain, self.last_chain_day = None, None
         self.day_hi, self.day_lo, self.day = None, None, None
-        self.counts = {"gate_days": 0, "vix_blocked": 0, "no_spread": 0, "opened": 0}
+        self.counts = {"gate_days": 0, "vix_blocked": 0, "no_spread": 0, "opened": 0, "no_chain_today": 0, "no_expiry": 0, "no_delta": 0, "no_long": 0, "low_credit": 0, "qty0": 0, "fill_fail": 0}
+        self.credit_pct = []
         self.schedule.on(self.date_rules.every_day(self.qqq), self.time_rules.before_market_close(self.qqq, 20), self.check_gate)
         self.schedule.on(self.date_rules.every_day(self.qqq), self.time_rules.before_market_close(self.qqq, 10), self.expiry_exit)
         self.schedule.on(self.date_rules.every_day(self.qqq), self.time_rules.every(timedelta(minutes=60)), self.check_exits)
@@ -147,7 +148,7 @@ class S3VixGate(QCAlgorithm):
             self.counts["vix_blocked"] += 1
             return
         if self.last_chain is None or self.last_chain_day != self.time.date():
-            self.counts["no_spread"] += 1
+            self.counts["no_spread"] += 1; self.counts["no_chain_today"] += 1
             return
         self.open_spread(self.last_chain, dict(vix=vix, pct=pct, ibs=ibs, rsi2=rsi2))
 
@@ -169,7 +170,7 @@ class S3VixGate(QCAlgorithm):
         today = self.time.date()
         exps = sorted({c.expiry.date() for c in chain if 30 <= (c.expiry.date() - today).days <= 45})
         if not exps:
-            self.counts["no_spread"] += 1; return
+            self.counts["no_spread"] += 1; self.counts["no_expiry"] += 1; return
         exp = min(exps, key=lambda e: abs((e - today).days - 35))
         S = self.securities[self.qqq].price
         T = ((exp - today).days + 0.5) / 365.0
@@ -181,20 +182,21 @@ class S3VixGate(QCAlgorithm):
                 if d is not None and 0.20 <= abs(d) <= 0.30:
                     scored.append((abs(abs(d) - 0.25), d, c))
         if not scored:
-            self.counts["no_spread"] += 1; return
+            self.counts["no_spread"] += 1; self.counts["no_delta"] += 1; return
         _, delta, sc = min(scored, key=lambda x: x[0])
         longs = [c for c in chain if c.expiry.date() == exp and c.strike <= sc.strike - 0.03 * S and c.ask_price > 0]
         if not longs:
-            self.counts["no_spread"] += 1; return
+            self.counts["no_spread"] += 1; self.counts["no_long"] += 1; return
         lc = max(longs, key=lambda c: c.strike)
         width = sc.strike - lc.strike
         credit = sc.bid_price - lc.ask_price
+        self.credit_pct.append(credit / width if width > 0 else 0)
         if credit < 0.15 * width:
-            self.counts["no_spread"] += 1; return
+            self.counts["no_spread"] += 1; self.counts["low_credit"] += 1; return
         max_loss = (width - credit) * 100
         qty = int(RISK * self.portfolio.total_portfolio_value / max_loss)
         if qty < 1:
-            self.counts["no_spread"] += 1; return
+            self.counts["no_spread"] += 1; self.counts["qty0"] += 1; return
         tid = self.next_id; self.next_id += 1
         tag = (f"T{tid} open vix={ctx['vix']:.1f} pct={ctx['pct']:.2f} ibs={ctx['ibs']:.2f} rsi2={ctx['rsi2']:.1f} "
                f"delta={delta:.3f} credit={credit:.2f} width={width:.2f} qty={qty}")
@@ -203,7 +205,7 @@ class S3VixGate(QCAlgorithm):
             for s in (sc.symbol, lc.symbol):
                 if self.portfolio[s].invested and self.tradable(s):
                     self.liquidate(s)
-            self.counts["no_spread"] += 1; return
+            self.counts["no_spread"] += 1; self.counts["fill_fail"] += 1; return
         self.open = dict(id=tid, exp=exp, exp_dt=sc.expiry, ks=sc.strike, kl=lc.strike, qty=qty, credit=credit,
                          short=sc.symbol, long=lc.symbol)
         self.counts["opened"] += 1
@@ -249,3 +251,6 @@ class S3VixGate(QCAlgorithm):
 
     def on_end_of_algorithm(self):
         self.log(f"===== S3 VIX GATE SUMMARY ===== gate={VIX_GATE} {START}-{END} risk={RISK} counts={self.counts} open_at_end={self.open is not None}")
+        if self.credit_pct:
+            q = np.percentile(self.credit_pct, [10, 25, 50, 75, 90])
+            self.log(f"credit/width percentiles 10/25/50/75/90: {np.round(q, 3).tolist()} n={len(self.credit_pct)}")
