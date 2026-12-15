@@ -15,8 +15,9 @@ S3 RULES (claude/rulebook.md S3-01..S3-06)
       QQQ above its 200-day average AND (IBS < 0.2 OR Wilder RSI(2) < 10).
   * One open spread at a time (G-12).
   * Expiry 30-45 DTE, closest to 35. Short put: delta closest to 0.25 within 0.20-0.30
-    (Black-Scholes delta, implied vol solved from the mid quote). Long put: highest strike at or below
-    short strike - 3% of QQQ. Credit (short bid - long ask) >= 15% of the width.
+    (Black-Scholes delta, implied vol solved from the mid quote), weekly or monthly expiries. Long put: highest
+    strike at or below short strike - 3% of QQQ. Credit at mid >= 15% of the width (S3-06 as Sam sees it);
+    the fill is at the natural price (short bid - long ask), which is conservative.
   * Exit: 50% of the credit captured, or the spread costs 3x the credit (a loss of 2x credit),
     checked hourly; otherwise close at 15:50 on the last trading day before expiry.
   * Size: max loss per spread = RISK x equity (default 5%), so results read in R units.
@@ -91,7 +92,7 @@ class S3VixGate(QCAlgorithm):
         eq.set_data_normalization_mode(DataNormalizationMode.RAW)
         self.qqq = eq.symbol
         opt = self.add_option("QQQ", Resolution.HOUR)
-        opt.set_filter(lambda u: u.standards_only().puts_only().strikes(-60, 2).expiration(25, 50))
+        opt.set_filter(lambda u: u.include_weeklys().puts_only().strikes(-80, 2).expiration(28, 47))
         opt.set_option_assignment_model(NullOptionAssignmentModel())
         self.opt_sym = opt.symbol
         self.vix = self.add_index("VIX", Resolution.DAILY).symbol
@@ -189,9 +190,10 @@ class S3VixGate(QCAlgorithm):
             self.counts["no_spread"] += 1; self.counts["no_long"] += 1; return
         lc = max(longs, key=lambda c: c.strike)
         width = sc.strike - lc.strike
-        credit = sc.bid_price - lc.ask_price
-        self.credit_pct.append(credit / width if width > 0 else 0)
-        if credit < 0.15 * width:
+        credit = sc.bid_price - lc.ask_price                      # natural fill (what the backtest pays)
+        mid_credit = 0.5 * (sc.bid_price + sc.ask_price) - 0.5 * (lc.bid_price + lc.ask_price)
+        self.credit_pct.append(mid_credit / width if width > 0 else 0)
+        if mid_credit < 0.15 * width:                              # S3-06 judged at mid, as Sam sees it
             self.counts["no_spread"] += 1; self.counts["low_credit"] += 1; return
         max_loss = (width - credit) * 100
         qty = int(RISK * self.portfolio.total_portfolio_value / max_loss)
@@ -199,7 +201,7 @@ class S3VixGate(QCAlgorithm):
             self.counts["no_spread"] += 1; self.counts["qty0"] += 1; return
         tid = self.next_id; self.next_id += 1
         tag = (f"T{tid} open vix={ctx['vix']:.1f} pct={ctx['pct']:.2f} ibs={ctx['ibs']:.2f} rsi2={ctx['rsi2']:.1f} "
-               f"delta={delta:.3f} credit={credit:.2f} width={width:.2f} qty={qty}")
+               f"delta={delta:.3f} credit={credit:.2f} mid={mid_credit:.2f} width={width:.2f} qty={qty}")
         tk = self.buy(OptionStrategies.bull_put_spread(self.opt_sym, sc.strike, lc.strike, sc.expiry), qty, tag=tag)
         if not tk or any(x.status != OrderStatus.FILLED for x in tk):
             for s in (sc.symbol, lc.symbol):
