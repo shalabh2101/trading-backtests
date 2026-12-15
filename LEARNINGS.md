@@ -3,7 +3,7 @@
 *Started 2026-12-02. Updated after every batch of results. Pulls together the YouTube-strategy backtests (batch 1, items 1–8), the QuantConnect real-price confirmations, and the earlier tests (CAR/DMA, ETF trend, S3/S8/S9 premium, condition map). The per-strategy numbers live on each Strategy Library card. This doc is about **why** they failed and **what changes because of it**.*
 
 ## Scoreboard so far
-- **One candidate has beaten SPY after tax:** pure momentum (queue item 2, QuantConnect rerun 2026-12-13, lesson 19) — promising, not proven. Everything else (17 strategies) failed.
+- **One candidate has beaten SPY after tax:** pure momentum (queue item 2, QuantConnect rerun 2026-12-13, lesson 19) — promising, not proven. Everything else (19 strategies and overlays, incl. value + quality and the S3 VIX gate) failed.
 - **Closest calls:**
   - Pure momentum, local engine (superseded by the QC rerun): beat SPY before tax (16.2% vs 13.7%), lost after tax (11.8%), with a 52% drawdown.
   - ~~High-VIX iron condors (S9)~~: positive in the model, **negative on real prices** (lesson 15).
@@ -146,6 +146,10 @@ Pure momentum (top 15 by average 1/3/6/12-month return, hold until rank > 30), Q
 S3 (Sam's live QQQ put spreads) on real QQQ option prices 2012–26: 85 trades, 87% wins, +0.025R per trade ± 0.039 (about +$37 a trade at full size), 0.6%/yr on the account at 5% risk per trade. A VIX-percentile gate (skip above the 85th) moved that to +0.038R by dropping 12 trades, well inside the noise; PS-04 (VIX > 35) fired twice in 15 years. The credit floor (15% of width) blocked 3 of 4 oversold days on real quotes.
 → *Rule:* don't add a filter whose improvement is smaller than its own confidence interval; fewer trades with the same edge is not an improvement.
 → *Rule:* judge a live strategy in dollars per year at real size, not win rate: 87% wins can still mean ~$150 a year.
+
+**21. A factor that wins one decade and loses the next is a regime bet, not an edge.**
+Value + quality screen (cheap P/E, high ROIC, EPS growth, small/mid caps, 1-year+ holds), point-in-time fundamentals 2003–26: 12.4%/yr vs SPY 11.5%, ≈ tie after tax. But 20.4% vs 7.3% in 2003–12 and 6.7% vs 15.0% in 2013–26. The 1-year minimum hold made almost all gains long-term, which fixed the tax problem and still left no edge.
+→ *Rule:* split every long backtest into halves; if the sign of the excess return flips, there is no edge to trade, only a factor to tilt toward (a Bucket 1 decision).
 
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
