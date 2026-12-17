@@ -219,6 +219,7 @@ function selloffOverlay(tags) {
     for (const rf of [0.05, 0.10]) {
       row['alone' + rf * 100] = account(weeks, tr.map(t => ({d: t.d, o: t.o})), rf);
       row['core' + rf * 100] = core(weeks, divs, tr, rf);
+      row['coreAT' + rf * 100] = core(weeks, divs, tr, rf, 0.9, S1256);
     }
     // yearly sums in R, to drop the best 3 years
     const byY = {}; for (const t of tr) byY[t.d.slice(0, 4)] = (byY[t.d.slice(0, 4)] || 0) + t.o.r;
@@ -226,23 +227,35 @@ function selloffOverlay(tags) {
     row.R_per_year = ys.reduce((a, b) => a + b, 0) / 16.7; row.R_per_year_wo3 = ys.slice(3).reduce((a, b) => a + b, 0) / 16.7;
     out.push(row);
   }
-  out.push({spy: core(weeks, divs, [], 0, 1.0), core90: core(weeks, divs, [], 0, 0.9)});
+  out.push({spy: core(weeks, divs, [], 0, 1.0), spyAT: core(weeks, divs, [], 0, 1.0, S1256), core90: core(weeks, divs, [], 0, 0.9), core90AT: core(weeks, divs, [], 0, 0.9, S1256)});
   return out;
 }
-// 90% SPY (dividends reinvested, rebalanced each January) + 10% cash in T-bills that pays the put spreads
-function core(weeks, divs, tr, rf, w0 = 0.9) {
+// 90% SPY (dividends reinvested, rebalanced each January) + 10% cash in T-bills that pays the put spreads.
+// taxRate: null = pre-tax; else overlay P&L at taxRate and interest at 35% paid yearly from cash, dividends at 21.4%,
+// rebalancing sales and the final sale of SPY at 21.4% (held > 1 year), net losses carried forward.
+function core(weeks, divs, tr, rf, w0 = 0.9, taxRate = null) {
   const byI = {}; for (const t of tr) byI[t.i] = t;
-  let sh = START * w0 / weeks[0].S, cash = START * (1 - w0), peak = START, mdd = 0, ovl = 0;
+  let sh = START * w0 / weeks[0].S, basis = START * w0, cash = START * (1 - w0), peak = START, mdd = 0, ovl = 0;
+  let yo = 0, yi = 0, yd = 0, yg = 0, carry = 0;
+  const tax = () => { const g = yo + carry; let t = 0; if (g > 0) { t += g * taxRate; carry = 0; } else carry = g; t += yi * ST + yd * 0.214 + Math.max(yg, 0) * 0.214; yo = yi = yd = yg = 0; return t; };
   for (let i = 0; i < weeks.length - 1; i++) {
     const w = weeks[i], nx = weeks[i + 1], dd = (new Date(nx.d) - new Date(w.d)) / 864e5;
-    cash += cash * (RATES[+w.d.slice(0, 4)] ?? .03) * dd / 365;
-    sh += sh * (divs[nx.d] || 0) / nx.S;
+    const it = cash * (RATES[+w.d.slice(0, 4)] ?? .03) * dd / 365; cash += it; yi += it;
+    const dv = sh * (divs[nx.d] || 0); yd += dv; basis += dv; sh += dv / nx.S;
     const t = byI[i];
-    if (t) { const eq = sh * w.S + cash; const n = Math.min(Math.floor(rf * eq / t.o.R), Math.floor(Math.max(cash, 0) / t.o.R)); cash += n * t.o.pnl; ovl += n * t.o.pnl; }
-    const eq = sh * nx.S + cash; peak = Math.max(peak, eq); mdd = Math.max(mdd, 1 - eq / peak);
-    if (nx.d.slice(0, 4) !== w.d.slice(0, 4)) { sh = eq * w0 / nx.S; cash = eq * (1 - w0); }
+    if (t) { const eq = sh * w.S + cash; const n = Math.min(Math.floor(rf * eq / t.o.R), Math.floor(Math.max(cash, 0) / t.o.R)); cash += n * t.o.pnl; ovl += n * t.o.pnl; yo += n * t.o.pnl; }
+    let eq = sh * nx.S + cash;
+    if (nx.d.slice(0, 4) !== w.d.slice(0, 4)) {
+      const target = eq * w0 / nx.S;
+      if (target < sh) { const sold = sh - target; yg += sold * nx.S - basis * sold / sh; basis *= target / sh; } else basis += (target - sh) * nx.S;
+      if (taxRate != null) eq -= tax();
+      sh = eq * w0 / nx.S; basis = Math.min(basis, sh * nx.S); cash = eq * (1 - w0);
+    }
+    peak = Math.max(peak, eq); mdd = Math.max(mdd, 1 - eq / peak);
   }
-  const eq = sh * weeks[weeks.length - 1].S + cash;
+  const px = weeks[weeks.length - 1].S;
+  let eq = sh * px + cash;
+  if (taxRate != null) { yg += sh * px - basis; eq -= tax(); }
   const yrs = (new Date(weeks[weeks.length - 1].d) - new Date(weeks[0].d)) / 864e5 / 365.25;
   return {cagr: Math.pow(eq / START, 1 / yrs) - 1, mdd, overlayPnl: ovl};
 }
