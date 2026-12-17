@@ -28,6 +28,7 @@ IB-style option fees. No early assignment. Real SPY minute prices, hourly SPY op
 # =====================================================================================
 LEGS = "ABC"          # any of "A", "B", "C" (e.g. "ABC" = the full system)
 A_STOP = False        # True = put credit spread with a 2x-credit stop
+NO_MARGIN_CHECK = True  # True = skip QC's margin model (trades are defined-risk, sized by max loss)
 # =====================================================================================
 
 RISK = 0.02
@@ -80,10 +81,12 @@ class RavishWeekly3(QCAlgorithm):
         eq.set_data_normalization_mode(DataNormalizationMode.RAW)
         self.spy = eq.symbol
         opt = self.add_option("SPY", Resolution.HOUR)
-        opt.set_filter(lambda u: u.include_weeklys().strikes(-80, 80).expiration(0, 18)  # wide: held legs must stay in the universe after big moves (Feb 2020 bug))
+        opt.set_filter(lambda u: u.include_weeklys().strikes(-60, 60).expiration(0, 18))  # wide: held legs stay in the universe after big moves (Feb 2020 bug)
         opt.set_option_assignment_model(NullOptionAssignmentModel())
         self.opt_sym = opt.symbol
         self.set_benchmark("SPY")
+        if NO_MARGIN_CHECK:
+            self.portfolio.margin_call_model = MarginCallModel.NULL
         self.chain, self.chain_day = None, None
         self.open = []          # dicts: id, leg, legs [(symbol, ratio)], qty, entry_value, target, stop, close_date
         self.next_id = 1
@@ -95,6 +98,10 @@ class RavishWeekly3(QCAlgorithm):
     def no_early_assignment(self, security):
         if security.type == SecurityType.OPTION:
             security.set_option_assignment_model(NullOptionAssignmentModel())
+        if NO_MARGIN_CHECK:
+            # every trade here is defined-risk and sized by its own max loss; QC's margin model rejected
+            # double calendars (it treats the short weekly as naked) and forced margin-call sales
+            security.set_buying_power_model(BuyingPowerModel.NULL)
 
     def on_data(self, data: Slice):
         if self.portfolio[self.spy].invested and self.securities[self.spy].exchange.exchange_open:
