@@ -1,0 +1,45 @@
+# Strategy Research Lab — handover (2026-12-17)
+
+Moved here from the "Trading & Portfolio Coach" project so research and coaching each have a clean context. The Coach project keeps the rulebook, Trade Journal, positions and quarterly decisions. This project tests ideas and sends the Coach only finished proposals.
+
+## Where everything lives
+| What | Where |
+|---|---|
+| Code, results, trade CSVs, LEARNINGS.md | GitHub **shalabh2101/trading-backtests** (public; raw files readable at `https://raw.githubusercontent.com/shalabh2101/trading-backtests/main/<path>`) |
+| QuantConnect algorithms | `quantconnect/*.py` in the repo (each has True/False or string switches at the top) |
+| Write-ups per strategy | `results/*.md` (momentum-qc, leaps-sleeve, sector-rotation, s3-vix-gate, value-quality, ravish-weekly3, high52-breakout, qqq-put-ladder, highvix-condor, trend-mix, spx-1256-tax-check, cpr-credit-spread, monthly-iron-butterfly, fly2dte-iron-butterfly, batch1-summary) |
+| Analysis scripts | `analysis/` — `qc_pull_to_json.py` (convert a pulled QC result), `mom_compare.py`, `qc_parse_stock_trades.py` (stock round trips + tax), `s3_vix_parse.py`, `ravish_parse.py`, `ravish_env.py`, `blend_core_satellite.py`, `sector_rot_summary.py` |
+| Why strategies fail | `LEARNINGS.md` (22 lessons; also copied into this project) and the Notion page "Backtest learnings (living)" (id 42b183e3-9e2b-8184-ae6a-db19b151708f) |
+| Strategy cards | Notion **YouTube Strategy Library** (collection://429183e3-9e2b-816e-ab95-000ba1e2dbb2). Never change My Verdict, My Notes, Strategy fit, Fit set by. |
+| Queue | Notion "Backtest Queue & Handoff Brief" (id 42a183e3-9e2b-8164-a5b5-d3c2506d92ae) |
+| Proposals sent to the Coach | `docs/S11-leaps-sleeve-proposal.md`, `docs/S12-momentum-sleeve-proposal.md` (copies live in the Coach project) |
+
+## How to run QuantConnect
+- Sam is logged in to quantconnect.com in the Claude desktop app's built-in browser. Drive it with JavaScript `fetch('/api/v2/...', {method:'POST', credentials:'include'})`: `projects/create`, `files/update` (load code from the GitHub raw URL), `compile/create` + `compile/read`, `backtests/create`, `backtests/read`, `backtests/read/log`, `backtests/chart/read` (name, start 0, end 1900000000, count 2000), `backtests/orders/read` (pages of 100; fetch in parallel batches of ≤ 10 and return compact rows).
+- **One backtest at a time** (free tier). There is no API to stop a backtest: Sam presses Stop.
+- Long runs (option strategies take 1–4 hours): schedule a check-in instead of waiting.
+- Results larger than the tool limit are saved to a file; convert with `analysis/qc_pull_to_json.py`.
+- QC projects: momentum 40961544 (defaults: RUN_REGIME False, UNIVERSE "spy", PERIOD "default"); S3 VIX gate 41036499; value-quality 41038944; Ravish weekly 3 41145721; sector rotation 40372719.
+- Known QC traps: option margin model rejects calendars (use the NO_MARGIN_CHECK pattern for defined-risk trades); option filters relative to the current price can drop held legs after big moves (keep strikes wide); set_holdings sells and buys together can reject buys (sell day 1, buy day 2); bad option marks can inflate drawdowns (use weekly closes).
+
+## Scoreboard (22 lessons)
+- **One candidate:** momentum, top 15 of the S&P 500, out at rank 30, market filter on new buys (S12). 2005–26: 16.4%/yr vs SPY 11.0%, after tax ≈ 13.5–14% vs 9.4–10.4%, max drawdown 41%. Out-of-sample 1999–2005: all gains from 1999, then ties SPY with a 55% drawdown. Promising, not proven.
+- **Leverage, not an edge:** SPY LEAPs at 1.5x (S11): 18.1%/yr vs 14.2% (2010–26), drawdown 39%; ≈ −55% in a 2008 model.
+- **Risk reducer for Bucket 1:** trend mix across asset classes (lower drawdown, lower return).
+- **Failed:** CPR credit spread, iron butterflies (2DTE, monthly), QQQ put ladder, high-VIX condor, 52-week-high breakout, sector/global rotation, vol-targeted rotation, 400-DMA switch, VCP and EMA pullback swings, value + quality, S3 VIX gate (S3 itself ≈ +0.025R/trade), Ravish weekly three-trade system.
+
+## Status of live decisions (owned by the Coach project)
+- **S12 momentum:** proposal; G-10 and G-20 exemptions decided by Sam 2026-12-14; S12-07 stop changed to "45% loss of capital" (pending approval). Paper scheduled task "Momentum S12 monthly signal" runs from 4 Jan 2027 (`live/momentum_signal.py`; checked against QC: same holdings 71 of 75).
+- **S11 SPY LEAPs:** proposal; decision at the 9 Jan 2027 quarterly review; entry on a fixed date (11 Jan) if approved.
+
+## What's left to test
+- Breakaway-gap reversal (Mitessh Thakkar) — daily bars, low expectations (swing family has failed every time).
+- Momentum run B with alternative stops or sizing only if S12 goes live and raises a real question.
+- Intraday Indian-market option ideas (9:20 straddle, ORB, 0DTE) — lowest priority; worst record.
+- Insider-buying filter (item 3) — blocked: no point-in-time Form 4 data.
+- New ideas arrive as Strategy Library cards from Sam's YouTube pipeline.
+
+## Standing rules
+- Commits authored by shalabh2101 <shalabh2101@users.noreply.github.com>, no co-author trailer. Push with `git -c push.negotiate=true push`. Never force-push without asking.
+- QC API token never goes in chat; Claude never types passwords.
+- No trading a YouTube idea without backtest evidence and Sam's approval.
