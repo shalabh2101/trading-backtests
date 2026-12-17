@@ -31,7 +31,7 @@ class WeeklyQuoteLogger(QCAlgorithm):
         self.spy = eq.symbol
         self.vix = self.add_index("VIX", Resolution.DAILY).symbol
         opt = self.add_option("SPY", Resolution.HOUR)
-        opt.set_filter(lambda u: u.include_weeklys().strikes(-45, 30).expiration(0, 10))
+        opt.set_filter(lambda u: u.include_weeklys().strikes(-45, 30).expiration(4, 10))
         self.opt_sym = opt.symbol
         self.chain, self.chain_day = None, None
         self.n_w = 0
