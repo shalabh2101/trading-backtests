@@ -32,3 +32,23 @@ Algorithm: `quantconnect/ravish_weekly3_qc.py` (QC project "Claude - Ravish week
 **Verdict: Failed.** No leg beats T-bills, let alone SPY. The ">80% win rate" claim is true for the credit spread (94%) and meaningless: the trade is priced to break even.
 
 **Fixed rerun (2026-12-17), stopped early at Sam's call:** margin model off and the strike filter widened, so all trades could open. By Oct 2013 the account was at $83,334 (−16.7% in under two years, $8,060 of fees), the same path as the first run at that date. The fixes didn't change the early result, so the rerun was stopped rather than spend another ~3 hours confirming it.
+
+## When does each leg work? (analysis/ravish_env.py, 2026-12-17)
+Trades joined with market conditions (Robinhood VIX and SPY daily data). Mean R per trade, losses capped at −1R.
+
+| What happened during the trade week | Credit spread | Butterfly | Calendar |
+|---|---|---|---|
+| SPY fell more than 2% | −0.25R | **−0.80R** | **+0.17R** |
+| SPY flat or up | +0.04 to +0.05R | +0.05 to +0.08R | −0.08 to −0.13R |
+| VIX rose more than 2 points | −0.18R | −0.62R | +0.18R |
+| VIX fell | +0.04 to +0.05R | +0.04 to +0.05R | −0.14 to −0.15R |
+
+| Known at entry | Credit spread | Butterfly | Calendar |
+|---|---|---|---|
+| VIX < 15 / 15–20 / 20–25 / 25+ | −0.01 / +0.01 / −0.02 / +0.04R | all −0.07 to −0.14R | −0.10 / +0.03 / −0.11 / −0.01R |
+| VIX ÷ realized vol ≤ 1 / 1–1.25 / 1.25–1.5 / > 1.5 | +0.02 / +0.01 / −0.00 / −0.02R | all negative | −0.10 / +0.04 / −0.08 / −0.09R |
+| SPY above its 200-day | +0.00R | −0.09R | −0.05R |
+| Above 200-day and VIX > 1.25x realized (a PS-01-style filter) | −0.01R ± 0.02 (293 trades) | | |
+
+- **Nothing known at entry picks the good weeks.** VIX level, implied-vs-realized vol and trend all leave the legs at about zero or negative.
+- **What decides the result is what happens after entry:** the spread and butterfly win in calm or rising weeks (about 7 in 10) and give it back in sharp drops; the calendar is the mirror image. The legs are opposite bets that cancel each other's profits while each pays the bid/ask.
