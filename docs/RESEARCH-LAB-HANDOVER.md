@@ -25,6 +25,7 @@ Moved here from the "Trading & Portfolio Coach" project so research and coaching
 
 ## Scoreboard (24 lessons)
 - **One candidate:** momentum, top 15 of the S&P 500, out at rank 30, market filter on new buys (S12). 2005–26: 16.4%/yr vs SPY 11.0%, after tax ≈ 13.5–14% vs 9.4–10.4%, max drawdown 41%. Out-of-sample 1999–2005: all gains from 1999, then ties SPY with a 55% drawdown. Promising, not proven.
+- **Second candidate (narrow):** S13 selloff put-spread overlay on 90% SPY: 17.5%/yr vs 15.0% (2012–26), drawdown 31.5% vs 31.1%, but 2018/2022 much worse than SPY and half the profit from 2020. Paper trial proposed.
 - **Leverage, not an edge:** SPY LEAPs at 1.5x (S11): 18.1%/yr vs 14.2% (2010–26), drawdown 39%; ≈ −55% in a 2008 model.
 - **Risk reducer for Bucket 1:** trend mix across asset classes (lower drawdown, lower return).
 - **Failed:** CPR credit spread, iron butterflies (2DTE, monthly), QQQ put ladder, high-VIX condor, 52-week-high breakout, sector/global rotation, vol-targeted rotation, 400-DMA switch, VCP and EMA pullback swings, value + quality, S3 VIX gate (S3 itself ≈ +0.025R/trade), Ravish weekly three-trade system, weekly CSP / covered call / wheel / put-spread income with VIX and trend filters (puts have a real edge but trail SPY by ~5 pts/yr after tax; lesson 23).
@@ -34,7 +35,7 @@ Moved here from the "Trading & Portfolio Coach" project so research and coaching
 - **S11 SPY LEAPs:** proposal; decision at the 9 Jan 2027 quarterly review; entry on a fixed date (11 Jan) if approved.
 
 ## What's left to test
-- **Selloff put-spread overlay (lesson 24):** 90% SPY + 10% cash; after SPY falls > 2% in a week, sell an XSP put spread 1% to 3% below, 5–10% risk, hold to expiry. Confirm with fixed rules on XSP prices, 2008 if data exists, then paper trade. Weekly quote dataset: QC backtest b954fd7adb0524e8a324902572fc866c (orders' tags); analysis in `analysis/weekly_regime_hybrid.js`.
+- **Selloff put-spread overlay (S13):** confirmed narrowly on fixed rules (17.5% vs 15.0%/yr, same max drawdown, ≈ +1.5 pts after tax; half the profit in 2020). Proposal `docs/S13-selloff-put-overlay-proposal.md` recommends a paper trial. QC project 41195368.
 - Breakaway-gap reversal (Mitessh Thakkar) — daily bars, low expectations (swing family has failed every time).
 - Momentum run B with alternative stops or sizing only if S12 goes live and raises a real question.
 - Intraday Indian-market option ideas (9:20 straddle, ORB, 0DTE) — lowest priority; worst record.

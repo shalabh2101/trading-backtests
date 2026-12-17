@@ -3,7 +3,7 @@
 *Started 2026-12-02. Updated after every batch of results. Pulls together the YouTube-strategy backtests (batch 1, items 1–8), the QuantConnect real-price confirmations, and the earlier tests (CAR/DMA, ETF trend, S3/S8/S9 premium, condition map). The per-strategy numbers live on each Strategy Library card. This doc is about **why** they failed and **what changes because of it**.*
 
 ## Scoreboard so far
-- **One candidate has beaten SPY after tax:** pure momentum (queue item 2, QuantConnect rerun 2026-12-13, lesson 19) — promising, not proven. Everything else (21 strategies and overlays, incl. value + quality, the S3 VIX gate, Ravish's weekly three-trade system and weekly CSP / covered call / wheel income, regime-switching option hybrids) failed. One new lead: put spreads sold after a >2% down week, as an overlay on SPY (lesson 24).
+- **One candidate has beaten SPY after tax:** pure momentum (queue item 2, QuantConnect rerun 2026-12-13, lesson 19) — promising, not proven. Everything else (21 strategies and overlays, incl. value + quality, the S3 VIX gate, Ravish's weekly three-trade system and weekly CSP / covered call / wheel income, regime-switching option hybrids) failed. Second candidate: put spreads sold after a >2% down week as an overlay on 90% SPY (S13, lesson 24) — passed narrowly on fixed rules, fragile.
 - **Closest calls:**
   - Pure momentum, local engine (superseded by the QC rerun): beat SPY before tax (16.2% vs 13.7%), lost after tax (11.8%), with a 52% drawdown.
   - ~~High-VIX iron condors (S9)~~: positive in the model, **negative on real prices** (lesson 15).
@@ -174,7 +174,8 @@ Weekly SPY cash-secured puts, covered calls, the wheel and put spreads, real bid
 - Selling a put spread only after SPY fell > 2% in a week: +0.10R ± 0.08 (1%→3% spread, 108 trades), positive in both halves. As an overlay on 90% SPY + 10% cash at 10% risk: 16.6%/yr, 14.1% after tax vs SPY 14.0%/12.4%, drawdown 33% vs 32%. All 16 trigger/spread variants positive; 18 of 32 runs beat SPY after tax (7 of 8 with the −2% trigger, 0 of 8 with −3%).
 → *Rule:* with hundreds of regime x structure cells, judge a hybrid only by its walk-forward result; a cell table finds about 5% false positives by construction.
 → *Rule:* weekly credit spreads should be held to expiry from the Friday close; early profit-taking (lesson 22's +0.000R) gave up the small edge that exists.
-→ *Open:* the selloff put-spread overlay is a candidate with a thin, data-mined edge; it needs a fixed-rule confirmation (XSP prices, 2008 if data allows, paper trading) before any proposal.
+→ *Confirmed (fixed rules, real SPXW fills, 2012–26):* 17.5%/yr vs SPY 15.0%, drawdown 31.5% vs 31.1%, ≈ +1.5 pts/yr after tax; 64 trades +0.114R ± 0.099. But half the profit is 2020, and the overlay makes SPY's bad years worse (2018 −28% vs −11%, 2022 −27% vs −19%). Proposal S13 for a paper trial (`results/selloff-put-overlay-qc.md`).
+→ *Rule:* an overlay that sells puts after drops adds risk exactly when the core is losing; judge it on its worst years, not only on max drawdown.
 
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
