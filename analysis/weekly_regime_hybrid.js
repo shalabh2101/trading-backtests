@@ -197,3 +197,52 @@ function account(weeks, trades, f) {
   const yrs = (new Date(weeks[weeks.length - 1].d) - new Date(weeks[0].d)) / 864e5 / 365.25;
   return {cagr: Math.pow(eq / START, 1 / yrs) - 1, afterTax1256: Math.pow(eqT / START, 1 / yrs) - 1, mdd, yearly};
 }
+
+// Pre-registered follow-up (lesson 15: after a selloff only the put side has support): sell a put spread only
+// after SPY fell more than X% in the past week. Tested alone on T-bills and as an overlay on a 90% SPY core.
+// Variants: thresholds 1/2/3%, VIX up 20%+ in a week; structures 0/-1, -1/-2, -2/-3, -1/-3; risk 5% and 10%.
+function selloffOverlay(tags) {
+  const weeks = parseW(tags); features(weeks);
+  const divs = {}; for (const t of tags) { const f = t.split(','); divs[f[1]] = +f[7]; }
+  const conds = {
+    'week < -1%': (w, p) => w.S / p.S - 1 < -0.01, 'week < -2%': (w, p) => w.S / p.S - 1 < -0.02,
+    'week < -3%': (w, p) => w.S / p.S - 1 < -0.03, 'VIX +20% in week': (w, p) => w.vix / p.vix - 1 > 0.2,
+  };
+  const structs = ['PutSpread 0/-1', 'PutSpread -1/-2', 'PutSpread -2/-3', 'PutSpread -1/-3'];
+  const out = [];
+  for (const [cn, cf] of Object.entries(conds)) for (const sn of structs) {
+    const tr = [];
+    for (let i = 1; i < weeks.length; i++) if (cf(weeks[i], weeks[i - 1])) { const o = evalStruct(weeks[i], STRUCTS[sn]); if (o) tr.push({i, d: weeks[i].d, o}); }
+    const xs = tr.map(t => t.o.r);
+    const h1 = tr.filter(t => t.d < '2018').map(t => t.o.r), h2 = tr.filter(t => t.d >= '2018').map(t => t.o.r);
+    const row = {cond: cn, s: sn, n: xs.length, mu: mean(xs), ci: 1.96 * sdv(xs) / Math.sqrt(xs.length), win: xs.filter(x => x > 0).length / xs.length, h1: mean(h1), h2: mean(h2)};
+    for (const rf of [0.05, 0.10]) {
+      row['alone' + rf * 100] = account(weeks, tr.map(t => ({d: t.d, o: t.o})), rf);
+      row['core' + rf * 100] = core(weeks, divs, tr, rf);
+    }
+    // yearly sums in R, to drop the best 3 years
+    const byY = {}; for (const t of tr) byY[t.d.slice(0, 4)] = (byY[t.d.slice(0, 4)] || 0) + t.o.r;
+    const ys = Object.values(byY).sort((a, b) => b - a);
+    row.R_per_year = ys.reduce((a, b) => a + b, 0) / 16.7; row.R_per_year_wo3 = ys.slice(3).reduce((a, b) => a + b, 0) / 16.7;
+    out.push(row);
+  }
+  out.push({spy: core(weeks, divs, [], 0, 1.0), core90: core(weeks, divs, [], 0, 0.9)});
+  return out;
+}
+// 90% SPY (dividends reinvested, rebalanced each January) + 10% cash in T-bills that pays the put spreads
+function core(weeks, divs, tr, rf, w0 = 0.9) {
+  const byI = {}; for (const t of tr) byI[t.i] = t;
+  let sh = START * w0 / weeks[0].S, cash = START * (1 - w0), peak = START, mdd = 0, ovl = 0;
+  for (let i = 0; i < weeks.length - 1; i++) {
+    const w = weeks[i], nx = weeks[i + 1], dd = (new Date(nx.d) - new Date(w.d)) / 864e5;
+    cash += cash * (RATES[+w.d.slice(0, 4)] ?? .03) * dd / 365;
+    sh += sh * (divs[nx.d] || 0) / nx.S;
+    const t = byI[i];
+    if (t) { const eq = sh * w.S + cash; const n = Math.min(Math.floor(rf * eq / t.o.R), Math.floor(Math.max(cash, 0) / t.o.R)); cash += n * t.o.pnl; ovl += n * t.o.pnl; }
+    const eq = sh * nx.S + cash; peak = Math.max(peak, eq); mdd = Math.max(mdd, 1 - eq / peak);
+    if (nx.d.slice(0, 4) !== w.d.slice(0, 4)) { sh = eq * w0 / nx.S; cash = eq * (1 - w0); }
+  }
+  const eq = sh * weeks[weeks.length - 1].S + cash;
+  const yrs = (new Date(weeks[weeks.length - 1].d) - new Date(weeks[0].d)) / 864e5 / 365.25;
+  return {cagr: Math.pow(eq / START, 1 / yrs) - 1, mdd, overlayPnl: ovl};
+}
