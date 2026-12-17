@@ -7,9 +7,9 @@ Moved here from the "Trading & Portfolio Coach" project so research and coaching
 |---|---|
 | Code, results, trade CSVs, LEARNINGS.md | GitHub **shalabh2101/trading-backtests** (public; raw files readable at `https://raw.githubusercontent.com/shalabh2101/trading-backtests/main/<path>`) |
 | QuantConnect algorithms | `quantconnect/*.py` in the repo (each has True/False or string switches at the top) |
-| Write-ups per strategy | `results/*.md` (momentum-qc, leaps-sleeve, sector-rotation, s3-vix-gate, value-quality, ravish-weekly3, high52-breakout, qqq-put-ladder, highvix-condor, trend-mix, spx-1256-tax-check, cpr-credit-spread, monthly-iron-butterfly, fly2dte-iron-butterfly, weekly-income-csp-cc-wheel, batch1-summary) |
+| Write-ups per strategy | `results/*.md` (momentum-qc, leaps-sleeve, sector-rotation, s3-vix-gate, value-quality, ravish-weekly3, high52-breakout, qqq-put-ladder, highvix-condor, trend-mix, spx-1256-tax-check, cpr-credit-spread, monthly-iron-butterfly, fly2dte-iron-butterfly, weekly-income-csp-cc-wheel, weekly-regime-hybrid, batch1-summary) |
 | Analysis scripts | `analysis/` — `qc_pull_to_json.py` (convert a pulled QC result), `mom_compare.py`, `qc_parse_stock_trades.py` (stock round trips + tax), `s3_vix_parse.py`, `ravish_parse.py`, `ravish_env.py`, `blend_core_satellite.py`, `sector_rot_summary.py` |
-| Why strategies fail | `LEARNINGS.md` (23 lessons; also copied into this project) and the Notion page "Backtest learnings (living)" (id 42b183e3-9e2b-8184-ae6a-db19b151708f) |
+| Why strategies fail | `LEARNINGS.md` (24 lessons; also copied into this project) and the Notion page "Backtest learnings (living)" (id 42b183e3-9e2b-8184-ae6a-db19b151708f) |
 | Strategy cards | Notion **YouTube Strategy Library** (collection://429183e3-9e2b-816e-ab95-000ba1e2dbb2). Never change My Verdict, My Notes, Strategy fit, Fit set by. |
 | Queue | Notion "Backtest Queue & Handoff Brief" (id 42a183e3-9e2b-8164-a5b5-d3c2506d92ae) |
 | Proposals sent to the Coach | `docs/S11-leaps-sleeve-proposal.md`, `docs/S12-momentum-sleeve-proposal.md` (copies live in the Coach project) |
@@ -23,7 +23,7 @@ Moved here from the "Trading & Portfolio Coach" project so research and coaching
 - QC projects: momentum 40961544 (defaults: RUN_REGIME False, UNIVERSE "spy", PERIOD "default"); S3 VIX gate 41036499; value-quality 41038944; Ravish weekly 3 41145721; sector rotation 40372719; weekly quote logger 41165955.
 - Known QC traps: option margin model rejects calendars (use the NO_MARGIN_CHECK pattern for defined-risk trades); option filters relative to the current price can drop held legs after big moves (keep strikes wide); set_holdings sells and buys together can reject buys (sell day 1, buy day 2); bad option marks can inflate drawdowns (use weekly closes).
 
-## Scoreboard (23 lessons)
+## Scoreboard (24 lessons)
 - **One candidate:** momentum, top 15 of the S&P 500, out at rank 30, market filter on new buys (S12). 2005–26: 16.4%/yr vs SPY 11.0%, after tax ≈ 13.5–14% vs 9.4–10.4%, max drawdown 41%. Out-of-sample 1999–2005: all gains from 1999, then ties SPY with a 55% drawdown. Promising, not proven.
 - **Leverage, not an edge:** SPY LEAPs at 1.5x (S11): 18.1%/yr vs 14.2% (2010–26), drawdown 39%; ≈ −55% in a 2008 model.
 - **Risk reducer for Bucket 1:** trend mix across asset classes (lower drawdown, lower return).
@@ -34,6 +34,7 @@ Moved here from the "Trading & Portfolio Coach" project so research and coaching
 - **S11 SPY LEAPs:** proposal; decision at the 9 Jan 2027 quarterly review; entry on a fixed date (11 Jan) if approved.
 
 ## What's left to test
+- **Selloff put-spread overlay (lesson 24):** 90% SPY + 10% cash; after SPY falls > 2% in a week, sell an XSP put spread 1% to 3% below, 5–10% risk, hold to expiry. Confirm with fixed rules on XSP prices, 2008 if data exists, then paper trade. Weekly quote dataset: QC backtest b954fd7adb0524e8a324902572fc866c (orders' tags); analysis in `analysis/weekly_regime_hybrid.js`.
 - Breakaway-gap reversal (Mitessh Thakkar) — daily bars, low expectations (swing family has failed every time).
 - Momentum run B with alternative stops or sizing only if S12 goes live and raises a real question.
 - Intraday Indian-market option ideas (9:20 straddle, ORB, 0DTE) — lowest priority; worst record.

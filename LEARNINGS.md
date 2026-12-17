@@ -3,7 +3,7 @@
 *Started 2026-12-02. Updated after every batch of results. Pulls together the YouTube-strategy backtests (batch 1, items 1–8), the QuantConnect real-price confirmations, and the earlier tests (CAR/DMA, ETF trend, S3/S8/S9 premium, condition map). The per-strategy numbers live on each Strategy Library card. This doc is about **why** they failed and **what changes because of it**.*
 
 ## Scoreboard so far
-- **One candidate has beaten SPY after tax:** pure momentum (queue item 2, QuantConnect rerun 2026-12-13, lesson 19) — promising, not proven. Everything else (21 strategies and overlays, incl. value + quality, the S3 VIX gate, Ravish's weekly three-trade system and weekly CSP / covered call / wheel income) failed.
+- **One candidate has beaten SPY after tax:** pure momentum (queue item 2, QuantConnect rerun 2026-12-13, lesson 19) — promising, not proven. Everything else (21 strategies and overlays, incl. value + quality, the S3 VIX gate, Ravish's weekly three-trade system and weekly CSP / covered call / wheel income, regime-switching option hybrids) failed. One new lead: put spreads sold after a >2% down week, as an overlay on SPY (lesson 24).
 - **Closest calls:**
   - Pure momentum, local engine (superseded by the QC rerun): beat SPY before tax (16.2% vs 13.7%), lost after tax (11.8%), with a 52% drawdown.
   - ~~High-VIX iron condors (S9)~~: positive in the model, **negative on real prices** (lesson 15).
@@ -166,6 +166,15 @@ Weekly SPY cash-secured puts, covered calls, the wheel and put spreads, real bid
 → *Rule:* a fully cash-secured short put is a lower-risk equity substitute (about half of SPY's upside, most of its crash weeks), not an income edge over SPY. Judge it as a Bucket 1 risk choice, never as Bucket 2 alpha.
 → *Rule:* premium income is short-term income every year while SPY's gain is deferred and long-term; an income strategy needs about 4 pts/yr more pre-tax return just to tie.
 → *Rule:* weekly call selling on an index needs no more testing: no strike, filter or structure has made it positive.
+
+**24. Regime-switching between option structures doesn't create an edge; one put-side pattern survives. (Added 2026-12-17.)**
+30 weekly SPY structures x 6 entry-time features (VIX level, trend, last week's move, VIX rising, IV rank, VIX vs realized), real bid/ask 2010–2026 (`results/weekly-regime-hybrid.md`):
+- Across ~500 regime cells, long options and call-side structures lose almost everywhere; only put credit spreads are positive (+0.02–0.03R unconditionally, held to expiry).
+- 20 walk-forward hybrids (pick the structure with the best past record in the current regime, sit out otherwise): every CI includes zero; the best (IV rank) made 6.1%/yr, 4.8% after tax. Cells that looked strong in the full table faded when the choice had to be made from past data (VIX-level hybrids: +0.05R in 2010–17, −0.05R after).
+- Selling a put spread only after SPY fell > 2% in a week: +0.10R ± 0.08 (1%→3% spread, 108 trades), positive in both halves. As an overlay on 90% SPY + 10% cash at 10% risk: 16.6%/yr, 14.1% after tax vs SPY 14.0%/12.4%, drawdown 33% vs 32%. All 16 trigger/spread variants positive; about 2 of 3 beat SPY after tax.
+→ *Rule:* with hundreds of regime x structure cells, judge a hybrid only by its walk-forward result; a cell table finds about 5% false positives by construction.
+→ *Rule:* weekly credit spreads should be held to expiry from the Friday close; early profit-taking (lesson 22's +0.000R) gave up the small edge that exists.
+→ *Open:* the selloff put-spread overlay is a candidate with a thin, data-mined edge; it needs a fixed-rule confirmation (XSP prices, 2008 if data allows, paper trading) before any proposal.
 
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
