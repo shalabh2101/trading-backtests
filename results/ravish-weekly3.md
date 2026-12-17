@@ -11,6 +11,7 @@ Algorithm: `quantconnect/ravish_weekly3_qc.py` (QC project "Claude - Ravish week
 **Two problems found in the run, and how the numbers below handle them:**
 1. One Feb 2020 butterfly lost 32x its max: after the crash one leg fell outside the option strikes the test followed and could not be closed with the others (a test bug; the filter is now widened in the code).
 2. Losing trades were closed on expiry day at bid/ask, which sometimes cost more than the trade's defined max loss (53 trades). Settling at expiry would cost exactly the max.
+3. **Margin rejections (seen by Sam during the run):** 155 trades never opened because QuantConnect's margin model rejected them: 132 double calendars (it charges the short weekly like a naked option and doesn't credit the longer-dated long), 18 butterflies, 5 spreads. 6 closing orders on open trades were also rejected, which led to expiry exercise, stock positions and 65 forced 'Margin Call' liquidations. In a Robinhood account with spread approval these are defined-risk trades and would not be rejected. Effect: the per-trade numbers below use only trades that opened and closed normally (about 24% of calendars are missing, for reasons unrelated to market direction); the raw account result is distorted by the margin calls and is not used.
 → The table caps every loss at its defined maximum (−1R): the **most favourable fair reading**. The raw account result was −85% (−12%/yr).
 
 | Leg (loss capped at −1R) | Trades | Win rate | Per trade (95% CI) | 2012–18 | 2019–26 |
