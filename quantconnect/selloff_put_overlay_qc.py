@@ -13,7 +13,7 @@ RULES (fixed before this run; nothing tuned on it)
   * Size: max loss = 10% of the account, capped by the cash reserve.
   * Instrument: SPXW (Section 1256). The account is $740,000 = 10x Sam's $74,000, so one SPX spread here equals
     ten XSP spreads at his size (XSP = SPX / 10). Fills at bid/ask (combo market order), QC default fees.
-Every trade is logged: E (entry) and X (settled result).
+Entries are in the order tags (E,...); settled results are logged as X<id>,<index close>,<P&L in R>.
 """
 
 TRIGGER = -0.02
@@ -64,7 +64,7 @@ class SelloffPutOverlay(QCAlgorithm):
                 pay = min(max(p["short"] - Sx, 0), p["width"])
                 pnl = (p["credit"] - pay) * 100 * p["qty"]
                 R = (p["width"] - p["credit"]) * 100 * p["qty"]
-                self.log(f"X,{p['id']},{d},{Sx:.1f},{pnl:.0f},{pnl / R:.3f}")
+                self.log(f"X{p['id']},{Sx:.1f},{pnl / R:.3f}")  # free tier: 10 KB of logs in all
                 self.open.remove(p)
         if self.year is not None and d.year != self.year and self.portfolio[self.spy].invested:
             self.set_holdings(self.spy, CORE, tag="yearly rebalance")
@@ -108,4 +108,3 @@ class SelloffPutOverlay(QCAlgorithm):
         tag = f"E,{self.n},{today},{e1},{S:.1f},{sc.strike:g},{lc.strike:g},{credit:.2f},{qty}"
         self.combo_market_order([Leg.create(sc.symbol, -1), Leg.create(lc.symbol, 1)], qty, tag=tag)
         self.open.append(dict(id=self.n, short=sc.strike, long=lc.strike, qty=qty, credit=credit, width=width, exp=e1))
-        self.log(tag)
