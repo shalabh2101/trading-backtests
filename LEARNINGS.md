@@ -3,7 +3,7 @@
 *Started 2026-12-02. Updated after every batch of results. Pulls together the YouTube-strategy backtests (batch 1, items 1–8), the QuantConnect real-price confirmations, and the earlier tests (CAR/DMA, ETF trend, S3/S8/S9 premium, condition map). The per-strategy numbers live on each Strategy Library card. This doc is about **why** they failed and **what changes because of it**.*
 
 ## Scoreboard so far
-- **One candidate has beaten SPY after tax:** pure momentum (queue item 2, QuantConnect rerun 2026-12-13, lesson 19) — promising, not proven. Everything else (20 strategies and overlays, incl. value + quality, the S3 VIX gate and Ravish's weekly three-trade system) failed.
+- **One candidate has beaten SPY after tax:** pure momentum (queue item 2, QuantConnect rerun 2026-12-13, lesson 19) — promising, not proven. Everything else (21 strategies and overlays, incl. value + quality, the S3 VIX gate, Ravish's weekly three-trade system and weekly CSP / covered call / wheel income) failed.
 - **Closest calls:**
   - Pure momentum, local engine (superseded by the QC rerun): beat SPY before tax (16.2% vs 13.7%), lost after tax (11.8%), with a 52% drawdown.
   - ~~High-VIX iron condors (S9)~~: positive in the model, **negative on real prices** (lesson 15).
@@ -155,6 +155,17 @@ Value + quality screen (cheap P/E, high ROIC, EPS growth, small/mid caps, 1-year
 Ravish's weekly three-trade system on SPY (2012–26, 1,355 trades): credit spread 94% wins, +0.000R; broken-wing butterfly −0.10R; double calendar −0.05R (positive only in 2020). Together ≈ −8%/yr of the account at 2% risk per trade, even with every loss capped at its defined maximum. Paying bid/ask on 6–8 option fills a week costs about as much as any edge these structures could have.
 → *Rule:* test every leg of a "system" alone; if no leg is positive, the combination can't be.
 → *Rule:* for weekly multi-leg option trades, compare the entry credit/debit with the round-trip bid/ask cost before anything else.
+
+**23. The put premium is real, but a cash account can't turn it into more than SPY. (Added 2026-12-17.)**
+Weekly SPY cash-secured puts, covered calls, the wheel and put spreads, real bid/ask 2010–2026 (852 weeks, 31 variants, `results/weekly-income-csp-cc-wheel.md`):
+- ATM cash-secured puts: +0.195% of collateral a week ± 0.088, the first clearly positive per-trade options edge in the lab. But 10.8%/yr vs SPY 14.1%; after NJ tax 7.0% (7.8% on XSP) vs 12.4%. Drawdown 19.5% vs 31.8%, Sharpe 1.23 vs 0.90.
+- Further OTM: higher win rate (91% at 2% OTM, 95% at 3%), smaller drawdown, lower return (8.4%, 7.0%).
+- Covered calls lose on the option leg at every strike (−0.02 to −0.07% a week): weekly calls are not overpriced in an up-drifting market. The wheel inherits both: ~10.5%/yr, 6.5–6.8% after tax.
+- Put spreads at 2% risk: +0.03R ± 0.02, about T-bills.
+- VIX > 20 and SPY > 200-day filters halve drawdowns and cost 2–5 pts/yr (lessons 6 and 20 again).
+→ *Rule:* a fully cash-secured short put is a lower-risk equity substitute (about half of SPY's upside, most of its crash weeks), not an income edge over SPY. Judge it as a Bucket 1 risk choice, never as Bucket 2 alpha.
+→ *Rule:* premium income is short-term income every year while SPY's gain is deferred and long-term; an income strategy needs about 4 pts/yr more pre-tax return just to tie.
+→ *Rule:* weekly call selling on an index needs no more testing: no strike, filter or structure has made it positive.
 
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
