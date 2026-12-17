@@ -30,3 +30,5 @@ Algorithm: `quantconnect/ravish_weekly3_qc.py` (QC project "Claude - Ravish week
 - The credit-spread stop variant was not run: with A at exactly zero over 540 trades, a stop changes how the losses arrive, not the edge (S3 and QQQ ladder tests). SPX's 60/40 tax treatment only helps a strategy that makes money before tax.
 
 **Verdict: Failed.** No leg beats T-bills, let alone SPY. The ">80% win rate" claim is true for the credit spread (94%) and meaningless: the trade is priced to break even.
+
+**Fixed rerun (2026-12-17), stopped early at Sam's call:** margin model off and the strike filter widened, so all trades could open. By Oct 2013 the account was at $83,334 (−16.7% in under two years, $8,060 of fees), the same path as the first run at that date. The fixes didn't change the early result, so the rerun was stopped rather than spend another ~3 hours confirming it.
