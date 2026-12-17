@@ -80,7 +80,7 @@ class RavishWeekly3(QCAlgorithm):
         eq.set_data_normalization_mode(DataNormalizationMode.RAW)
         self.spy = eq.symbol
         opt = self.add_option("SPY", Resolution.HOUR)
-        opt.set_filter(lambda u: u.include_weeklys().strikes(-40, 25).expiration(0, 18))
+        opt.set_filter(lambda u: u.include_weeklys().strikes(-80, 80).expiration(0, 18)  # wide: held legs must stay in the universe after big moves (Feb 2020 bug))
         opt.set_option_assignment_model(NullOptionAssignmentModel())
         self.opt_sym = opt.symbol
         self.set_benchmark("SPY")

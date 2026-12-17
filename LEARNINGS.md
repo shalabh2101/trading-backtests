@@ -3,7 +3,7 @@
 *Started 2026-12-02. Updated after every batch of results. Pulls together the YouTube-strategy backtests (batch 1, items 1–8), the QuantConnect real-price confirmations, and the earlier tests (CAR/DMA, ETF trend, S3/S8/S9 premium, condition map). The per-strategy numbers live on each Strategy Library card. This doc is about **why** they failed and **what changes because of it**.*
 
 ## Scoreboard so far
-- **One candidate has beaten SPY after tax:** pure momentum (queue item 2, QuantConnect rerun 2026-12-13, lesson 19) — promising, not proven. Everything else (19 strategies and overlays, incl. value + quality and the S3 VIX gate) failed.
+- **One candidate has beaten SPY after tax:** pure momentum (queue item 2, QuantConnect rerun 2026-12-13, lesson 19) — promising, not proven. Everything else (20 strategies and overlays, incl. value + quality, the S3 VIX gate and Ravish's weekly three-trade system) failed.
 - **Closest calls:**
   - Pure momentum, local engine (superseded by the QC rerun): beat SPY before tax (16.2% vs 13.7%), lost after tax (11.8%), with a 52% drawdown.
   - ~~High-VIX iron condors (S9)~~: positive in the model, **negative on real prices** (lesson 15).
@@ -150,6 +150,11 @@ S3 (Sam's live QQQ put spreads) on real QQQ option prices 2012–26: 85 trades, 
 **21. A factor that wins one decade and loses the next is a regime bet, not an edge.**
 Value + quality screen (cheap P/E, high ROIC, EPS growth, small/mid caps, 1-year+ holds), point-in-time fundamentals 2003–26: 12.4%/yr vs SPY 11.5%, ≈ tie after tax. But 20.4% vs 7.3% in 2003–12 and 6.7% vs 15.0% in 2013–26. The 1-year minimum hold made almost all gains long-term, which fixed the tax problem and still left no edge.
 → *Rule:* split every long backtest into halves; if the sign of the excess return flips, there is no edge to trade, only a factor to tilt toward (a Bucket 1 decision).
+
+**22. Stacking zero-edge trades doesn't make an edge, and weekly multi-leg trades are eaten by the spread.**
+Ravish's weekly three-trade system on SPY (2012–26, 1,355 trades): credit spread 94% wins, +0.000R; broken-wing butterfly −0.10R; double calendar −0.05R (positive only in 2020). Together ≈ −8%/yr of the account at 2% risk per trade, even with every loss capped at its defined maximum. Paying bid/ask on 6–8 option fills a week costs about as much as any edge these structures could have.
+→ *Rule:* test every leg of a "system" alone; if no leg is positive, the combination can't be.
+→ *Rule:* for weekly multi-leg option trades, compare the entry credit/debit with the round-trip bid/ask cost before anything else.
 
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**

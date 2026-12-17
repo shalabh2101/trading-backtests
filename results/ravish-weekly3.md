@@ -1,0 +1,31 @@
+# Options With Ravish — weekly three-trade income system (SPY) — QuantConnect, 2012–2026 (2026-12-17)
+
+Algorithm: `quantconnect/ravish_weekly3_qc.py` (QC project "Claude - Ravish weekly 3", run by Claude). Parser: `analysis/ravish_parse.py`. Trades: `qc_ravish_weekly3_trades.csv` (1,355 trades, 9,370 orders).
+
+**Rules used** (the source gives structure, not numbers; simple defaults from the card's backtest spec). All three trades open every Friday 10:30 ET on SPY weeklies, 2% of the account at risk on each:
+- **A. Put credit spread:** ~18-delta short put, 7 DTE, long put 1% lower; exit at 50% of credit or expiry.
+- **B. Put broken-wing butterfly:** center 1% below SPY, narrow wing 0.5% above, wide wing 1% below (his 25/50 SPX points scaled); credit only; exit at 50% of max profit or expiry.
+- **C. Double calendar:** put and call calendars one expected weekly move out; sell 7-day, buy 14-day; exit at +25% of debit or the day before the short options expire.
+- Fills at bid/ask (the card's "half the bid-ask on every leg"), IB fees.
+
+**Two problems found in the run, and how the numbers below handle them:**
+1. One Feb 2020 butterfly lost 32x its max: after the crash one leg fell outside the option strikes the test followed and could not be closed with the others (a test bug; the filter is now widened in the code).
+2. Losing trades were closed on expiry day at bid/ask, which sometimes cost more than the trade's defined max loss (53 trades). Settling at expiry would cost exactly the max.
+→ The table caps every loss at its defined maximum (−1R): the **most favourable fair reading**. The raw account result was −85% (−12%/yr).
+
+| Leg (loss capped at −1R) | Trades | Win rate | Per trade (95% CI) | 2012–18 | 2019–26 |
+|---|---|---|---|---|---|
+| A. Credit spread | 540 | **94%** | **+0.000R ± 0.016** | −0.004R | +0.007R |
+| B. Broken-wing butterfly | 389 | 59% | **−0.101R ± 0.041** | −0.117R | −0.089R |
+| C. Double calendar | 426 | 37% | −0.051R ± 0.062 | −0.109R | −0.010R |
+| **All three** | 1,355 | 66% | **−0.045R ± 0.024** | | |
+
+- **At 2% risk per trade the system loses about 8% of the account a year** even with the loss cap, and lost money in 13 of 15 years (only 2020 and 2026 positive).
+- **A 94% win rate with zero edge.** The credit spread wins almost every week and gives it all back in the losing weeks: exactly what its price implies (lessons 13 and 20).
+- **The butterfly is the clear loser** (significantly negative in both halves). It rarely reaches its profit target (8 of 389) and mostly runs to expiry.
+- **The calendar works only in a sudden crash:** +12.6R in 2020, negative in almost every other year (−0.09R per trade excluding 2020). It is crash insurance, and it costs money in normal weeks.
+- **Bid/ask matters as much as the edge:** four-leg weekly structures pay the spread on 6–8 fills a week. At mid prices B and C might be near zero, but nothing here turns positive at a realistic fill.
+- Worst week: 24–28 Feb 2020. The legs did not offset in the crash week; the calendar only paid off later in March.
+- The credit-spread stop variant was not run: with A at exactly zero over 540 trades, a stop changes how the losses arrive, not the edge (S3 and QQQ ladder tests). SPX's 60/40 tax treatment only helps a strategy that makes money before tax.
+
+**Verdict: Failed.** No leg beats T-bills, let alone SPY. The ">80% win rate" claim is true for the credit spread (94%) and meaningless: the trade is priced to break even.
