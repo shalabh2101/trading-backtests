@@ -62,7 +62,7 @@ Lesson 15 predicted it (after a spike only the put side has support) and the reg
 | **SPY buy & hold** | | | | | **14.0 / 12.4 / 31.8** | |
 | 90% SPY + 10% cash, no overlay | | | | | 12.8 / 11.2 / 28.7 | |
 
-- All 16 variants have a positive mean; the −2% trigger is positive in both halves for every spread. About 2 of 3 variants beat SPY after tax, by up to 1.7 pts/yr; the −3% trigger never does (too few trades), and the 0/−1% spread at 10% risk loses to SPY.
+- All 16 variants have a positive mean; the −2% trigger is positive in both halves for every spread. 18 of the 32 runs (16 variants x 2 sizes) beat SPY after tax, by up to 1.7 pts/yr (7 of 8 with the −2% trigger); the −3% trigger never does (too few trades), and the 0/−1% spread at 10% risk loses to SPY.
 - R per year without the best 3 years falls to about a third to a half of the full figure (e.g. −2% trigger, 1%→3% spread: 0.63R → 0.34R a year): the edge is spread out, not one lucky year, but it is thin.
 - Max drawdown goes up by 0–3 pts at 10% risk: losing overlay weeks come in crash weeks, when SPY falls too.
 - Caveats: the trigger was picked after seeing the regime table (lesson 15 gives it a prior, but it is still data-mined); each CI barely clears zero; 2008 is not in the data; XSP spreads are wider than SPY's (the after-tax column uses SPY prices with 1256 tax).
