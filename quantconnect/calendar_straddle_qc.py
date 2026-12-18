@@ -23,12 +23,16 @@ Variants (all reported, none picked):
   E  leg test: the 3 put calendars alone (A without the call and the 4th put).
   F  A with the long legs on the following monthly (~80 DTE, 65-100).
 Fills: buy at ask, sell at bid; fees $0.67/contract/side. Capital per unit = long debit (ask) + diagonal collateral
-(sum over shorts of max(0, short strike - K) x 100). Account $74k, all-in each cycle (fractional units), as the guest does.
+(sum over shorts of max(0, short strike - K) x 100). Account $74k, ALLOC of equity per cycle (fractional units), the
+rest idle (no T-bill interest: conservative for the strategy only by the T-bill rate on 75%).
+Run 1 (backtest df1f542e, all-in, monthlies only matched on Fridays so no cycles before 2014): every variant ruined,
+per-cycle R A -0.080+-0.092 (88), B -0.288 (7), C -0.067 (100), D -0.077 (101), E -0.100 (42), F -0.079 (75).
 """
 
 FEE = 0.67
 START, END = (2010, 6, 1), (2026, 11, 30)
 CASH0 = 74_000.0
+ALLOC = 0.25      # share of equity committed per cycle (run 1 went all-in, as the guest does, and every variant was wiped out)
 SHIFT = 0.012
 VARIANTS = {
     "A": dict(recenter=True, adjust=0.03, tp=None, call=1, lp=4, nshort=3, dte=(35, 70, 50)),
@@ -148,7 +152,9 @@ class CalendarStraddle(QCAlgorithm):
 
     def open_cycle(self, v, P, st, q, S, d, exps):
         lo, hi, tgt = P["dte"]
-        mons = [e for e in exps if 15 <= e.day <= 21 and e.weekday() == 4 and lo <= (e - d).days <= hi]
+        # standard monthlies: 3rd Friday (QC dates pre-2015 monthlies on the Saturday after)
+        mons = [e for e in exps if ((e.weekday() == 4 and 15 <= e.day <= 21) or (e.weekday() == 5 and 16 <= e.day <= 22))
+                and lo <= (e - d).days <= hi]
         if not mons:
             return
         eL = min(mons, key=lambda e: abs((e - d).days - tgt))
@@ -170,7 +176,7 @@ class CalendarStraddle(QCAlgorithm):
             return
         nl = sum(l[3] for l in legs) + P["nshort"]
         cap = debit * 100 + coll + nl * FEE
-        units = st["eq"] / cap
+        units = st["eq"] * ALLOC / cap
         st["pos"] = dict(K=K, eL=eL, legs=legs, shorts=shorts or [], units=units, cap=cap, start=d, eq0=st["eq"],
                          cash=(-debit * 100 + credit * 100 - nl * FEE) * units, maxcoll=coll)
 
