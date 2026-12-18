@@ -196,6 +196,14 @@ $1k biweekly into SPY 2012–26 ($384k in), SPY weekly-option end-of-day bid/ask
 - Put spread only after a > 2% down week (S13 rule): +$86k (IRR +0.9 pts), but −$8k for a 2019 start, +0.047R ± 0.081, 2018 and 2022 worse than plain SIP.
 → *Rule:* never park SIP money as option collateral to "earn first, invest later". Collateral earns T-bills while SPY compounds. Options can only sit on top of a fully invested core.
 
+**27. An iron condor is a put spread with a losing call spread attached. (Added 2026-12-18.)**
+13 pre-set condor variants on SPY/QQQ/IWM monthlies, real QC bid/ask 2010–2026, ~2,100 trades each (`results/condor-upgrades.md`):
+- Base 16Δ/16Δ condor, managed: −0.023R ± 0.011. Holding to expiry, moving risk to the put side, half-size calls and 10% wings each help by 0.01–0.05R. The all-upgrades combo (20Δ put / 8Δ call, 10% wings, skip backwardation, hold) is +0.026R ± 0.020, both halves positive.
+- The 20Δ put spread alone, held: +0.036R ± 0.026, better than every condor.
+- Leaning bearish below the 200-day (Sam's trend-skewed condor) is worse than always leaning bullish: +0.014R vs +0.025R held, −0.015R managed. Bounces in downtrends run over the close call.
+→ *Rule:* on an up-drifting index, every unit of call-side risk costs expectancy. If premium is sold, sell puts; a call wing is a hedge you pay for, not income.
+→ *Rule:* managed exits (2× stop, 21-DTE close, breach close) hurt defined-risk credit structures on monthlies too; hold to expiry unless a test shows otherwise.
+
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
 1. Counterparty named (risk premium, behavioural, or forced flow)?
