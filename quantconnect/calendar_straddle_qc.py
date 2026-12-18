@@ -126,9 +126,13 @@ class CalendarStraddle(QCAlgorithm):
             st = self.st[v]
             if st["pos"] is not None:
                 self.manage(v, P, st, q, S, d, exps)
-            if st["pos"] is None:
+            if st["pos"] is None and st["eq"] > 0:
                 self.open_cycle(v, P, st, q, S, d, exps)
             val = st["eq"] if st["pos"] is None else self.value(st, q, S)
+            if val <= 0 and st["pos"] is not None:
+                self.liquidate(st, q, S, d, "ruin")
+                st["ruin"] = st.get("ruin") or d
+                val = st["eq"]
             st["last"] = val
             st["curve"].append((d, val))
 
@@ -269,10 +273,17 @@ class CalendarStraddle(QCAlgorithm):
         yspy = self.yearly([(self.spyw[j][0], spy[j]) for j in range(len(spy))])
         self.log("SPYyr " + " ".join(f"{y % 100}:{r:+.0%}" for y, r in yspy))
         for v, st in self.st.items():
+            try:
+                self.report(v, st, yrs)
+            except Exception as ex:
+                self.log(f"{v} report error {ex}")
+
+    def report(self, v, st, yrs):
+        if True:
             c = st["cycles"]
             if not c:
                 self.log(f"{v} no cycles")
-                continue
+                return
             rs = [x[2] for x in c]
             m, ci = self.mci(rs)
             curve = [x[1] for x in st["curve"]]
@@ -297,7 +308,9 @@ class CalendarStraddle(QCAlgorithm):
             for y, r in yr:
                 if r not in yrr[-3:]:
                     ex *= 1 + r
-            self.log(f"{v} ex-best3 {ex ** (1 / max(len(yr) - 3, 1)) - 1:.1%}/yr")
+            exr = ex ** (1 / max(len(yr) - 3, 1)) - 1 if ex > 0 else -1.0
+            wc = min(c, key=lambda x: x[2])
+            self.log(f"{v} ex-best3 {exr:.1%}/yr ruin {st.get('ruin')} worst cycle {wc[0]}..{wc[1]} {wc[2]:+.2f}R {wc[4]}")
 
     def after_tax(self, yr, tr):
         """compound yearly returns, tax each year's gain at tr after carrying losses forward"""
@@ -312,7 +325,7 @@ class CalendarStraddle(QCAlgorithm):
                 e += g
                 cf = net
         n = len(yr)
-        return e ** (1 / n) - 1 if e > 0 else -1
+        return e ** (1 / n) - 1 if e > 0 else -1.0
 
     def mci(self, xs):
         n = len(xs)
