@@ -13,12 +13,16 @@ RULES (fixed before this run; nothing tuned on it)
   * Size: max loss = 10% of the account, capped by the cash reserve.
   * Instrument: SPXW (Section 1256). The account is $740,000 = 10x Sam's $74,000, so one SPX spread here equals
     ten XSP spreads at his size (XSP = SPX / 10). Fills at bid/ask (combo market order), QC default fees.
-Entries are in the order tags (E,...); settled results are logged as X<id>,<index close>,<P&L in R>.
+Entries are in the order tags (E,...,<id:index close of the previous settled trade>); with a trigger, results are also logged as X<id>,<index close>,<P&L in R>.
 """
 
-TRIGGER = -0.02
+# =====================================================================================
+#  WHICH RUN?  S13 (selloff overlay): TRIGGER = -0.02, RISK = 0.10.
+#  Run B (every week, 2026-12-18): TRIGGER = None, RISK = 0.05 - is the trigger needed at all?
+# =====================================================================================
+TRIGGER = None
+RISK = 0.05
 SHORT_M, LONG_M = -0.01, -0.03
-RISK = 0.10
 CORE = 0.90
 
 
@@ -39,6 +43,7 @@ class SelloffPutOverlay(QCAlgorithm):
         self.last_check_px = None
         self.open = []      # dicts: id, short, long, qty, credit, width, exp
         self.closes = {}
+        self.last_settle = ""
         self.n = 0
         self.year = None
         self.schedule.on(self.date_rules.every_day(self.spy), self.time_rules.before_market_close(self.spy, 30), self.weekly)
@@ -64,7 +69,9 @@ class SelloffPutOverlay(QCAlgorithm):
                 pay = min(max(p["short"] - Sx, 0), p["width"])
                 pnl = (p["credit"] - pay) * 100 * p["qty"]
                 R = (p["width"] - p["credit"]) * 100 * p["qty"]
-                self.log(f"X{p['id']},{Sx:.1f},{pnl / R:.3f}")  # free tier: 10 KB of logs in all
+                self.last_settle = f"{p['id']}:{Sx:.1f}"
+                if TRIGGER is not None:
+                    self.log(f"X{p['id']},{Sx:.1f},{pnl / R:.3f}")  # free tier: 10 KB of logs in all
                 self.open.remove(p)
         if self.year is not None and d.year != self.year and self.portfolio[self.spy].invested:
             self.set_holdings(self.spy, CORE, tag="yearly rebalance")
@@ -77,10 +84,10 @@ class SelloffPutOverlay(QCAlgorithm):
             return
         px = self.securities[self.spy].price
         prev, self.last_check_px = self.last_check_px, px
-        if prev is None or px / prev - 1 >= TRIGGER:
+        if prev is None or (TRIGGER is not None and px / prev - 1 >= TRIGGER):
             return
         if self.chain is None or self.chain_day != today:
-            self.log(f"S,{today},nochain")
+            self.n_skip = getattr(self, "n_skip", 0) + 1
             return
         S = self.securities[self.spx].price
         exps = sorted({c.expiry.date() for c in self.chain if 5 <= (c.expiry.date() - today).days <= 9})
@@ -102,9 +109,9 @@ class SelloffPutOverlay(QCAlgorithm):
         cash = self.portfolio.cash - sum((p["width"] - p["credit"]) * 100 * p["qty"] for p in self.open)
         qty = int(min(RISK * self.portfolio.total_portfolio_value, cash) // maxloss)
         if qty < 1:
-            self.log(f"S,{today},size")
+            self.n_size = getattr(self, "n_size", 0) + 1
             return
         self.n += 1
-        tag = f"E,{self.n},{today},{e1},{S:.1f},{sc.strike:g},{lc.strike:g},{credit:.2f},{qty}"
+        tag = f"E,{self.n},{today},{e1},{S:.1f},{sc.strike:g},{lc.strike:g},{credit:.2f},{qty},{self.last_settle}"
         self.combo_market_order([Leg.create(sc.symbol, -1), Leg.create(lc.symbol, 1)], qty, tag=tag)
         self.open.append(dict(id=self.n, short=sc.strike, long=lc.strike, qty=qty, credit=credit, width=width, exp=e1))
