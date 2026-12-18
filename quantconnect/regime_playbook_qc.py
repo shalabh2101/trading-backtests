@@ -49,9 +49,9 @@ class RegimePlaybook(QCAlgorithm):
             for vi, P in enumerate(vars_):
                 for xi, X in enumerate(exits):
                     self.insts.append((name, fn, vi, P, xi, X))
-        self.trades = []
+        self.trades, self.bad = [], []
         self.spy_w = []      # (date, S, div) weekly for benchmarks
-        self.counters = dict(synth=0, assigned=0, capped=0, unmarked=0, junk=0)
+        self.counters = dict(synth=0, assigned=0, capped=0, unmarked=0, junk=0, impossible=0)
 
     def bar_day(self):
         return self.time.date() if self.time.hour >= 9 else (self.time - timedelta(days=1)).date()
@@ -93,7 +93,7 @@ class RegimePlaybook(QCAlgorithm):
             quotes = {}
             for c in u["chain"][1]:
                 e = c.expiry.date()
-                if not (0 <= (e - d).days <= 100) or not (15 <= e.day <= 21) or c.ask_price <= 0:
+                if not (0 <= (e - d).days <= 100) or not (15 <= e.day <= 21) or c.ask_price <= 0 or c.bid_price > c.ask_price:
                     continue
                 quotes[(e, "P" if c.right == OptionRight.PUT else "C", float(c.strike))] = (max(float(c.bid_price), 0.0), float(c.ask_price))
             b = Book(d, S, quotes, r)
@@ -206,8 +206,8 @@ class RegimePlaybook(QCAlgorithm):
                 r0 = max(mid, 0) * 100 + 2 * nl * FEE
                 maxgain = None
             # junk-quote guard: skip when the opening spread alone exceeds the max loss,
-            # or (single-expiry) reward:risk > 9:1 (credit ~ width => stale/locked quotes)
-            if r0 <= 5 or wo * 100 > r0 or (maxgain is not None and maxgain * 100 > 9 * r0):
+            # or a credit structure with reward:risk > 9:1 (credit ~ width => stale/locked quotes)
+            if r0 <= 5 or wo * 100 > r0 or (mid < 0 and maxgain is not None and maxgain * 100 > 9 * r0):
                 self.counters["junk"] += 1
                 continue
             first = min(l[0] for l in legs)
@@ -232,6 +232,11 @@ class RegimePlaybook(QCAlgorithm):
                 t.x = b.d
                 if t.pnl(0.5) < -t.R(0.5) * 1.0001:
                     self.counters["capped"] += 1
+                if p["maxgain"] is not None and t.pm > p["maxgain"] * 100 * 1.05 + 20:
+                    # profit above the structure's own max gain = bad quote/settlement: keep out, report
+                    self.counters["impossible"] += 1
+                    self.bad.append(t)
+                    continue
                 self.trades.append(t)
             else:
                 keep.append(p)
@@ -398,7 +403,9 @@ class RegimePlaybook(QCAlgorithm):
     def out_a(self, P):
         c = self.counters
         P("COVERAGE " + " ".join(f"{s}:wk{u['weeks']}/nochain{u['nochain']}" for s, u in self.u.items()) +
-          f" trades={len(self.trades)} synthQuotes={sum(t.synth for t in self.trades)} assigned={c['assigned']} capped={c['capped']} junkSkipped={c['junk']} unmarkedWeeks={c['unmarked']}")
+          f" trades={len(self.trades)} synthQuotes={sum(t.synth for t in self.trades)} assigned={c['assigned']} capped={c['capped']} junkSkipped={c['junk']} impossible={c['impossible']} unmarkedWeeks={c['unmarked']}")
+        big = sorted(self.trades, key=lambda t: -abs(t.r(0.5)))[:4] + self.bad[:3]
+        P("OUTLIERS " + " ; ".join(f"{t.sym} {self.insts[t.inst][0]} {t.d}>{t.x} r{t.r(0.5):+.2f}/{t.r(0.25):+.2f} pm{t.pm:.0f} wo{t.wo:.0f} wc{t.wc:.0f} r0{t.r0:.0f} syn{t.synth} {t.why}" for t in big))
         P("# brief default (variant 0, exit 0, its regime). r at phi .5 | .25 | .075; n win/be IS/OOS h1/h2 Ryr Ryr-best3 crisis-years worst")
         for name, *_ in CATALOG:
             spec = DEFAULT[name]
