@@ -51,7 +51,7 @@ class RegimePlaybook(QCAlgorithm):
                     self.insts.append((name, fn, vi, P, xi, X))
         self.trades = []
         self.spy_w = []      # (date, S, div) weekly for benchmarks
-        self.counters = dict(synth=0, assigned=0, capped=0, unmarked=0)
+        self.counters = dict(synth=0, assigned=0, capped=0, unmarked=0, junk=0)
 
     def bar_day(self):
         return self.time.date() if self.time.hour >= 9 else (self.time - timedelta(days=1)).date()
@@ -205,7 +205,10 @@ class RegimePlaybook(QCAlgorithm):
             else:
                 r0 = max(mid, 0) * 100 + 2 * nl * FEE
                 maxgain = None
-            if r0 <= 5:
+            # junk-quote guard: skip when the opening spread alone exceeds the max loss,
+            # or (single-expiry) reward:risk > 9:1 (credit ~ width => stale/locked quotes)
+            if r0 <= 5 or wo * 100 > r0 or (maxgain is not None and maxgain * 100 > 9 * r0):
+                self.counters["junk"] += 1
                 continue
             first = min(l[0] for l in legs)
             planned = first - timedelta(days=21) if X.get("d21") else first
@@ -395,7 +398,7 @@ class RegimePlaybook(QCAlgorithm):
     def out_a(self, P):
         c = self.counters
         P("COVERAGE " + " ".join(f"{s}:wk{u['weeks']}/nochain{u['nochain']}" for s, u in self.u.items()) +
-          f" trades={len(self.trades)} synthQuotes={sum(t.synth for t in self.trades)} assigned={c['assigned']} capped={c['capped']} unmarkedWeeks={c['unmarked']}")
+          f" trades={len(self.trades)} synthQuotes={sum(t.synth for t in self.trades)} assigned={c['assigned']} capped={c['capped']} junkSkipped={c['junk']} unmarkedWeeks={c['unmarked']}")
         P("# brief default (variant 0, exit 0, its regime). r at phi .5 | .25 | .075; n win/be IS/OOS h1/h2 Ryr Ryr-best3 crisis-years worst")
         for name, *_ in CATALOG:
             spec = DEFAULT[name]
