@@ -189,6 +189,13 @@ Weekly SPY cash-secured puts, covered calls, the wheel and put spreads, real bid
 → *Rule:* "sell premium when IV is high" is not a usable rule for 30–60 DTE index spreads: high IV comes with the selloffs that hurt them. Don't build IV-rank regime maps again without a new mechanism.
 → *Rule:* a 1%-risk options book can't beat SPY even with a real edge of +0.1R/trade; options belong as an overlay on the core or not at all.
 
+**26. Routing the SIP through an options account costs money unless the trade itself has an edge. (Added 2026-12-18.)**
+$1k biweekly into SPY 2012–26 ($384k in), SPY weekly-option end-of-day bid/ask, NJ tax (`results/sip-options-plan.md`):
+- Plain SIP: $1.051M after tax (IRR 12.7%). SIP entered via weekly cash-secured puts (ATM or 2% OTM): −$6k. The premium offsets buying later and higher.
+- Holding 10% as an options reserve with no trades: −$86k (cash drag). Plus a put spread every week: −$177k (−0.019R ± 0.022); run B's thin SPXW edge doesn't survive SPY end-of-day fills.
+- Put spread only after a > 2% down week (S13 rule): +$86k (IRR +0.9 pts), but −$8k for a 2019 start, +0.047R ± 0.081, 2018 and 2022 worse than plain SIP.
+→ *Rule:* never park SIP money as option collateral to "earn first, invest later". Collateral earns T-bills while SPY compounds. Options can only sit on top of a fully invested core.
+
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
 1. Counterparty named (risk premium, behavioural, or forced flow)?
