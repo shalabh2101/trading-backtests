@@ -52,6 +52,10 @@ class SelloffPutOverlay(QCAlgorithm):
     def init_sec(self, sec):
         if sec.type == SecurityType.INDEX_OPTION:
             sec.set_buying_power_model(BuyingPowerModel.NULL)  # defined-risk spread sized by its own max loss
+            # SPXW is European and cash-settled: no early assignment. Without this, QC's default model "assigned"
+            # the short leg the morning of expiry at the prior close while the long leg settled at the expiry
+            # close, giving losses far beyond the spread's max loss (run B 2026-12-18: 5 weeks, -30% in Mar 2020).
+            sec.set_option_assignment_model(NullOptionAssignmentModel())
 
     def on_data(self, data: Slice):
         c = data.option_chains.get(self.opt_sym)
