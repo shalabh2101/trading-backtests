@@ -204,6 +204,15 @@ $1k biweekly into SPY 2012–26 ($384k in), SPY weekly-option end-of-day bid/ask
 → *Rule:* on an up-drifting index, every unit of call-side risk costs expectancy. If premium is sold, sell puts; a call wing is a hedge you pay for, not income.
 → *Rule:* managed exits (2× stop, 21-DTE close, breach close) hurt defined-risk credit structures on monthlies too; hold to expiry unless a test shows otherwise.
 
+**28. Long vol plus weekly put calendars is two losing trades, and "defined risk" breaks when the shorts are re-centred. (Added 2026-12-18.)**
+Chirag Jain's Nifty system ported to SPY (buy 1 call + 4 puts ~50 DTE at the money, sell 3 weekly puts at ATM and ±1.2%, roll weekly; QC end-of-day bid/ask, `results/calendar-straddle-qc.md`):
+- Every version loses per cycle: base −0.080R ± 0.092 (88 cycles, 28% wins), with his 15% target −0.067R, fixed strikes −0.29R, ~80 DTE longs −0.079R. Both halves negative in all of them.
+- The legs alone: long straddle −0.077R, three put calendars −0.100R. Lesson 22 again.
+- All-in sizing, as the guest does, wiped out the account in every version by 2015–2021.
+- Re-centring the weekly shorts after a rally puts them above the long strike: collateral needs rise beyond what was reserved, and single cycles lost up to 1.44x their capital.
+→ *Rule:* a "no-loss" multi-leg structure has defined risk only if every short strike stays covered by a long one at the same or a better strike; check the payoff after the adjustments, not only at entry.
+→ *Rule:* an Indian calendar/straddle claim needs no new SPY test unless it names a mechanism beyond theta-vs-vega (lessons 8, 22, 25 and 28 all agree).
+
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
 1. Counterparty named (risk premium, behavioural, or forced flow)?
