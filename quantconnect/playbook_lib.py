@@ -336,6 +336,55 @@ FILTERS = [{}, dict(trend="with"), dict(trend="against"), dict(ivr="low"), dict(
            dict(trend="with", vrp="pos", term="contango"), dict(trend="with", ivr="high"), dict(trend="with", vrp="pos", blackout=True)]
 
 
+# ---------------- condor upgrade run (2026-12-18, Sam): rules fixed before the run ----------------
+RUN = "condor"   # "playbook" = the 13-structure catalog above; "condor" = iron-condor upgrades below
+
+
+def b_condor2(b, f, P):
+    g = P.get("gate")
+    if g == "selloff" and not (f.get("ret5") is not None and f["ret5"] < -0.02):
+        return None
+    if g == "calm" and (f.get("vixterm") == "backw" or (f.get("vix") or 0) > 30):
+        return None
+    e = b.pick_exp(45, 31, 59)
+    if not e:
+        return None
+    kp, kc = b.by_delta(e, "P", P["dp"]), b.by_delta(e, "C", P["dc"])
+    if not kp or not kc or kc <= kp:
+        return None
+    lp, lc = b.nearest(e, "P", kp - b.S * P["wp"]), b.nearest(e, "C", kc + b.S * P["wc"])
+    if lp is None or lc is None or lp >= kp or lc <= kc:
+        return None
+    q = P.get("qc", 1.0)
+    legs = [(e, "P", kp, -1), (e, "P", lp, 1)]
+    if q > 0:
+        legs += [(e, "C", kc, -q), (e, "C", lc, q)]
+    return legs, "credit", "neutral"
+
+
+if RUN == "condor":
+    BRK = dict(CREDIT_X, brk=0.01)
+    _C = dict(dp=.16, dc=.16, wp=.05, wc=.05)
+    CATALOG = [
+        ("CdBase", b_condor2, [_C], [BRK]),                                         # the condor already tested
+        ("CdBaseH", b_condor2, [_C], [HOLD]),                                       # 4. hold to expiry
+        ("CdLop", b_condor2, [dict(_C, dp=.20, dc=.08)], [BRK]),                    # 1. lopsided 20d put / 8d call
+        ("CdLopH", b_condor2, [dict(_C, dp=.20, dc=.08)], [HOLD]),
+        ("CdHalfC", b_condor2, [dict(_C, qc=0.5)], [BRK]),                          # 1b. call side at half size
+        ("CdWide10", b_condor2, [dict(_C, wp=.10, wc=.10)], [BRK]),                 # 3. 10% wings
+        ("CdSell", b_condor2, [dict(_C, gate="selloff")], [BRK]),                   # 2. only after a > 2% down week
+        ("CdSellLH", b_condor2, [dict(_C, dp=.20, dc=.08, gate="selloff")], [HOLD]),
+        ("CdCalm", b_condor2, [dict(_C, gate="calm")], [BRK]),                      # 5. skip VIX backwardation / VIX > 30
+        ("CdCombo", b_condor2, [dict(dp=.20, dc=.08, wp=.10, wc=.10, gate="calm")], [HOLD]),   # 1+3+4+5 together
+        ("PutRef", b_condor2, [dict(_C, dp=.20, qc=0)], [HOLD]),                    # reference: the put side alone
+    ]
+    DEFAULT = {n: {} for n, *_ in CATALOG}
+    PF_NAMES = [n for n, *_ in CATALOG]
+    ORDER = "AP"
+else:
+    PF_NAMES = ["BullPut", "Condor", "SelloffPut", "BullCall", "Hedge"]
+
+
 def flabel(sp):
     return " ".join(k if v is True else f"{k}={v}" for k, v in sp.items()) or "none"
 

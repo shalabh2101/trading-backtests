@@ -409,6 +409,8 @@ class RegimePlaybook(QCAlgorithm):
         P("# brief default (variant 0, exit 0, its regime). r at phi .5 | .25 | .075; n win/be IS/OOS h1/h2 Ryr Ryr-best3 crisis-years worst")
         for name, *_ in CATALOG:
             spec = DEFAULT[name]
+            if RUN == "condor":
+                P(f"{name[:8]} ALL {fmt(self.sel(None, name, 0, 0, spec))}")
             for s in SYMBOLS:
                 tr = self.sel(s, name, 0, 0, spec)
                 P(f"{name[:8]} {s} [{flabel(spec)}] " + fmt(tr))
@@ -464,13 +466,15 @@ class RegimePlaybook(QCAlgorithm):
         P("# portfolios 2010-26 ($50k, 1% risk/trade, 5% open, 2% per symbol; fractional size; phi .5): CAGR maxDD sharpe worstMonth / after tax")
         spyb = self.bench()
         P(f"SPY buy&hold CAGR {spyb[0]:.2%} DD {spyb[1]:.1%} after-tax {spyb[2]:.2%}")
-        for name in ("BullPut", "Condor", "SelloffPut", "BullCall", "Hedge"):
+        for name in PF_NAMES:
             tr = self.sel(None, name, 0, 0, DEFAULT[name])
-            for mode in ("alone", "margin", "cash90"):
+            for mode in (("alone",) if RUN == "condor" else ("alone", "margin", "cash90")):
                 r = self.portfolio(tr, mode)
                 P(f"PF {name[:8]} {mode} {r}")
         # combination: every walk-forward pick whose in-sample mean was > 0, traded only out of sample (2017-26)
         picks = [x for x in getattr(self, "wfp", []) if x[5] > 0]
+        if not picks:
+            return
         book = [t for x in picks for t in x[6]]
         b2 = self.bench(IS_END)
         P(f"# combo of {len(picks)} WF picks with IS>0, OOS 2017-26 only; SPY 2017-26 CAGR {b2[0]:.2%} DD {b2[1]:.1%} AT {b2[2]:.2%}")
