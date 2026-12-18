@@ -259,3 +259,31 @@ function core(weeks, divs, tr, rf, w0 = 0.9, taxRate = null) {
   const yrs = (new Date(weeks[weeks.length - 1].d) - new Date(weeks[0].d)) / 864e5 / 365.25;
   return {cagr: Math.pow(eq / START, 1 / yrs) - 1, mdd, overlayPnl: ovl};
 }
+
+// Calendar effects with a published mechanism (pre-registered, not mined here):
+//  turn-of-month (pension/payroll inflows; Ariel 1987, McConnell & Xu 2008): the week's option spans month-end;
+//  monthly option-expiration week (dealer hedging, "opex week" drift): the option expires on the 3rd Friday.
+function calendarStudy(tags) {
+  const weeks = parseW(tags); features(weeks);
+  const divs = {}; for (const t of tags) { const f = t.split(','); divs[f[1]] = +f[7]; }
+  const tom = w => w.exp.slice(5, 7) !== w.d.slice(5, 7) || +w.exp.slice(8, 10) <= 4;
+  const opex = w => { const dd = +w.exp.slice(8, 10); return dd >= 15 && dd <= 21 && new Date(w.exp + 'T12:00:00Z').getUTCDay() === 5; };
+  const conds = {'all weeks': w => true, 'turn-of-month weeks': tom, 'other weeks (not TOM)': w => !tom(w), 'opex weeks': opex, 'non-opex weeks': w => !opex(w),
+    'TOM and above 200-day': w => tom(w) && w.f.trend === 'above200'};
+  const structs = ['CSP 0%', 'CSP -2%', 'PutSpread 0/-1', 'PutSpread -1/-3', 'PutSpread -2/-3', 'Condor ±2/±3', 'CallSpread 2/3', 'BullCall 0/+1'];
+  const out = [];
+  for (const [cn, cf] of Object.entries(conds)) for (const sn of structs) {
+    const tr = [];
+    for (let i = 1; i < weeks.length; i++) if (cf(weeks[i])) { const o = evalStruct(weeks[i], STRUCTS[sn]); if (o) tr.push({i, d: weeks[i].d, o}); }
+    const xs = tr.map(t => t.o.r); if (xs.length < 10) continue;
+    const h1 = tr.filter(t => t.d < '2018').map(t => t.o.r), h2 = tr.filter(t => t.d >= '2018').map(t => t.o.r);
+    const byY = {}; for (const t of tr) byY[t.d.slice(0, 4)] = (byY[t.d.slice(0, 4)] || 0) + t.o.r;
+    const ys = Object.values(byY).sort((a, b) => b - a);
+    const row = {cond: cn, s: sn, n: xs.length, mu: mean(xs), ci: 1.96 * sdv(xs) / Math.sqrt(xs.length), h1: mean(h1), h2: mean(h2),
+      Ryr: ys.reduce((a, b) => a + b, 0) / 16.7, Ryr_wo3: ys.slice(3).reduce((a, b) => a + b, 0) / 16.7};
+    if (!sn.startsWith('CSP')) { row.core10 = core(weeks, divs, tr, 0.10); row.coreAT10 = core(weeks, divs, tr, 0.10, 0.9, S1256); }
+    out.push(row);
+  }
+  out.push({spy: core(weeks, divs, [], 0, 1.0), spyAT: core(weeks, divs, [], 0, 1.0, S1256)});
+  return out;
+}
