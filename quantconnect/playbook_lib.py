@@ -349,7 +349,13 @@ def b_condor2(b, f, P):
     e = b.pick_exp(45, 31, 59)
     if not e:
         return None
-    kp, kc = b.by_delta(e, "P", P["dp"]), b.by_delta(e, "C", P["dc"])
+    dp, dc = P["dp"], P["dc"]
+    if g == "trend":   # Sam 2026-12-18: lean with the 200-day trend (below it: far put, close call)
+        if f.get("trend") is None:
+            return None
+        if f["trend"] == "down":
+            dp, dc = dc, dp
+    kp, kc = b.by_delta(e, "P", dp), b.by_delta(e, "C", dc)
     if not kp or not kc or kc <= kp:
         return None
     lp, lc = b.nearest(e, "P", kp - b.S * P["wp"]), b.nearest(e, "C", kc + b.S * P["wc"])
@@ -376,6 +382,8 @@ if RUN == "condor":
         ("CdSellLH", b_condor2, [dict(_C, dp=.20, dc=.08, gate="selloff")], [HOLD]),
         ("CdCalm", b_condor2, [dict(_C, gate="calm")], [BRK]),                      # 5. skip VIX backwardation / VIX > 30
         ("CdCombo", b_condor2, [dict(dp=.20, dc=.08, wp=.10, wc=.10, gate="calm")], [HOLD]),   # 1+3+4+5 together
+        ("CdTrend", b_condor2, [dict(_C, dp=.20, dc=.08, gate="trend")], [BRK]),   # 6. skew with the trend
+        ("CdTrendH", b_condor2, [dict(_C, dp=.20, dc=.08, gate="trend")], [HOLD]),
         ("PutRef", b_condor2, [dict(_C, dp=.20, qc=0)], [HOLD]),                    # reference: the put side alone
     ]
     DEFAULT = {n: {} for n, *_ in CATALOG}
