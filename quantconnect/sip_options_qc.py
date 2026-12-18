@@ -32,7 +32,7 @@ RATES = {2010: .001, 2011: .001, 2012: .001, 2013: .001, 2014: .001, 2015: .002,
 FEE = 0.67
 C = 1000.0
 SCEN = [("2012 $0+1k", date(2012, 1, 1), 0.0), ("2012 $74k+1k", date(2012, 1, 1), 74000.0), ("2019 $0+1k", date(2019, 1, 1), 0.0)]
-KINDS = ["A", "B1", "B2", "C1", "C2"]
+KINDS = ["A", "B1", "B2", "C0", "C1", "C2"]
 
 
 class Acct:
@@ -49,6 +49,7 @@ class Acct:
         s.yearly = {}
         s.lump = lump
         s.lastm = None
+        s.lastupx = 1.0
 
 
 class SipOptions(QCAlgorithm):
@@ -72,6 +73,7 @@ class SipOptions(QCAlgorithm):
         self.started = set()
         self.nochain = 0
         self.noexp = 0
+        self.lasty = None
 
     def bar_day(self):
         return self.time.date() if self.time.hour >= 9 else (self.time - timedelta(days=1)).date()
@@ -146,6 +148,11 @@ class SipOptions(QCAlgorithm):
         if Q and e_next is None:
             self.noexp += 1
         rr = RATES.get(d.year, 0.03)
+        if self.lasty is not None and d.year != self.lasty:
+            for a in self.acc.values():
+                if a.units > 0:
+                    self.year_end(a, self.lasty, S, Q)
+        self.lasty = d.year
         for (si, k), a in self.acc.items():
             sc = SCEN[si]
             if d < sc[1]:
@@ -220,14 +227,14 @@ class SipOptions(QCAlgorithm):
                 extra = a.cash - sum(t[1] for t in a.tranches)
                 if extra > 50:
                     self.buy_sh(a, extra, S)
-            elif k in ("C1", "C2"):
+            elif k in ("C0", "C1", "C2"):
                 V = self.value(a, S, Q)
                 if d.month != a.lastm:
                     a.lastm = d.month
                     excess = a.cash - 0.10 * V
                     if excess > 50:
                         self.buy_sh(a, excess, S)
-                trig = k == "C1" or ret_w < -0.02
+                trig = k == "C1" or (k == "C2" and ret_w < -0.02)
                 risk = 0.05 if k == "C1" else 0.10
                 if trig and e_next and V > 0:
                     ks = min([kk for (e, kk) in Q if e == e_next], key=lambda x: abs(x - S * 0.99), default=None)
@@ -253,22 +260,23 @@ class SipOptions(QCAlgorithm):
             upx = V / a.units
             a.peak = max(a.peak, upx)
             a.mdd = max(a.mdd, 1 - upx / a.peak if a.peak else 0)
-            # 6. year end: taxes
-            if nxt.year != d.year:
-                g = a.yo + a.carry
-                tx = 0.0
-                if g > 0:
-                    tx += g * 0.35
-                    a.carry = 0.0
-                else:
-                    a.carry = g
-                tx += max(a.yi, 0) * 0.35 + a.yd * 0.214 + max(a.ylt, 0) * 0.214
-                a.yo = a.yi = a.yd = a.ylt = 0.0
-                a.cash -= tx
-                a.taxpaid += tx
-                if a.cash < 0:
-                    self.sell_sh(a, -a.cash, S)
-                a.yearly[d.year] = (self.value(a, S, Q), upx)
+            a.lastupx = upx
+
+    def year_end(self, a, y, S, Q):
+        g = a.yo + a.carry
+        tx = 0.0
+        if g > 0:
+            tx += g * 0.35
+            a.carry = 0.0
+        else:
+            a.carry = g
+        tx += max(a.yi, 0) * 0.35 + a.yd * 0.214 + max(a.ylt, 0) * 0.214
+        a.yo = a.yi = a.yd = a.ylt = 0.0
+        a.cash -= tx
+        a.taxpaid += tx
+        if a.cash < 0:
+            self.sell_sh(a, -a.cash, S)
+        a.yearly[y] = (self.value(a, S, Q), a.lastupx)
 
     def use_tranches(self, a, amt):
         while amt > 0 and a.tranches:
@@ -305,8 +313,8 @@ class SipOptions(QCAlgorithm):
             base = self.acc[(0, "A")].yearly[y][0]
             out.append(f"Y{y} A {base:,.0f} " + " ".join(f"{k} {self.acc[(0, k)].yearly.get(y, (0,))[0] - base:+,.0f}" for k in KINDS[1:]))
         out.append("# yearly unit return (TWR, 2012 $74k+1k): A and others")
-        prev = {k: 1.0 for k in KINDS}
-        for y in sorted(self.acc[(1, "A")].yearly):
+        prev = {k: self.acc[(1, k)].yearly[min(self.acc[(1, k)].yearly)][1] for k in KINDS}
+        for y in sorted(self.acc[(1, "A")].yearly)[1:]:
             row = []
             for k in KINDS:
                 u = self.acc[(1, k)].yearly.get(y, (0, prev[k]))[1]
