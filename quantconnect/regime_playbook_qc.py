@@ -373,7 +373,7 @@ class RegimePlaybook(QCAlgorithm):
         for i in range(0, len(head), 3000):
             self.log(head[i:i + 3000])
         for n in range(48):
-            chunk = rest[n * 250:(n + 1) * 250]
+            chunk = rest[n * 200:(n + 1) * 200]
             if not chunk:
                 break
             self.set_runtime_statistic(f"Z{n:02d}", chunk)

@@ -10,7 +10,7 @@ strategy builders, trade record and table formatting. Upload as playbook_lib.py 
 SYMBOLS = ["SPY", "QQQ", "IWM"]
 START, END = (2010, 1, 1), (2026, 12, 1)
 ORDER = "AWFP"   # sections A coverage+defaults, W IV direction+walk-forward, F filters, P years+portfolios. The text in this
-                 # order fills the 10 KB log first, then 50 runtime statistics of 250 characters; a 2nd run with "FPWA" gets the rest.
+                 # order fills the 10 KB log first, then 48 runtime statistics of 200 characters (QC truncates longer ones); a 2nd run with "FPWA" gets the rest.
 FEE = 0.67
 IS_END = date(2017, 1, 1)
 
