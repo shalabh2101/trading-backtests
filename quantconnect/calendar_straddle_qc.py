@@ -179,6 +179,9 @@ class CalendarStraddle(QCAlgorithm):
             return None, 0.0, 0.0
         ks = self.strikes(q, ew, "P")
         base = self.nearest(ks, center)
+        if base is None:
+            st["nowk"] += 1
+            return None, 0.0, 0.0
         out, credit, coll = [], 0.0, 0.0
         for m in (SHIFT, 0.0, -SHIFT):
             k = self.nearest(ks, base * (1 + m))
