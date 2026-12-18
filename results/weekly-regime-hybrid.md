@@ -38,6 +38,25 @@ Each week: look only at trades already settled in the same regime cell, pick the
 
 **No hybrid comes close to SPY (14.1%, 12.4% after tax).** Every confidence interval includes zero; patterns that look strong in the regime table fade once the rule must be chosen from past data. The VIX-level hybrids are the clearest case: +0.04–0.06R in 2010–17, negative in 2018–26.
 
+### 3b. Regime map: what each single-feature hybrid [n>=30, t>=2] actually picked (added 2026-12-18)
+Picks are out-of-sample (chosen from settled past trades only); R is the result of those picks.
+
+| Condition | Mostly picked | Trades | R per trade |
+|---|---|---|---|
+| VIX < 15 | Condor ±2/±3, IronFly ±2 | 201 | −0.008 ± 0.049 |
+| VIX 15–20 | PutSpread −1/−3, 0/−1 | 251 | +0.010 ± 0.067 |
+| VIX 20–25 | PutSpread 0/−1 (mostly sat out) | 14 | −0.047 ± 0.395 |
+| VIX 25+ | sat out | 0 | – |
+| Above 200d | PutSpread −1/−3 | 598 | +0.011 ± 0.028 |
+| Below 200d | BullCall +1/+2 | 32 | −0.210 ± 0.423 |
+| Last week down >2% | PutSpread −1/−2 | 45 | +0.061 ± 0.169 |
+| Last week up >2% | Condor ±2/±3, CallSpread 2/3 | 79 | +0.003 ± 0.112 |
+| IV rank low | IronFly ±2, Condor ±2/±3 | 324 | +0.035 ± 0.047 |
+| IV rank mid | PutSpread 0/−1 | 110 | +0.054 ± 0.117 |
+| IV rank high | sat out | 0 | – |
+
+Every cell's CI includes zero. The rule collapses to condors/flies when calm and put spreads otherwise.
+
 ## 4. One pattern with a prior: sell a put spread only after a selloff (overlay on SPY)
 Lesson 15 predicted it (after a spike only the put side has support) and the regime table agreed, so it was tested as a fixed rule, not chosen by the hybrid. All 16 variants listed; "core" = 90% SPY (dividends reinvested, rebalanced each January) + 10% cash that secures the spreads; risk per trade 5% or 10% of the account.
 
