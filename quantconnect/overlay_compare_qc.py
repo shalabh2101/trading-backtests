@@ -191,7 +191,7 @@ class OverlayCompare(QCAlgorithm):
                 a.cash += a.sh * dv
                 a.yd += a.sh * dv
             # 2. settle expired options at this close
-            for o in [o for o in a.opts if o["e"] <= d]:
+            for o in [o for o in a.opts if o.get("se", o["e"]) <= d]:
                 if o["kl"] is None:     # cash-secured put
                     if S < o["ks"]:
                         a.sh += o["q"] * 100
@@ -308,10 +308,12 @@ class OverlayCompare(QCAlgorithm):
         q = budget / per
         a.cash += credit * 100 * q - 2 * FEE * q
         a.yo += credit * 100 * q - 2 * FEE * q
-        a.opts.append(dict(e=e, ks=ks, kl=kl, q=q, credit=credit, tag=tag))
+        # QC dates pre-2015 standard monthlies on the Saturday after expiry Friday: settle on that Friday's close
+        se = e - timedelta(days=1) if e.weekday() == 5 else e
+        a.opts.append(dict(e=e, se=se, ks=ks, kl=kl, q=q, credit=credit, tag=tag))
 
     def pick_monthly(self, d, S, Q, r):
-        exps = sorted({e for (e, k) in Q if 31 <= (e - d).days <= 59 and e.weekday() in (3, 4)}, key=lambda e: abs((e - d).days - 45))
+        exps = sorted({e for (e, k) in Q if 31 <= (e - d).days <= 59 and e.weekday() in (3, 4, 5)}, key=lambda e: abs((e - d).days - 45))
         if not exps:
             return None, None
         e = exps[0]
