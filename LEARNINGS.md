@@ -3,7 +3,7 @@
 *Started 2026-12-02. Updated after every batch of results. Pulls together the YouTube-strategy backtests (batch 1, items 1–8), the QuantConnect real-price confirmations, and the earlier tests (CAR/DMA, ETF trend, S3/S8/S9 premium, condition map). The per-strategy numbers live on each Strategy Library card. This doc is about **why** they failed and **what changes because of it**.*
 
 ## Scoreboard so far
-- **One candidate has beaten SPY after tax:** pure momentum (queue item 2, QuantConnect rerun 2026-12-13, lesson 19) — promising, not proven. Everything else (21 strategies and overlays, incl. value + quality, the S3 VIX gate, Ravish's weekly three-trade system and weekly CSP / covered call / wheel income, regime-switching option hybrids) failed. Second candidate: put spreads sold after a >2% down week as an overlay on 90% SPY (S13, lesson 24) — passed narrowly on fixed rules, fragile.
+- **One candidate has beaten SPY after tax:** pure momentum (queue item 2, QuantConnect rerun 2026-12-13, lesson 19) — promising, not proven. Everything else (21 strategies and overlays, incl. value + quality, the S3 VIX gate, Ravish's weekly three-trade system and weekly CSP / covered call / wheel income, regime-switching option hybrids) failed. Second candidate: weekly put spreads as an overlay on 90% SPY (lesson 24): after a >2% down week (S13, rerun pending after a QC bug fix) or every week (run B: 17.8% vs 15.0%/yr, drawdown 35–38% vs 32%) — thin but real, part of it is leverage.
 - **Closest calls:**
   - Pure momentum, local engine (superseded by the QC rerun): beat SPY before tax (16.2% vs 13.7%), lost after tax (11.8%), with a 52% drawdown.
   - ~~High-VIX iron condors (S9)~~: positive in the model, **negative on real prices** (lesson 15).
@@ -176,6 +176,8 @@ Weekly SPY cash-secured puts, covered calls, the wheel and put spreads, real bid
 → *Rule:* weekly credit spreads should be held to expiry from the Friday close; early profit-taking (lesson 22's +0.000R) gave up the small edge that exists.
 → *Confirmed (fixed rules, real SPXW fills, 2012–26):* 17.5%/yr vs SPY 15.0%, drawdown 31.5% vs 31.1%, ≈ +1.5 pts/yr after tax; 64 trades +0.114R ± 0.099. But half the profit is 2020, and the overlay makes SPY's bad years worse (2018 −28% vs −11%, 2022 −27% vs −19%). Proposal S13 for a paper trial (`results/selloff-put-overlay-qc.md`).
 → *Rule:* an overlay that sells puts after drops adds risk exactly when the core is losing; judge it on its worst years, not only on max drawdown.
+→ *Caveat (2026-12-18):* the S13 QC run above predates the early-assignment fix (see Data and engine traps). One S13 spread (Feb 2018) was hit, so 2018 and the CAGR/DD are overstated on the loss side; rerun pending.
+→ *Every week, no trigger (run B, QC SPXW 2012–26, fixed):* put spread 1%→3% below each Friday, 5% risk on 90% SPY: 17.8%/yr vs SPY 15.0%, max drawdown 34.8% (daily) / 37.8% (QC) vs 31.8%; ≈ +2 pts/yr after tax (estimate). 678 trades +0.027R ± 0.024, both halves positive (+0.021 / +0.031); 1.22R/yr, 0.50R/yr without the best 3 years. Bad years get worse: 2018 −13.8% vs −5.4%, 2022 −26.7% vs −18.5%. Equal-drawdown leveraged SPY (1.2x) makes ~16.3%, so about 1.5 pts/yr is more than leverage. Thin but real; `results/weekly-put-overlay-runB-qc.md`.
 
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
@@ -195,7 +197,8 @@ Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
   - About 40k bars per response.
 - **QuantConnect:**
   - Send spreads as one combo order (separate legs get naked-margin errors).
-  - Turn off early assignment **on every contract** with `add_security_initializer`. Setting it on the canonical option doesn't reach individual contracts.
+  - Turn off early assignment **on every contract** with `add_security_initializer`. Setting it on the canonical option doesn't reach individual contracts. **This applies to European index options too (SPXW):** missed in the 2026-12-18 overlay runs, where the short leg was "assigned" at the prior close on expiry morning and one spread lost $0.9M against a $119k max loss. Check every run for "Simulated option assignment" orders.
+  - Since 2026-12-18 QC's compiler rejects quote loggers (raw bid/asks in order tags) as a Terms of Service violation. Simulate inside the algorithm and log only trades and aggregates.
   - Exercise records carry the strike as "price".
   - The free tier can't write to the Object Store.
   - The last 90 days are held back.
