@@ -20,8 +20,8 @@ Entries are in the order tags (E,...,<id:index close of the previous settled tra
 #  WHICH RUN?  S13 (selloff overlay): TRIGGER = -0.02, RISK = 0.10.
 #  Run B (every week, 2026-12-18): TRIGGER = None, RISK = 0.05 - is the trigger needed at all?
 # =====================================================================================
-TRIGGER = None
-RISK = 0.05
+TRIGGER = -0.02
+RISK = 0.10
 SHORT_M, LONG_M = -0.01, -0.03
 CORE = 0.90
 
