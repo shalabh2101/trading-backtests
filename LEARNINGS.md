@@ -3,7 +3,7 @@
 *Started 2026-12-02. Updated after every batch of results. Pulls together the YouTube-strategy backtests (batch 1, items 1–8), the QuantConnect real-price confirmations, and the earlier tests (CAR/DMA, ETF trend, S3/S8/S9 premium, condition map). The per-strategy numbers live on each Strategy Library card. This doc is about **why** they failed and **what changes because of it**.*
 
 ## Scoreboard so far
-- **One candidate has beaten SPY after tax:** pure momentum (queue item 2, QuantConnect rerun 2026-12-13, lesson 19) — promising, not proven. Everything else (21 strategies and overlays, incl. value + quality, the S3 VIX gate, Ravish's weekly three-trade system and weekly CSP / covered call / wheel income, regime-switching option hybrids) failed. Second candidate: weekly put spreads as an overlay on 90% SPY (lesson 24): after a >2% down week (S13, rerun pending after a QC bug fix) or every week (run B: 17.8% vs 15.0%/yr, drawdown 35–38% vs 32%) — thin but real, part of it is leverage.
+- **One candidate has beaten SPY after tax:** pure momentum (queue item 2, QuantConnect rerun 2026-12-13, lesson 19) — promising, not proven. Everything else (21 strategies and overlays, incl. value + quality, the S3 VIX gate, Ravish's weekly three-trade system and weekly CSP / covered call / wheel income, regime-switching option hybrids, a monthly defined-risk regime playbook) failed. Second candidate: weekly put spreads as an overlay on 90% SPY (lesson 24): after a >2% down week (S13, rerun pending after a QC bug fix) or every week (run B: 17.8% vs 15.0%/yr, drawdown 35–38% vs 32%) — thin but real, part of it is leverage.
 - **Closest calls:**
   - Pure momentum, local engine (superseded by the QC rerun): beat SPY before tax (16.2% vs 13.7%), lost after tax (11.8%), with a 52% drawdown.
   - ~~High-VIX iron condors (S9)~~: positive in the model, **negative on real prices** (lesson 15).
@@ -179,6 +179,15 @@ Weekly SPY cash-secured puts, covered calls, the wheel and put spreads, real bid
 → *Caveat (2026-12-18):* the S13 QC run above predates the early-assignment fix (see Data and engine traps). One S13 spread (Feb 2018) was hit, so 2018 and the CAGR/DD are overstated on the loss side; rerun pending.
 → *Every week, no trigger (run B, QC SPXW 2012–26, fixed):* put spread 1%→3% below each Friday, 5% risk on 90% SPY: 17.8%/yr vs SPY 15.0%, max drawdown 34.8% (daily) / 37.8% (QC) vs 31.8%; ≈ +2 pts/yr after tax (estimate). 678 trades +0.027R ± 0.024, both halves positive (+0.021 / +0.031); 1.22R/yr, 0.50R/yr without the best 3 years. Bad years get worse: 2018 −13.8% vs −5.4%, 2022 −26.7% vs −18.5%. Equal-drawdown leveraged SPY (1.2x) makes ~16.3%, so about 1.5 pts/yr is more than leverage. Thin but real; `results/weekly-put-overlay-runB-qc.md`.
 
+**25. A regime map for monthly defined-risk structures has no edge to switch between. (Added 2026-12-18.)**
+13 structures (82 versions: bull put, bear call, condor, iron fly, broken-wing condor, selloff put, bull call, bear put, PMCC diagonal, calendar, FOMC strangle, vol-breakout straddle, long-vol hedge) on SPY/QQQ/IWM monthlies, real QC bid/ask 2010–2026, 150k virtual trades, 15 regime filters, 4,236-combination walk-forward (`results/regime-playbook.md`):
+- No out-of-sample pick has a CI above zero; in-sample winners shrank 70–100%. Best: IWM broken-wing/regular condor in trend + VRP > 0 + contango, +0.04R ± 0.08–0.10.
+- IV direction, tested both ways: credit structures are flat (bull put) or worse (condor −0.08R, fly −0.29R on SPY) at high IV rank; bull calls do better after IV spikes. Only calendars follow theory (better at low IV). VIX bands say the same as IV rank.
+- VRP > 0, FOMC blackout and trend move expectancy by ≤ 0.015R, far inside the CIs. VIX backwardation is the one filter with a big effect, and it is harmful to short premium.
+- Under 1% risk / 5% open the best book adds +0.3–0.8 pts/yr over T-bills; SPY made 14.0%/yr. The PMCC diagonal (+0.13R on QQQ) is leveraged beta, not a regime edge.
+→ *Rule:* "sell premium when IV is high" is not a usable rule for 30–60 DTE index spreads: high IV comes with the selloffs that hurt them. Don't build IV-rank regime maps again without a new mechanism.
+→ *Rule:* a 1%-risk options book can't beat SPY even with a real edge of +0.1R/trade; options belong as an overlay on the core or not at all.
+
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
 1. Counterparty named (risk premium, behavioural, or forced flow)?
@@ -199,6 +208,7 @@ Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
   - Send spreads as one combo order (separate legs get naked-margin errors).
   - Turn off early assignment **on every contract** with `add_security_initializer`. Setting it on the canonical option doesn't reach individual contracts. **This applies to European index options too (SPXW):** missed in the 2026-12-18 overlay runs, where the short leg was "assigned" at the prior close on expiry morning and one spread lost $0.9M against a $119k max loss. Check every run for "Simulated option assignment" orders.
   - Since 2026-12-18 QC's compiler rejects quote loggers (raw bid/asks in order tags) as a Terms of Service violation. Simulate inside the algorithm and log only trades and aggregates.
+  - QC daily option quotes sometimes have bid > ask. They create impossible trades (a condor at +42R). Drop crossed quotes, skip entries whose opening spread exceeds the max loss, and check that no trade makes more than its own max gain (2026-12-18).
   - Exercise records carry the strike as "price".
   - The free tier can't write to the Object Store.
   - The last 90 days are held back.
