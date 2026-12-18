@@ -1,5 +1,6 @@
 # region imports
 from AlgorithmImports import *
+import math
 # endregion
 """
 Monthly-cycle option chain logger (2026-12-18, "defined-risk regime playbook" research).
@@ -13,10 +14,13 @@ simulated offline (analysis/regime_playbook.js) from one backtest. Every variant
 Also logged: the underlying's daily closes for the week (trend, realized vol, settlement on any expiry day),
 VIX and VIX3M closes (if the CBOE dataset serves VIX3M), and dividends.
 
-Output rides in order TAGS (free tier logs are capped at 10 KB): one 1-share order per (week, underlying, expiry).
-  H,<date>,<sym>,<S>,<vix>,<vix3m>,<div since last week>,<closes this week d:px;...>         (header, 1 per week+sym)
-  X,<date>,<sym>,<expiry>,<step>,P:<k>/<bid>/<ask>;...|C:<k>/<bid>/<ask>;...                (one per expiry)
-Prices in dollars, 2 decimals. Bid 0 is kept (needed to know a short leg was unsellable).
+Output rides in order TAGS (free tier logs are capped at 10 KB; QC truncates a tag at 200 characters), so each
+(week, underlying, expiry, right) is split into chunks of consecutive lattice strikes, one 1-share order per chunk:
+  H,<yymmdd>,<sym>,<S>,<vix>,<vix3m>,<div since last week>,<mmdd:close;...>                 (header, 1 per week+sym)
+  Q,<yymmdd>,<sym>,<expiry yymmdd>,<P|C>,<first strike>,<step>,<bid:ask>,<bid:ask>,...       (empty = no quote)
+bid/ask in cents, base 36. Puts are logged from -25% to +8% of spot, calls from -10% to +15%.
+Test run (Mar 2020) found: tags cut at 200 chars; weekly expiries leak in unless standards_only(); daily bars end
+at 16:00 of their own day.
 
 Resolution: DAILY option and equity bars (end-of-day quotes) to keep the free-tier run short. Option quotes close
 at 16:00-16:15 ET vs the underlying's 16:00 close; this is a weekly study, so that gap is accepted and stated.
@@ -25,8 +29,19 @@ at 16:00-16:15 ET vs the underlying's 16:00 close; this is a weekly study, so th
 SYMBOLS = ["SPY", "QQQ", "IWM"]
 START = (2010, 1, 1)
 END = (2026, 12, 1)
-LO, HI = -0.25, 0.15
+RANGE = {"P": (-0.25, 0.08), "C": (-0.10, 0.15)}
+MAXTAG = 196
 MAX_DTE = 100
+
+
+def b36(n):
+    if n <= 0:
+        return "0"
+    out = ""
+    while n:
+        n, r = divmod(n, 36)
+        out = "0123456789abcdefghijklmnopqrstuvwxyz"[r] + out
+    return out
 
 
 def lattice_step(px):
@@ -49,7 +64,7 @@ class MonthlyChainLogger(QCAlgorithm):
             eq = self.add_equity(s, Resolution.DAILY)
             eq.set_data_normalization_mode(DataNormalizationMode.RAW)
             opt = self.add_option(s, Resolution.DAILY)
-            opt.set_filter(lambda f: f.strikes(-150, 100).expiration(0, MAX_DTE))
+            opt.set_filter(lambda f: f.standards_only().strikes(-100, 80).expiration(0, MAX_DTE))
             self.u[s] = {"eq": eq.symbol, "opt": opt.symbol, "chain": None, "closes": [], "div": 0.0, "step": None}
         self.vix = self.add_index("VIX", Resolution.DAILY).symbol
         self.vix3m = None
@@ -63,8 +78,8 @@ class MonthlyChainLogger(QCAlgorithm):
         self.last_bar_day = None
 
     def bar_day(self):
-        # daily bars for day D are emitted at D+1 00:00
-        return (self.time - timedelta(days=1)).date()
+        # daily bars end at 16:00 of their own day (if a slice arrives at midnight it belongs to the previous day)
+        return self.time.date() if self.time.hour >= 9 else (self.time - timedelta(days=1)).date()
 
     def on_data(self, data: Slice):
         d = self.bar_day()
@@ -98,7 +113,8 @@ class MonthlyChainLogger(QCAlgorithm):
                 continue
             S = closes[-1][1]
             cl = ";".join(f"{dd.strftime('%m%d')}:{px:.2f}" for dd, px in closes)
-            self.emit(u, f"H,{d},{s},{S:.2f},{vix:.2f},{v3:.2f},{u['div']:.4f},{cl}")
+            ymd = d.strftime("%y%m%d")
+            self.emit(u, f"H,{ymd},{s},{S:.2f},{vix:.2f},{v3:.2f},{u['div']:.4f},{cl}"[:MAXTAG + 4])
             u["div"] = 0.0
             if u["chain"] is None or u["chain"][0] != d:
                 self.skips += 1
@@ -109,25 +125,37 @@ class MonthlyChainLogger(QCAlgorithm):
             want = lattice_step(S)
             if st is None or want >= 2 * st or want * 2 <= st:
                 u["step"] = st = want
-            exps = sorted({c.expiry.date() for c in chain if 0 <= (c.expiry.date() - d).days <= MAX_DTE})
-            for e in exps:
-                parts = []
-                for right, tag in ((OptionRight.PUT, "P"), (OptionRight.CALL, "C")):
-                    rows = []
-                    for c in chain:
-                        if c.expiry.date() != e or c.right != right:
-                            continue
-                        k = float(c.strike)
-                        if k < S * (1 + LO) or k > S * (1 + HI):
-                            continue
-                        if abs(k / st - round(k / st)) > 1e-6:
-                            continue
-                        if c.ask_price <= 0:
-                            continue
-                        rows.append((k, max(float(c.bid_price), 0.0), float(c.ask_price)))
-                    rows.sort()
-                    parts.append(tag + ":" + ";".join(f"{k:g}/{b:.2f}/{a:.2f}" for k, b, a in rows))
-                self.emit(u, f"X,{d},{s},{e},{st:g},{parts[0]}|{parts[1]}")
+            quotes = {}
+            for c in chain:
+                e = c.expiry.date()
+                if not (0 <= (e - d).days <= MAX_DTE) or not (15 <= e.day <= 21):
+                    continue
+                if c.ask_price <= 0:
+                    continue
+                k = float(c.strike)
+                if abs(k / st - round(k / st)) > 1e-6:
+                    continue
+                r = "P" if c.right == OptionRight.PUT else "C"
+                quotes[(e, r, int(round(k / st)))] = (max(float(c.bid_price), 0.0), float(c.ask_price))
+            for e in sorted({key[0] for key in quotes}):
+                for r in ("P", "C"):
+                    lo, hi = RANGE[r]
+                    n0, n1 = int(math.ceil(S * (1 + lo) / st)), int(math.floor(S * (1 + hi) / st))
+                    head = f"Q,{ymd},{s},{e.strftime('%y%m%d')},{r},"
+                    cur, first = [], None
+                    for n in range(n0, n1 + 1):
+                        q = quotes.get((e, r, n))
+                        item = (b36(int(round(q[0] * 100))) + ":" + b36(int(round(q[1] * 100)))) if q else ""
+                        if first is None:
+                            first = n
+                        trial = head + f"{first * st:g},{st:g}," + ",".join(cur + [item])
+                        if len(trial) > MAXTAG and cur:
+                            self.emit(u, head + f"{first * st:g},{st:g}," + ",".join(cur))
+                            cur, first = [item], n
+                        else:
+                            cur.append(item)
+                    if cur and any(cur):
+                        self.emit(u, head + f"{first * st:g},{st:g}," + ",".join(cur))
 
     def emit(self, u, tag):
         q = -1 if self.portfolio[u["eq"]].invested else 1

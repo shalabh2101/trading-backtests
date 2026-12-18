@@ -68,12 +68,13 @@ const PB = {};
   const rate = d => RATES[+d.slice(0, 4)] ?? 0.03;
 
   // ---------- parse ----------
+  // tag formats: see quantconnect/monthly_chain_logger_qc.py (dates yymmdd, quotes in base-36 cents, 200-char chunks)
+  const ymd = x => `20${x.slice(0, 2)}-${x.slice(2, 4)}-${x.slice(4, 6)}`;
   PB.parse = function (tags) {
     const D = {};
-    const book = s => { const o = new Map(); if (!s) return o; for (const x of s.split(':')[1].split(';')) { if (!x) continue; const [k, b, a] = x.split('/'); o.set(+k, [+b, +a]); } return o; };
     for (const t of tags) {
       const f = t.split(',');
-      const sym = f[2], d = f[1];
+      const sym = f[2], d = ymd(f[1]);
       const u = (D[sym] ||= {sym, wk: new Map(), closes: new Map(), divs: []});
       const w = u.wk.get(d) || {d, ex: {}};
       u.wk.set(d, w);
@@ -81,11 +82,13 @@ const PB = {};
         w.S = +f[3]; w.vix = +f[4]; w.v3 = +f[5]; w.div = +f[6];
         if (w.div > 0) u.divs.push([d, w.div]);
         const yr = +d.slice(0, 4), mo = +d.slice(5, 7);
-        for (const x of (f[7] || '').split(';')) { if (!x) continue; const [md, px] = x.split(':'); const m = +md.slice(0, 2);
+        for (const x of (f[7] || '').split(';')) { if (!x || !x.includes(':')) continue; const [md, px] = x.split(':'); if (!(+px > 0) || md.length !== 4) continue; const m = +md.slice(0, 2);
           const y = m > mo ? yr - 1 : yr; u.closes.set(`${y}-${md.slice(0, 2)}-${md.slice(2, 4)}`, +px); }
-      } else if (f[0] === 'X') {
-        const [ps, cs] = f.slice(5).join(',').split('|');
-        w.ex[f[3]] = {step: +f[4], P: book(ps), C: book(cs)};
+      } else if (f[0] === 'Q') {
+        const e = ymd(f[3]), R = f[4], k0 = +f[5], st = +f[6];
+        const ex = (w.ex[e] ||= {step: st, P: new Map(), C: new Map()});
+        for (let j = 7; j < f.length; j++) { if (!f[j]) continue; const [b, a] = f[j].split(':'); if (a === undefined) continue;
+          ex[R].set(+(k0 + (j - 7) * st).toFixed(4), [parseInt(b, 36) / 100, parseInt(a, 36) / 100]); }
       }
     }
     for (const u of Object.values(D)) {
