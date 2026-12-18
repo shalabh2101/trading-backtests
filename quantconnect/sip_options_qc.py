@@ -1,5 +1,6 @@
 # region imports
 from AlgorithmImports import *
+from datetime import date, timedelta
 # endregion
 """
 SIP + options plan test (asked by Sam 2026-12-18): is it better to route the biweekly SIP through an options account?
@@ -47,6 +48,7 @@ class Acct:
         s.assigned = s.forced = s.skipped = 0
         s.yearly = {}
         s.lump = lump
+        s.lastm = None
 
 
 class SipOptions(QCAlgorithm):
@@ -111,7 +113,7 @@ class SipOptions(QCAlgorithm):
                 v += sg * m * 100 * o["q"]
         return v
 
-    def buy(self, a, amt, S):
+    def buy_sh(self, a, amt, S):
         if amt <= 0:
             return
         n = amt / (S * 1.0005)
@@ -184,17 +186,17 @@ class SipOptions(QCAlgorithm):
                 a.flows.append((d, amt))
                 a.cash += amt
                 if k == "A":
-                    self.buy(a, a.cash, S)
+                    self.buy_sh(a, a.cash, S)
                 elif k in ("B1", "B2"):
                     a.tranches.append((d, amt))
                 else:
-                    self.buy(a, amt * 0.9, S)
+                    self.buy_sh(a, amt * 0.9, S)
             if k == "A" and a.cash > 0:      # reinvest dividends/interest
-                self.buy(a, a.cash, S)
+                self.buy_sh(a, a.cash, S)
             # 4. options
             if k in ("B1", "B2"):
                 for t in [t for t in a.tranches if (d - t[0]).days >= 28]:
-                    self.buy(a, min(t[1], a.cash), S)
+                    self.buy_sh(a, min(t[1], a.cash), S)
                     a.tranches.remove(t)
                     a.forced += 1
                 secured = sum(o["ks"] * o["q"] * 100 for o in a.opts)
@@ -217,14 +219,14 @@ class SipOptions(QCAlgorithm):
                 # any cash beyond the waiting tranches (premiums, dividends, interest) goes to SPY
                 extra = a.cash - sum(t[1] for t in a.tranches)
                 if extra > 50:
-                    self.buy(a, extra, S)
+                    self.buy_sh(a, extra, S)
             elif k in ("C1", "C2"):
                 V = self.value(a, S, Q)
-                if d.month != getattr(a, "lastm", None):
+                if d.month != a.lastm:
                     a.lastm = d.month
                     excess = a.cash - 0.10 * V
                     if excess > 50:
-                        self.buy(a, excess, S)
+                        self.buy_sh(a, excess, S)
                 trig = k == "C1" or ret_w < -0.02
                 risk = 0.05 if k == "C1" else 0.10
                 if trig and e_next and V > 0:
