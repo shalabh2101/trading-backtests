@@ -2,14 +2,15 @@
 from AlgorithmImports import *
 import math
 from array import array
+from datetime import date, timedelta
 # endregion
 """Library for regime_playbook_qc.py (QC caps a file at 32,000 characters): constants, Black-Scholes, chain book,
 strategy builders, trade record and table formatting. Upload as playbook_lib.py next to main.py."""
 
 SYMBOLS = ["SPY", "QQQ", "IWM"]
 START, END = (2010, 1, 1), (2026, 12, 1)
-OUTPUT = "A"     # which tables go to the 10 KB log: A coverage + brief defaults, W IV direction + walk-forward, F filters, P years + portfolios.
-                 # every table is also written to runtime statistics (L001...) in case those carry more than the log.
+ORDER = "AWFP"   # sections A coverage+defaults, W IV direction+walk-forward, F filters, P years+portfolios. The text in this
+                 # order fills the 10 KB log first, then 50 runtime statistics of 250 characters; a 2nd run with "FPWA" gets the rest.
 FEE = 0.67
 IS_END = date(2017, 1, 1)
 
@@ -339,8 +340,8 @@ def flabel(sp):
     return " ".join(k if v is True else f"{k}={v}" for k, v in sp.items()) or "none"
 
 
-# trade record fields (tuple for memory): see Trade below
-class Trade:
+# trade record fields (tuple for memory): see PTrade below
+class PTrade:
     __slots__ = ("sym", "inst", "d", "x", "pm", "wo", "wc", "fe", "r0", "side", "f", "why", "marks", "synth")
 
     def r(self, phi):

@@ -8,7 +8,7 @@ from playbook_lib import *
 Defined-risk option structures x regime filters, 30-60 DTE monthly options (2026-12-18, "regime playbook").
 
 Everything is simulated INSIDE the algorithm on QuantConnect's own data; only aggregated results are logged
-(QC's free tier caps logs at 10 KB, so OUTPUT picks which tables to print; the simulation is identical every run).
+(QC caps logs at 10 KB and runtime statistics at 50: ORDER in playbook_lib.py sets which tables come first).
 No orders are placed: positions are virtual and marked on the live option chain each week.
 
 Mechanics (fixed before the run, not tuned):
@@ -209,7 +209,7 @@ class RegimePlaybook(QCAlgorithm):
                 continue
             first = min(l[0] for l in legs)
             planned = first - timedelta(days=21) if X.get("d21") else first
-            t = Trade()
+            t = PTrade()
             t.sym, t.inst, t.d, t.side = s, ii, b.d, side
             t.f = (f.get("trend"), f.get("ivband"), f.get("ivr"), f.get("vrp"), f.get("term"), bool(f.get("skew")),
                    any(b.d < x <= planned for x in FOMC), f.get("vixterm"), f.get("vix"))
@@ -368,14 +368,15 @@ class RegimePlaybook(QCAlgorithm):
             except Exception as e:
                 L.append(f"ERR {key} {e}")
             sections[key] = L
-        txt = "\n".join(sections[OUTPUT])
-        for i in range(0, len(txt), 3000):
-            self.log(txt[i:i + 3000])
-        n = 0
-        for key in ("A", "W", "F", "P"):
-            for line in sections[key]:
-                n += 1
-                self.set_runtime_statistic(f"{key}{n:03d}", line[:250])
+        txt = "\n".join(line for key in ORDER for line in sections[key])
+        head, rest = txt[:9300], txt[9300:]
+        for i in range(0, len(head), 3000):
+            self.log(head[i:i + 3000])
+        for n in range(48):
+            chunk = rest[n * 250:(n + 1) * 250]
+            if not chunk:
+                break
+            self.set_runtime_statistic(f"Z{n:02d}", chunk)
 
     def sel(self, sym, name, vi, xi, spec, ds=None, de=None):
         if not hasattr(self, "tix"):
