@@ -17,3 +17,43 @@ Rules fixed before the run (lesson 24), nothing tuned: hold 90% SPY (rebalanced 
 
 ## Verdict
 **Passes the bar narrowly:** beats SPY after tax by about 1.5 pts/yr with the same max drawdown, on a fixed rule, with real prices. It is fragile: one year (2020) supplies half the profit, the per-trade CI barely clears zero, the 2018–26 half is much weaker than 2012–17, and its losing years make SPY's losing years worse. 2008 can't be tested (no SPXW data). Recommendation: a paper trial before any money, and a decision at the Coach project's quarterly review (proposal `docs/S13-selloff-put-overlay-proposal.md`).
+
+## Rerun with the early-assignment fix (2026-12-18), backtest 7ef04de96b210d350fe5cba26ce7802b
+The first run's Feb 2018 spread was "assigned" at the prior close by QC's default model (see LEARNINGS, Data and engine traps),
+which lost more than the spread's max loss and drained the cash reserve. Fixed with NullOptionAssignmentModel (commit 5ce3ae2).
+Checks: 0 simulated assignments, no trade below −1R, no credit ≤ 0 or ≥ width.
+
+| | CAGR | Max DD (daily / QC) |
+|---|---|---|
+| S13 fixed | **18.6%** | 33.8% / 34.4% |
+| Run B (every week, 5% risk) | 17.8% | 34.8% / 37.8% |
+| SPY | 15.0% | 31.8% |
+
+74 trades (73 scored; 7 settlement prices approximated by the next entry's 15:30 index price): **+0.133R ± 0.089**, 86% wins.
+2012–17 +0.234R (13), 2018–26 +0.111R (60). 0.66R/yr; 0.25R/yr without the best 3 years (2020 3.48R, 2018 1.40R, 2021 1.16R).
+Scoring note: settlement closes ride on the next entry's tag, so back-to-back trigger weeks were missing at first. Those were the
+losers (7 of 8 missing were losses), which made the first count read 95% wins. They are approximated now.
+
+| Year | S13 | SPY | Trades | Sum R |
+|---|---|---|---|---|
+| 2012 | 19.9 | 15.4 | 3 | +0.75 |
+| 2013 | 30.2 | 32.4 | 1 | +0.18 |
+| 2014 | 17.2 | 15.5 | 2 | +0.35 |
+| 2015 | 11.4 | 0.9 | 5 | +1.08 |
+| 2016 | 16.9 | 11.0 | 2 | +0.68 |
+| 2017 | 19.5 | 21.6 | 0 | 0 |
+| 2018 | −11.2 | −5.4 | 10 | +1.40 |
+| 2019 | 36.9 | 32.8 | 3 | +0.64 |
+| 2020 | 51.9 | 17.3 | 9 | +3.48 |
+| 2021 | 40.4 | 30.0 | 4 | +1.16 |
+| 2022 | −27.8 | −18.5 | 14 | −1.97 |
+| 2023 | 27.0 | 26.2 | 7 | +0.36 |
+| 2024 | 34.8 | 25.2 | 5 | +1.03 |
+| 2025 | 24.1 | 18.7 | 7 | +0.84 |
+| 2026 (to Sep) | 8.9 | 11.4 | 1 | −0.27 |
+
+(Yearly % include the SPY sleeve. 2012/2013 also include the start-up period. 2018 shows positive R but a worse year than SPY, because SPY fell in the weeks the reserve was at risk.)
+
+After tax (estimate): ≈ 15.5% vs SPY ≈ 13.2%. Excluding 2020: ≈ 17.8% vs 14.8% before tax.
+**Verdict:** still passes narrowly, slightly better than before the fix. It is the better of the two overlay versions on return and drawdown, but
+it rests on 73 trades with 2020 carrying a third of the R.
