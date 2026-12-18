@@ -50,3 +50,8 @@ Thin but real. The per-trade edge matches the browser model and holds in both ha
 Costs: 3–6 pts more drawdown, and SPY's bad years get worse (2018, 2022). At $74k the worst drawdown is about $26–28k vs SPY's
 $23.5k; the worst single week loses at most 5% (~$3.7k) on the options plus whatever SPY does. Not yet tested: start-shift and the
 biweekly version. Compare with S13 once it is rerun with the fix.
+
+## Cross-check from the SIP-plan thread (2026-12-18, `results/sip-options-plan.md`)
+The same every-week rule on SPY weekly options with end-of-day natural fills gave −0.019R ± 0.022 (744 trades, 2012–26), against
++0.027R on SPXW at 15:30. The selloff-trigger version stayed positive there (+0.047R ± 0.081, 90 trades). So the every-week edge
+depends on the instrument and fill time, and is not robust. That is one more reason to prefer S13 over run B.
