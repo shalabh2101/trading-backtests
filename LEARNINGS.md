@@ -214,6 +214,15 @@ Chirag Jain's Nifty system ported to SPY (buy 1 call + 4 puts ~50 DTE at the mon
 → *Rule:* a "no-loss" multi-leg structure has defined risk only if every short strike stays covered by a long one at the same or a better strike; check the payoff after the adjustments, not only at entry.
 → *Rule:* an Indian calendar/straddle claim needs no new SPY test unless it names a mechanism beyond theta-vs-vega (lessons 8, 22, 25 and 28 all agree).
 
+**29. A small, steady edge on a small risk budget is worth almost nothing in dollars. (Added 2026-12-19.)**
+S13 (put spread after a >2% down week) vs a monthly 20Δ put spread opened every week, both as overlays on 90% SPY, SPY options with real QC bid/ask 2012–26, after NJ tax (`results/overlay-compare.md`):
+- Monthly 20Δ every week: +0.041R ± 0.015 over 719 trades (a real edge), but +$1.0k/yr after tax at 1% risk from 2012, −$0.1k/yr from 2019, and the worst drawdown 35.7% vs SPY 31.8% (38.6% at 2% risk).
+- S13: +$7.7k/yr after tax from 2012 ($565,564 vs $449,443 on $74k), drawdown 29.6%; but from 2019 only +$1.6k/yr and +0.031R ± 0.104. Most of its lead comes from 2014, 2015 and 2020.
+- Running both is worse than S13 alone in all three scenarios.
+- The Saturday-expiry fix changes the SIP + S13 result by −$4k on $1.13M: lesson 26 stands.
+→ *Rule:* judge an option overlay by dollars per year and drawdown, not by whether its CI clears zero: an edge of +0.04R on 1% risk is about 0.04% of equity per trade.
+→ *Rule:* don't stack a second premium overlay on S13; it shares the open-risk budget and adds drawdown without adding dollars.
+
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
 1. Counterparty named (risk premium, behavioural, or forced flow)?
