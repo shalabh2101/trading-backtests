@@ -217,6 +217,7 @@ class Tqqq200(QCAlgorithm):
         q200, q100, q50 = sma_sig(qqq, 200), sma_sig(qqq, 100), sma_sig(qqq, 50)
         q200b = sma_sig(qqq, 200, 0.02)
         p200 = sma_sig(spy, 200)
+        p200b, p100, p50 = sma_sig(spy, 200, 0.02), sma_sig(spy, 100), sma_sig(spy, 50)
         i0 = 200  # first day with a 200-day signal
 
         def idx(y, m, d_):
@@ -238,6 +239,11 @@ class Tqqq200(QCAlgorithm):
             ("2x 200", r2, q200, 0),
             ("3xSPY 200", s3, p200, 0),
             ("2xSPY 200", s2, p200, 0),
+            ("3xSPY 200 lag1", s3, p200, 1),
+            ("3xSPY 200 band2%", s3, p200b, 0),
+            ("3xSPY 100", s3, p100, 0),
+            ("3xSPY 50", s3, p50, 0),
+            ("2xSPY 200 lag1", s2, p200, 1),
         ]
         windows = [("2000-26", i0, i_end), ("2003-26", idx(2003, 1, 2), i_end), ("2010-26", tq0 - 1, i_end),
                    ("H1", i0, idx(2013, 6, 1)), ("H2", idx(2013, 6, 1), i_end)]
