@@ -1,0 +1,4 @@
+QC project 41297486
+Run 1 (uncalibrated, commit a116170): backtest b593b9d5253bdfaca24f720fa7855ef6
+Run 2 (calibrated, commit 7ef8248): backtest 02df1bb9a72d9310b6edfc1bbb1c22ef
+Run 3 (SPY lag/band/MA checks, commit 42e3110): backtest 8f1b89b1d4b13da0705467704ea36762

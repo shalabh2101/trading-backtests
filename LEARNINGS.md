@@ -4,6 +4,7 @@
 
 ## Scoreboard so far
 - **One candidate has beaten SPY after tax:** pure momentum (queue item 2, QuantConnect rerun 2026-12-13, lesson 19) — promising, not proven. Everything else (21 strategies and overlays, incl. value + quality, the S3 VIX gate, Ravish's weekly three-trade system and weekly CSP / covered call / wheel income, regime-switching option hybrids, a monthly defined-risk regime playbook) failed. Second candidate: weekly put spreads as an overlay on 90% SPY (lesson 24): after a >2% down week (S13, fixed rerun: 18.6% vs 15.0%/yr, drawdown 34% vs 32%) or every week (run B: 17.8% vs 15.0%/yr, drawdown 35–38% vs 32%) — thin but real, part of it is leverage.
+- **Watch list (2026-12-19, lesson 30):** 3x S&P 500 held only above SPY's 200-day average: 13.8%/yr vs 8.3% (2000–26), same max drawdown as SPY, but fragile to the average's length. The guest's TQQQ version failed (94% drawdown, lost 2000–13).
 - **Closest calls:**
   - Pure momentum, local engine (superseded by the QC rerun): beat SPY before tax (16.2% vs 13.7%), lost after tax (11.8%), with a 52% drawdown.
   - ~~High-VIX iron condors (S9)~~: positive in the model, **negative on real prices** (lesson 15).
@@ -222,6 +223,16 @@ S13 (put spread after a >2% down week) vs a monthly 20Δ put spread opened every
 - The Saturday-expiry fix changes the SIP + S13 result by −$4k on $1.13M: lesson 26 stands.
 → *Rule:* judge an option overlay by dollars per year and drawdown, not by whether its CI clears zero: an edge of +0.04R on 1% risk is about 0.04% of equity per trade.
 → *Rule:* don't stack a second premium overlay on S13; it shares the open-risk budget and adds drawdown without adding dollars.
+
+**30. A trend filter on a leveraged index fund avoids volatility drag; it doesn't pick a better market. (Added 2026-12-19.)**
+Implied Edge's "TQQQ above QQQ's 200-day average, else T-bills", QC daily closes 1999–2026 with leverage calibrated to the real funds, NJ tax (`results/tqqq-200dma.md`):
+- Guest rule 2000–26: 12.1%/yr (10.1% after tax) vs SPY 8.3% (7.5%), but a 94% drawdown; 2000–13 −8.7%/yr vs SPY +2.8% (sign flip); without its best 3 years 2.5% vs 5.9%; 94 spells +10.4% ± 11.6%, the top 5 make all the profit. Real TQQQ 2010–26 (31%/yr, 56% drawdown) is leverage in a bull market.
+- 3x S&P 500 (UPRO) above SPY's 200-day: 13.8%/yr (11.2% after tax), drawdown 56% vs SPY 55%, both halves ahead, survives trading a day late. But the 100- and 50-day versions collapse (6.7% and 2.3%/yr, ~90% drawdowns), without the best 3 years it only ties SPY, and with real UPRO since 2009 the drawdown was 52% vs SPY's 34% (2022 −40% vs −18%). Promising, not proven.
+- A naive synthetic 3x fund (3 × return − financing − fee) overstated real TQQQ by 4.3 pts/yr and UPRO by ~4; real funds carry ~3%/yr more drag.
+- The guest compared with 3x buy-and-hold (which went to zero in 2000–02), not with SPY, and started in 1986, so 13 bull years cushioned the crash.
+→ *Rule:* calibrate any synthetic leveraged series to the real fund before using it outside the fund's life.
+→ *Rule:* a parameter that works at one value and fails at its neighbours (200-day yes, 100-day no) is luck until shown otherwise; test the neighbours before believing the winner.
+→ *Rule:* judge a leveraged strategy against SPY over a window that starts at a market top (2000 or 2007), never against the leveraged fund's own buy-and-hold.
 
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
