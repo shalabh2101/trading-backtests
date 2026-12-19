@@ -28,7 +28,7 @@ HOW THIS TEST WORKS
 START = (1999, 3, 10)
 END = (2026, 12, 18)
 COST = 0.0010          # per switch, fraction of equity
-BORROW_SPREAD = 0.005  # financing above T-bills for leveraged funds
+BORROW_SPREAD = 0.005  # financing above T-bills; an extra drag is then calibrated to each real fund
 FEE = 0.0095           # leveraged ETF expense ratio
 ST, LT = 0.35, 0.214
 
@@ -44,22 +44,39 @@ class Tqqq200(QCAlgorithm):
         self.set_start_date(*START)
         self.set_end_date(*END)
         self.set_cash(100000)
-        self.syms = {t: self.add_equity(t, Resolution.DAILY).symbol for t in ["SPY", "QQQ", "TQQQ", "QLD"]}
+        self.syms = {t: self.add_equity(t, Resolution.DAILY).symbol for t in ["SPY", "QQQ", "TQQQ", "QLD", "UPRO", "SSO"]}
         self.rows = []  # (date, spy, qqq, tqqq, qld)
 
     def on_data(self, data):
         b = {t: data.bars[s].close if data.bars.contains_key(s) else None for t, s in self.syms.items()}
         if b["SPY"] is None or b["QQQ"] is None:
             return
-        self.rows.append((self.time.date(), b["SPY"], b["QQQ"], b["TQQQ"], b["QLD"]))
+        self.rows.append((self.time.date(), b["SPY"], b["QQQ"], b["TQQQ"], b["QLD"], b["UPRO"], b["SSO"]))
 
     # ---------------------------------------------------------------- helpers
     @staticmethod
     def rets(px):
         return [0.0] + [px[i] / px[i - 1] - 1 if px[i] and px[i - 1] else None for i in range(1, len(px))]
 
-    def lev(self, r, L, rf):
-        return [0.0 if x is None else L * x - (L - 1) * (f + BORROW_SPREAD) / 252 - FEE / 252 for x, f in zip(r, rf)]
+    def lev(self, r, L, rf, extra=0.0):
+        return [0.0 if x is None else L * x - (L - 1) * (f + BORROW_SPREAD) / 252 - (FEE + extra) / 252
+                for x, f in zip(r, rf)]
+
+    def calibrate(self, r_under, real, L, rf):
+        """Extra yearly drag that makes the synthetic fund's CAGR match the real fund over their overlap."""
+        n = len(real)
+        i_s = next(i for i in range(1, n) if real[i] is not None)
+        yrs = (self.dts[-1] - self.dts[i_s - 1]).days / 365.25
+        g_real = math.prod(1 + (real[i] or 0.0) for i in range(i_s, n)) ** (1 / yrs) - 1
+        lo, hi = -0.10, 0.20
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            syn = self.lev(r_under, L, rf, mid)
+            g = math.prod(1 + syn[i] for i in range(i_s, n)) ** (1 / yrs) - 1
+            lo, hi = (mid, hi) if g > g_real else (lo, mid)
+        syn0 = self.lev(r_under, L, rf, 0.0)
+        g0 = math.prod(1 + syn0[i] for i in range(i_s, n)) ** (1 / yrs) - 1
+        return mid, i_s, g_real, g0
 
     def sim(self, i0, i1, ret, sig, rf, lag=0):
         """Return (equity list, switches, trades list, after-tax final multiple). sig[i] = in-market at close i."""
@@ -165,11 +182,19 @@ class Tqqq200(QCAlgorithm):
         qqq = [r[2] for r in R]
         rf = [TBILL.get(dt.year, 3.0) / 100 / 252 for dt in self.dts]
         r_spy, r_qqq = self.rets(spy), self.rets(qqq)
-        r_tq_real, r_qld_real = self.rets([r[3] for r in R]), self.rets([r[4] for r in R])
+        reals = {k: self.rets([r[j] for r in R]) for k, j in [("TQQQ", 3), ("QLD", 4), ("UPRO", 5), ("SSO", 6)]}
+        r_tq_real = reals["TQQQ"]
         r_spy = [x or 0.0 for x in r_spy]
         r_qqq = [x or 0.0 for x in r_qqq]
-        r3, r2 = self.lev(r_qqq, 3, rf), self.lev(r_qqq, 2, rf)
-        s3, s2 = self.lev(r_spy, 3, rf), self.lev(r_spy, 2, rf)
+        cal = {}
+        for k, under, L in [("TQQQ", r_qqq, 3), ("QLD", r_qqq, 2), ("UPRO", r_spy, 3), ("SSO", r_spy, 2)]:
+            x, i_s, g_real, g0 = self.calibrate(under, reals[k], L, rf)
+            cal[k] = (x, i_s)
+            self.log(f"CAL {k} from {self.dts[i_s-1]}: real {g_real:.1%}/yr, uncalibrated synthetic {g0:.1%}, "
+                     f"extra drag {x:.2%}/yr")
+        tq0 = cal["TQQQ"][1]
+        r3, r2 = self.lev(r_qqq, 3, rf, cal["TQQQ"][0]), self.lev(r_qqq, 2, rf, cal["QLD"][0])
+        s3, s2 = self.lev(r_spy, 3, rf, cal["UPRO"][0]), self.lev(r_spy, 2, rf, cal["SSO"][0])
 
         def sma_sig(px, L, band=0.0):
             sig, s, prev = [False] * n, 0.0, False
@@ -199,17 +224,6 @@ class Tqqq200(QCAlgorithm):
 
         i_end = n - 1
         self.log(f"DATA {self.dts[0]}..{self.dts[-1]} days={n}; signal from {self.dts[i0]}")
-
-        # --- calibration of synthetic leverage vs real funds
-        tq0 = next(i for i in range(1, n) if r_tq_real[i] is not None and R[i - 1][3])
-        ql0 = next(i for i in range(1, n) if r_qld_real[i] is not None and R[i - 1][4])
-        for nm, i_s, real, syn in [("TQQQ", tq0, r_tq_real, r3), ("QLD", ql0, r_qld_real, r2)]:
-            er = ey = 1.0
-            for i in range(i_s, n):
-                er *= 1 + (real[i] or 0.0)
-                ey *= 1 + syn[i]
-            yrs = (self.dts[-1] - self.dts[i_s - 1]).days / 365.25
-            self.log(f"CAL {nm} from {self.dts[i_s-1]}: real {er**(1/yrs)-1:.2%}/yr synthetic {ey**(1/yrs)-1:.2%}/yr")
 
         variants = [
             ("SPY B&H", r_spy, None, 0),
@@ -251,13 +265,17 @@ class Tqqq200(QCAlgorithm):
 
         # real TQQQ version from 2010
         rt = [x or 0.0 for x in r_tq_real]
-        for nm, sig in [("realTQQQ B&H", None), ("realTQQQ 200", q200)]:
-            eq, nsw = self.pre_tax_curve(tq0 - 1, i_end, rt, sig, rf)
-            c, dd = self.stats(eq, tq0 - 1, i_end)
-            yrs = (self.dts[i_end] - self.dts[tq0 - 1]).days / 365.25
+        ru = [x or 0.0 for x in reals["UPRO"]]
+        up0 = cal["UPRO"][1]
+        for nm, rr, sig, a0 in [("realTQQQ B&H", rt, None, tq0 - 1), ("realTQQQ 200", rt, q200, tq0 - 1),
+                                ("realUPRO B&H", ru, None, up0 - 1), ("realUPRO 200", ru, p200, up0 - 1),
+                                ("SPY B&H same", r_spy, None, up0 - 1)]:
+            eq, nsw = self.pre_tax_curve(a0, i_end, rr, sig, rf)
+            c, dd = self.stats(eq, a0, i_end)
+            yrs = (self.dts[i_end] - self.dts[a0]).days / 365.25
             at = (1 + (eq[-1] - 1) * (1 - LT)) ** (1 / yrs) - 1 if sig is None else \
-                self.sim(tq0 - 1, i_end, rt, sig, rf)[0][-1] ** (1 / yrs) - 1
-            self.log(f"T {nm}: 2010-26 {c:.1%} {dd:.0%} [{at:.1%}] {nsw}")
+                self.sim(a0, i_end, rr, sig, rf)[0][-1] ** (1 / yrs) - 1
+            self.log(f"T {nm}: from {self.dts[a0]} {c:.1%} {dd:.0%} [{at:.1%}] {nsw}")
 
         # blends: SPY core + 3x200 sleeve, rebalanced every January (pre-tax)
         sig_ret = [0.0] * n
@@ -281,41 +299,36 @@ class Tqqq200(QCAlgorithm):
             self.log(f"BLEND {1-w:.0%} SPY + {w:.0%} 3x200: {c:.1%}/yr maxDD {dd:.0%}")
 
         # yearly table
-        ys = {k: self.yearly(curves[k], i0) for k in ["SPY B&H", "QQQ B&H", "3xQQQ B&H", "QQQ 200", "3x 200 lag0", "2x 200"]}
-        self.log("YEAR SPY QQQ 3xBH QQQ200 3x200 2x200")
+        ys = {k: self.yearly(curves[k], i0) for k in ["SPY B&H", "QQQ B&H", "3xQQQ B&H", "3x 200 lag0", "2x 200", "3xSPY 200", "2xSPY 200"]}
+        self.log("YEAR SPY QQQ 3xBH 3x200 2x200 3xSPY200 2xSPY200")
         for y in sorted(ys["SPY B&H"]):
             self.log(f"Y {y} " + " ".join(f"{ys[k][y]*100:.0f}" for k in ys))
 
-        # robustness of the guest's rule vs SPY
-        sp, st = ys["SPY B&H"], ys["3x 200 lag0"]
-        ex = sorted(((st[y] - sp[y]), y) for y in sp)
-        keep = [y for _, y in ex[:-3]]
-        g_s = math.prod(1 + st[y] for y in keep) ** (1 / len(keep)) - 1
-        g_p = math.prod(1 + sp[y] for y in keep) ** (1 / len(keep)) - 1
-        self.log(f"NOBEST3 (drop {sorted(y for _, y in ex[-3:])}): 3x200 {g_s:.1%} vs SPY {g_p:.1%}")
-        lost = sum(1 for y in sp if st[y] < sp[y])
-        self.log(f"YEARS 3x200 behind SPY: {lost} of {len(sp)}")
-
-        # rolling windows (pre-tax), every start day
-        cs, cp = curves["3x 200 lag0"], curves["SPY B&H"]
-        for yrs in (5, 10):
-            L = int(252 * yrs)
-            wins, worst_s, worst_p, cnt = 0, 9, 9, 0
-            for k in range(0, len(cs) - L):
-                gs = (cs[k + L] / cs[k]) ** (1 / yrs) - 1
-                gp = (cp[k + L] / cp[k]) ** (1 / yrs) - 1
-                cnt += 1
-                wins += gs > gp
-                worst_s, worst_p = min(worst_s, gs), min(worst_p, gp)
-            self.log(f"ROLL{yrs}y: 3x200 beats SPY in {wins/cnt:.0%} of {cnt} starts; worst 3x200 {worst_s:.1%}/yr, SPY {worst_p:.1%}/yr")
-
-        # per-trade expectancy (in-market periods), guest's rule
-        _, _, tr = self.sim(i0, i_end, r3, q200, rf, 0)
-        m = sum(tr) / len(tr)
-        sd = (sum((x - m) ** 2 for x in tr) / (len(tr) - 1)) ** 0.5
-        wins = sum(1 for x in tr if x > 0)
-        short = sum(1 for x in tr if abs(x) < 0.03)
-        self.log(f"TRADES {len(tr)}: mean {m:.1%} +/- {1.96*sd/len(tr)**0.5:.1%}, median {sorted(tr)[len(tr)//2]:.1%}, "
-                 f"wins {wins/len(tr):.0%}, best {max(tr):.0%}, worst {min(tr):.0%}, |r|<3%: {short}")
-        top = sorted(tr)[-5:]
-        self.log(f"TOP5 trades {[f'{x:.0%}' for x in top]}; sum of all others {sum(sorted(tr)[:-5]):.0%}")
+        cp = curves["SPY B&H"]
+        sp = ys["SPY B&H"]
+        for nm in ["3x 200 lag0", "2x 200", "3xSPY 200", "2xSPY 200"]:
+            st, cs = ys[nm], curves[nm]
+            ex = sorted(((st[y] - sp[y]), y) for y in sp)
+            keep = [y for _, y in ex[:-3]]
+            g_s = math.prod(1 + st[y] for y in keep) ** (1 / len(keep)) - 1
+            g_p = math.prod(1 + sp[y] for y in keep) ** (1 / len(keep)) - 1
+            lost = sum(1 for y in sp if st[y] < sp[y])
+            out = [f"R {nm}: noBest3 {g_s:.1%} vs SPY {g_p:.1%} (drop {sorted(y for _, y in ex[-3:])}); behind SPY {lost}/{len(sp)} yrs"]
+            for yrs in (5, 10):
+                L = int(252 * yrs)
+                w, ws, wp, cnt = 0, 9, 9, 0
+                for k in range(0, len(cs) - L):
+                    gs = (cs[k + L] / cs[k]) ** (1 / yrs) - 1
+                    gp = (cp[k + L] / cp[k]) ** (1 / yrs) - 1
+                    cnt += 1
+                    w += gs > gp
+                    ws, wp = min(ws, gs), min(wp, gp)
+                out.append(f"roll{yrs}y beats {w/cnt:.0%}, worst {ws:.1%} vs {wp:.1%}")
+            self.log("; ".join(out))
+        for nm, rr, sg in [("3x 200", r3, q200), ("3xSPY 200", s3, p200), ("2xSPY 200", s2, p200)]:
+            _, _, tr = self.sim(i0, i_end, rr, sg, rf, 0)
+            m = sum(tr) / len(tr)
+            sd = (sum((x - m) ** 2 for x in tr) / (len(tr) - 1)) ** 0.5
+            srt = sorted(tr)
+            self.log(f"TRADES {nm} n={len(tr)} mean {m:.1%} +/- {1.96*sd/len(tr)**0.5:.1%} median {srt[len(tr)//2]:.1%} "
+                     f"wins {sum(1 for x in tr if x > 0)/len(tr):.0%} worst {srt[0]:.0%} top5 {[f'{x:.0%}' for x in srt[-5:]]} rest {sum(srt[:-5]):.0%}")
