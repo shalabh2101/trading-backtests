@@ -44,7 +44,28 @@ Sanity checks:
 - Win rate 28–37% against ~50%+ needed; the "80% accuracy" claim does not survive.
 
 ## Run 2 (backtest e76ed04a…): Saturday-monthly fix, 25% of equity per cycle
-Pending: launched 20:44 UTC; results to be read when the desktop browser is back.
+2010-06 → 2026-09. SPY 14.8%/yr (after LT tax 13.4%), max drawdown 31.8%.
+
+| Variant | Cycles | Mean R ± 95% CI | Win % | Halves | CAGR (25%/cycle) | After tax | Max DD |
+|---|---|---|---|---|---|---|---|
+| A base | 229 | −0.065 ± 0.054 | 31% | −0.092 / −0.039 | −27.1% | −26.1% | 99.5% |
+| B fixed strikes | 14 | (bug, see below) | | −0.148 first half | ruined Aug 2011 | | |
+| C + 15% target | 269 | −0.044 ± 0.044 | 36% | −0.064 / −0.024 | −22.6% | −21.7% | 98.5% |
+| D straddle alone | 156 | −0.115 ± 0.084 | 32% | −0.216 / −0.015 | −30.4% | −29.3% | 99.7% |
+| E calendars alone | 229 | −0.071 ± 0.072 | 32% | −0.091 / −0.052 | −32.9% | −31.8% | 99.9% |
+| F ~80 DTE longs | 199 | −0.061 ± 0.045 | 33% | −0.073 / −0.049 | −20.5% | −19.7% | 97.7% |
+
+Year by year (A, 25% of equity per cycle): 10 −3%, 11 −41%, 12 −17%, 13 −43%, 14 −20%, 15 −53%, 16 −23%, 17 −40%,
+**18 +55%**, 19 −58%, **20 +25%**, 21 −59%, **22 +11%**, 23 −34%, 24 −23%, 25 −17%, 26 −19%. Every variant made money only
+in 2018, 2020 and 2022 (volatility shocks / bear years) and lost in every calm year. Without its best 3 years A is −34%/yr.
+
+Bug in B: one cycle (Jul–Aug 2011) shows −675R, impossible for this structure — a bad quote or settlement in the
+Aug 2011 crash with fixed (far in-the-money) strikes. B is excluded; its first-half mean before the bug was −0.148R.
+
+## Regime reading
+The structure is net long volatility: it pays in sudden selloffs (2018 Volmageddon/Q4, 2020 Covid, 2022 bear market)
+and bleeds every other year. That is a tail hedge with a large negative carry, not an income stream. Lessons 24–25
+found no entry-time filter (VIX level, IV rank, trend, term structure) that predicts these years out of sample.
 
 ## Verdict
 **Failed.** No variant has a positive per-cycle expectancy; both legs lose on their own (lesson 22: if no leg is
