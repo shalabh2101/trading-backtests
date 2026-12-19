@@ -210,6 +210,7 @@ Chirag Jain's Nifty system ported to SPY (buy 1 call + 4 puts ~50 DTE at the mon
 - The legs alone: long straddle −0.077R, three put calendars −0.100R. Lesson 22 again.
 - All-in sizing, as the guest does, wiped out the account in every version by 2015–2021.
 - Re-centring the weekly shorts after a rally puts them above the long strike: collateral needs rise beyond what was reserved, and single cycles lost up to 1.44x their capital.
+- Full 2010–26 rerun at 25% of equity per cycle: −20% to −33%/yr in every version (base −0.065R ± 0.054, 229 cycles). Positive only in 2018 (+55%), 2020 (+25%), 2022 (+11%): it is a long-volatility tail hedge with heavy carry, not income.
 → *Rule:* a "no-loss" multi-leg structure has defined risk only if every short strike stays covered by a long one at the same or a better strike; check the payoff after the adjustments, not only at entry.
 → *Rule:* an Indian calendar/straddle claim needs no new SPY test unless it names a mechanism beyond theta-vs-vega (lessons 8, 22, 25 and 28 all agree).
 
