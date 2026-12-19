@@ -1,6 +1,7 @@
 # region imports
 from AlgorithmImports import *
 import math
+from datetime import date
 # endregion
 """
 YouTube "Implied Edge" - Why the 200-Day MA Works on TQQQ, Not QQQ (video 9WR5vrDemmA).
@@ -81,7 +82,7 @@ class Tqqq200(QCAlgorithm):
                 elif pos:
                     g = e - lot_start_val
                     trades.append(e / lot_start_val - 1)
-                    if (self.d[i - 1] - self.d[lot_start_i]).days > 365:
+                    if (self.dts[i - 1] - self.dts[lot_start_i]).days > 365:
                         lt_net += g
                     else:
                         st_net += g
@@ -93,11 +94,11 @@ class Tqqq200(QCAlgorithm):
                 interest += inc
                 e += inc
             last_day = (i == i1)
-            year_end = last_day or self.d[i + 1].year != self.d[i].year
+            year_end = last_day or self.dts[i + 1].year != self.dts[i].year
             if last_day and pos:
                 g = e - lot_start_val
                 trades.append(e / lot_start_val - 1)
-                if (self.d[i] - self.d[lot_start_i]).days > 365:
+                if (self.dts[i] - self.dts[lot_start_i]).days > 365:
                     lt_net += g
                 else:
                     st_net += g
@@ -138,7 +139,7 @@ class Tqqq200(QCAlgorithm):
         return eq, n
 
     def stats(self, eq, i0, i1):
-        yrs = (self.d[i1] - self.d[i0]).days / 365.25
+        yrs = (self.dts[i1] - self.dts[i0]).days / 365.25
         cagr = eq[-1] ** (1 / yrs) - 1
         pk, mdd = eq[0], 0.0
         for x in eq:
@@ -150,19 +151,19 @@ class Tqqq200(QCAlgorithm):
         out, prev = {}, 1.0
         for k in range(1, len(eq)):
             i = i0 + k
-            if i + 1 >= len(self.d) or self.d[i + 1].year != self.d[i].year:
-                out[self.d[i].year] = eq[k] / prev - 1
+            if i + 1 >= len(self.dts) or self.dts[i + 1].year != self.dts[i].year:
+                out[self.dts[i].year] = eq[k] / prev - 1
                 prev = eq[k]
         return out
 
     # ---------------------------------------------------------------- main
     def on_end_of_algorithm(self):
         R = self.rows
-        self.d = [r[0] for r in R]
+        self.dts = [r[0] for r in R]
         n = len(R)
         spy = [r[1] for r in R]
         qqq = [r[2] for r in R]
-        rf = [TBILL.get(dt.year, 3.0) / 100 / 252 for dt in self.d]
+        rf = [TBILL.get(dt.year, 3.0) / 100 / 252 for dt in self.dts]
         r_spy, r_qqq = self.rets(spy), self.rets(qqq)
         r_tq_real, r_qld_real = self.rets([r[3] for r in R]), self.rets([r[4] for r in R])
         r_spy = [x or 0.0 for x in r_spy]
@@ -194,10 +195,10 @@ class Tqqq200(QCAlgorithm):
         i0 = 200  # first day with a 200-day signal
 
         def idx(y, m, d_):
-            return next(i for i in range(n) if self.d[i] >= date(y, m, d_))
+            return next(i for i in range(n) if self.dts[i] >= date(y, m, d_))
 
         i_end = n - 1
-        self.log(f"DATA {self.d[0]}..{self.d[-1]} days={n}; signal from {self.d[i0]}")
+        self.log(f"DATA {self.dts[0]}..{self.dts[-1]} days={n}; signal from {self.dts[i0]}")
 
         # --- calibration of synthetic leverage vs real funds
         tq0 = next(i for i in range(1, n) if r_tq_real[i] is not None and R[i - 1][3])
@@ -207,8 +208,8 @@ class Tqqq200(QCAlgorithm):
             for i in range(i_s, n):
                 er *= 1 + (real[i] or 0.0)
                 ey *= 1 + syn[i]
-            yrs = (self.d[-1] - self.d[i_s - 1]).days / 365.25
-            self.log(f"CAL {nm} from {self.d[i_s-1]}: real {er**(1/yrs)-1:.2%}/yr synthetic {ey**(1/yrs)-1:.2%}/yr")
+            yrs = (self.dts[-1] - self.dts[i_s - 1]).days / 365.25
+            self.log(f"CAL {nm} from {self.dts[i_s-1]}: real {er**(1/yrs)-1:.2%}/yr synthetic {ey**(1/yrs)-1:.2%}/yr")
 
         variants = [
             ("SPY B&H", r_spy, None, 0),
@@ -235,7 +236,7 @@ class Tqqq200(QCAlgorithm):
                 eq, nsw = self.pre_tax_curve(a, b, ret, sig, rf, lag)
                 c, dd = self.stats(eq, a, b)
                 if wn in ("2000-26", "2010-26"):
-                    yrs = (self.d[b] - self.d[a]).days / 365.25
+                    yrs = (self.dts[b] - self.dts[a]).days / 365.25
                     if sig is None:
                         at = (1 + (eq[-1] - 1) * (1 - LT)) ** (1 / yrs) - 1
                     else:
@@ -253,7 +254,7 @@ class Tqqq200(QCAlgorithm):
         for nm, sig in [("realTQQQ B&H", None), ("realTQQQ 200", q200)]:
             eq, nsw = self.pre_tax_curve(tq0 - 1, i_end, rt, sig, rf)
             c, dd = self.stats(eq, tq0 - 1, i_end)
-            yrs = (self.d[i_end] - self.d[tq0 - 1]).days / 365.25
+            yrs = (self.dts[i_end] - self.dts[tq0 - 1]).days / 365.25
             at = (1 + (eq[-1] - 1) * (1 - LT)) ** (1 / yrs) - 1 if sig is None else \
                 self.sim(tq0 - 1, i_end, rt, sig, rf)[0][-1] ** (1 / yrs) - 1
             self.log(f"T {nm}: 2010-26 {c:.1%} {dd:.0%} [{at:.1%}] {nsw}")
@@ -270,7 +271,7 @@ class Tqqq200(QCAlgorithm):
             a_, b_ = 1 - w, w
             eq = [1.0]
             for i in range(i0 + 1, n):
-                if self.d[i].year != self.d[i - 1].year:
+                if self.dts[i].year != self.dts[i - 1].year:
                     tot = a_ + b_
                     a_, b_ = tot * (1 - w), tot * w
                 a_ *= 1 + r_spy[i]
