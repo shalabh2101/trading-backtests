@@ -1,0 +1,7 @@
+Grid (QC backtest eee65d245e05fcc6a82cc981a3b36e71, code a20d2dc): 260 factorial cells (5 lookbacks x N 2-5 x buffer none/4/5/6 x 4 filters), plus 6 one-at-a-time cells.
+EW11 MAR 0.16, SPY MAR 0.15 (full period, daily drawdowns). Per-cell rows: see QC backtest log (not copied; summary below computed from all 260 rows).
+by filter: cash12 n65 MAR median 0.25 (0.17-0.31) beat EW 100%, CAGR median 8.2 | none n65 MAR 0.18 (0.12-0.23) beat EW 74%, CAGR 8.8 | cash6 n65 MAR 0.23 (0.12-0.27) 92%, CAGR 7.2 | zero12 n65 MAR 0.25 (0.13-0.29) 91%, CAGR 8.2
+by lookback: 3-6-12 MAR med 0.24 (beat EW 92%, CAGR 8.5) | 1-3-6-12 0.24 (92%, 8.2) | 6-12 0.25 (100%, 8.6) | 12 0.24 (94%, 8.4) | 3 0.19 (67%, 7.0)
+by N: 2 0.22 (78%) | 3 0.23 (93%) | 4 0.23 (95%) | 5 0.24 (98%)
+all 260: beat EW MAR 91%, beat SPY MAR 95%, CAGR >= EW-1pt 67%, CAGR > SPY 42%
+one-at-a-time: signal 1st day MAR 0.29 (EW 0.17) | mid-month 0.25 (0.16) | cost 0% 0.28 | cost 0.25% 0.24 | 9-sector universe 0.26 (EW9 0.17) | drift 0.26

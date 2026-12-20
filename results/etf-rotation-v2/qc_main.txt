@@ -1,0 +1,25 @@
+QC project 41299641, backtest f0b765202357e02368cb0ed3aad4dd0d (code a20d2dc), SECTION=MAIN
+DATA days 6992 1998-12-01..2026-09-18 cash=treasury-3m (1998-12-01..), BIL from 2007-05-30, SGOV from 2020-06-01
+FIRST XLK:1998-12-22 XLF:1998-12-22 XLV:1998-12-22 XLY:1998-12-22 XLP:1998-12-22 XLE:1998-12-22 XLI:1998-12-22 XLB:1998-12-22 XLU:1998-12-22 XLRE:2015-10-08 XLC:2018-06-19 SPY:1998-12-01 QQQ:1999-03-10 GLD:2004-11-18 AGG:2003-09-26 BIL:2007-05-30 SGOV:2020-05-28
+START signal 1999-12-31 END 2026-09-18
+CHECK 2026-06-30 cash12 3.91 target ['XLK', 'XLI', 'XLE']+0cash | XLK:42.5/51.3 XLI:20.7/27.2 XLE:12.3/29.1 XLB:11.0/17.9 XLV:10.6/19.8 XLRE:9.9/10.0 XLU:7.1/14.1 XLP:5.3/5.4 XLY:5.1/8.8 XLF:3.9/4.0 XLC:-3.9/-0.0F
+CHECK 2026-07-31 cash12 3.86 target ['XLK', 'XLE', 'XLV']+0cash | XLK:22.1/34.2 XLE:19.9/40.8 XLV:14.9/26.8 XLI:10.8/19.8 XLF:9.2/10.4 XLRE:8.5/12.6 XLB:6.2/17.1 XLP:4.8/9.6 XLU:1.9/6.4 XLY:0.0/5.7 XLC:-4.7/2.0F
+CHECK 2026-08-31 cash12 3.76 target ['XLE', 'XLK', 'XLV']+0cash | XLE:25.4/45.9 XLK:25.1/42.9 XLV:16.1/26.3 XLF:11.3/8.5 XLB:6.4/16.3 XLI:5.8/16.7 XLRE:3.7/7.8 XLP:2.3/8.1 XLY:-0.6/1.4F XLC:-2.4/1.3F XLU:-3.9/3.0F
+sleeve: CAGR 8.6 vol 16.3 MDD -32.1 (m-end -25.5) MAR 0.27 (m 0.34) Sh 0.58 So 0.89 DDmo 55
+ew11: CAGR 8.7 vol 18.1 MDD -53.5 (m-end -49.1) MAR 0.16 (m 0.18) Sh 0.52 So 0.77 DDmo 44
+ew9: CAGR 8.9 vol 18.2 MDD -53.5 (m-end -49.1) MAR 0.17 (m 0.18) Sh 0.53 So 0.79 DDmo 44
+spy: CAGR 8.3 vol 19.0 MDD -55.2 (m-end -50.8) MAR 0.15 (m 0.16) Sh 0.49 So 0.71 DDmo 74
+nofilter: CAGR 8.8 vol 18.5 MDD -44.2 (m-end -38.8) MAR 0.20 (m 0.23) Sh 0.56 So 0.84 DDmo 55
+nobuffer: CAGR 8.7 vol 16.2 MDD -31.9 (m-end -25.9) MAR 0.27 (m 0.33) Sh 0.58 So 0.90 DDmo 55
+6040: CAGR 6.4 vol 11.4 MDD -35.7 (m-end -32.3) MAR 0.18 (m 0.20) Sh 0.51 So 0.75 DDmo 63
+sleeve trades/yr 12.2 turnover/yr 237% cash-slot share 9.9
+H1 sleeve CAGR 6.0 MDD -31.5 MAR 0.19 | EW CAGR 5.6 MDD -53.5 MAR 0.10 | SPY 2.7 -55.2 0.05
+H2 sleeve CAGR 11.2 MDD -32.1 MAR 0.35 | EW CAGR 11.9 MDD -36.1 MAR 0.33 | SPY 14.2 -33.7 0.42
+cost 0.00%: sleeve CAGR 9.1 MAR 0.28 | EW CAGR 8.7 MAR 0.16
+cost 0.25%: sleeve CAGR 7.8 MAR 0.24 | EW CAGR 8.6 MAR 0.16
+drift: CAGR 8.5 vol 16.5 MDD -32.1 (m-end -25.8) MAR 0.26 (m 0.33) Sh 0.57 So 0.87 DDmo 55
+sleeve9: CAGR 8.3 vol 16.2 MDD -32.4 (m-end -25.5) MAR 0.26 (m 0.33) Sh 0.56 So 0.85 DDmo 55 vs EW9 MAR 0.17
+random3 (passers only, n=1000): MAR p5 0.14 p50 0.20 p95 0.26; CAGR p50 6.7 p95 8.2; sleeve MAR percentile 97.2
+after-tax (crude): sleeve 5.6 (all short-term 35%) | SPY 7.1 (21.4% at end, div drag) | EW11 monthly-rebal 5.7 (upper-bound tax)
+grid: 260 factorial cells beat EW MAR 91%, beat SPY MAR 95%; with 6 one-at-a-time cells 91%; factorial MAR p10/50/90 0.16/0.23/0.28
+BARS #1:PASS #2:PASS #3:PASS #4:PASS #5:PASS #7:PASS (#6 in PORT)

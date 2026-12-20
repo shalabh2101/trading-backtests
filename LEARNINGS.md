@@ -244,6 +244,15 @@ Implied Edge's "TQQQ above QQQ's 200-day average, else T-bills", QC daily closes
 → *Rule:* before trusting a switching rule, rerun it with small implementation changes (signal on price vs total return, one-day delay, a small band); if the result moves by more than its edge, the edge is not tradable.
 → *Rule:* when a study tests many rules, judge it by the walk-forward pick, not by the best row.
 
+**32. Sector "dual momentum" is a drawdown filter, not a return edge; one SPY-or-T-bills switch does the same job. (Added 2026-12-20.)**
+Sam's ETF Rotation Runbook v2 (top 3 of 11 SPDR sectors by 3/6/12-month average, 12m return must beat T-bills, buffer at rank 4, monthly), QuantConnect daily total-return data 2000–2026 (`results/etf-rotation-v2.md`):
+- 8.6%/yr vs SPY 8.3% and equal-weight sectors 8.7%, max drawdown −32% (daily; −25.5% month-end) vs −55%. Passed all 7 of its own pre-set bars (MAR vs EW sectors, random-3 at the 97th percentile, 91% of 260 grid cells).
+- No return edge: yearly excess vs EW −0.7 pts (t −0.4); since 2009 11.3%/yr vs SPY 16.6%; after tax ~5.6% vs SPY 7.1%. All of the benefit is 2000–02 and 2008; the worst drawdown (Covid 2020) came too fast for a month-end filter.
+- The 12m-vs-T-bills filter is the whole effect (no filter: MAR ≈ EW). SPY-or-T-bills on the same rule: 8.4%/yr, −34%, MAR 0.25 vs the sleeve's 0.27.
+- The 20% war chest (buy SPY at −10/−20/−30%) lowered portfolio return by ~1 pt/yr without reducing the drawdown.
+→ *Rule:* a strategy judged against equal-weight sectors on MAR can "pass" with no edge, because any absolute-momentum filter beats a fully invested benchmark on drawdown. Always add the one-ticker version of the same filter as a benchmark.
+→ *Rule:* a monthly rotation needs ~2 pts/yr pre-tax over SPY to tie it after NJ tax; a drawdown reducer belongs in a tax-free account or not at all.
+
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
 1. Counterparty named (risk premium, behavioural, or forced flow)?
