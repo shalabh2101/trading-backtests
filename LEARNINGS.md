@@ -5,6 +5,7 @@
 ## Scoreboard so far
 - **One candidate has beaten SPY after tax:** pure momentum (queue item 2, QuantConnect rerun 2026-12-13, lesson 19) — promising, not proven. Everything else (21 strategies and overlays, incl. value + quality, the S3 VIX gate, Ravish's weekly three-trade system and weekly CSP / covered call / wheel income, regime-switching option hybrids, a monthly defined-risk regime playbook) failed. Second candidate: weekly put spreads as an overlay on 90% SPY (lesson 24): after a >2% down week (S13, fixed rerun: 18.6% vs 15.0%/yr, drawdown 34% vs 32%) or every week (run B: 17.8% vs 15.0%/yr, drawdown 35–38% vs 32%) — thin but real, part of it is leverage.
 - **Earnings drift / PEAD swing (lesson 34, 2026-12-20):** failed. Beats random earnings trades by ~6.6 pts/yr but only ties SPY since 2013 before tax, ~4 pts behind after tax.
+- **Asymmetric weekly SPY condor (Sam, lesson 36, 2026-12-20):** failed. Six variants (16/16, 25Δ/8Δ, trend, VIX, RSI/Bollinger, put-only) all lose or break even per trade on real fills (−0.06R to −0.007R); best as an overlay trails SPY by 2 pts/yr.
 - **RateTQ (Reddit, lesson 35, 2026-12-20):** reproduced exactly (58.8%/yr 2010–25, 43.8% after tax vs SPY 12.8%), but the lead over plain TQQQ is 4 crash years, it was designed on the same data, and 2000–02 survival depends on one setting (−44% to −98%). Not proven; sleeve-sized at most.
 - **Leveraged trend timing (lessons 30–31):** 3x S&P 500 above its 200-day: +6 pts/yr pre-tax over 1951–2026 but only +0.5 pt after tax from 1971, 47–63% drawdowns, and a walk-forward pick loses to SPY. Not a Bucket 2 trade; possibly a tax-free-account idea. The guest's TQQQ version failed (94% drawdown).
 - **Closest calls:**
@@ -285,6 +286,15 @@ Reddit r/TQQQ "RateTQ": TQQQ or T-bills; new buys blocked when fed funds futures
 - As a 20% sleeve on SPY: 19.4% vs 12.8% after tax (2010–25), 11.9% vs 7.2% (2000–25) with DD −58% vs −55%.
 → *Rule:* for any timing rule on a leveraged fund, report its edge over the leveraged fund's own buy-and-hold year by year; if a handful of crash years make all of it, the rule is a crash bet with a sample of three or four.
 → *Rule:* a rule designed on 2003–25 must be shown surviving 2000–02 across its neighbouring settings, not at one; if survival depends on the setting, size it as if it will go to zero.
+
+**36. Managing a condor with stops and a 21-day exit turns the put side's small edge into zero, and the call side is a steady loss. Skewing the strikes only picks how much you lose. (Added 2026-12-20.)**
+Sam's weekly-checked SPY condor (monthly ~35 DTE, $5 wings, 50% profit / 3× credit stop / 21 DTE, 5% risk), six variants side by side on real bid/ask, Mar 2010 – Dec 2026 (`results/asym-weekly-condor.md`, QC project 41330128):
+- Symmetric 16/16: −0.058R ± 0.025 (246 trades). Put-skewed 25Δ/8Δ: −0.060R; skip downtrend −0.061R; RSI/Bollinger skew −0.050R; VIX-high filter −0.071R (25 trades). Alone at 5% risk: −3% to −4.5%/yr with 40–55% drawdowns.
+- Best: put spread only in an uptrend, −0.007R ± 0.018, and B's put leg alone, −0.008R. B's 8Δ call leg alone: −0.032R ± 0.014. Wednesday entries give the same ranking; every condor is near zero in 2010–18 and clearly negative after.
+- As an add-on to 90% SPY the best variant makes 12.6%/yr vs SPY 14.6% (−$1.5k/yr at $74k) and trails 90% SPY + T-bills (13.35%).
+- The model screen's ranking (put-skewed least bad, RSI adds nothing) held; its level did not. Real fills and intraday stops moved every variant below zero.
+→ *Rule:* no managed SPY condors in Bucket 2, symmetric or skewed. If a put-premium trade is ever used, it is the held put spread (lessons 24, 27, 29), not a condor with stops.
+→ *Rule:* a strike-skew or indicator filter can't rescue a structure whose legs lose on their own; test the legs first.
 
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
