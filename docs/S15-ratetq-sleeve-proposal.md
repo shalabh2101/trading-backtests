@@ -16,7 +16,15 @@
 5. When out, the sleeve sits in SGOV. Signals use QQQ's split-adjusted closes. No discretion, no stops, no partial positions.
 6. **Signal today (18 Dec 2026): OUT.** The spread was ≥ +0.50 on all 5 of the last trading days (0.61, 0.56, 0.58, 0.62, 0.65), so buys are blocked, and QQQ's 10-day average (644.0) is below its 20-day (646.7) on 17 Dec.
 
-## Data source for the daily check
+## Rate gate data (changed 20 Dec 2026)
+CME blocks automated reading of its site (cloud IPs get "blocked due to suspected web scraping", and its terms ban scripts), so the live gate uses a stand-in from official government feeds: **gap = 1-year Treasury yield (Treasury daily par yield curve, "1 Yr") − effective fed funds rate (NY Fed EFFR)**, same 0.50 / 0.25 thresholds and 5-day runs, no refitting. Backtest (`analysis/ratetq/proxy.py`, `results/ratetq/proxy_out.txt`):
+| CAGR / max DD | 2000–25 | 2003–25 | 2010–25 |
+|---|---|---|---|
+| Futures gate | 37.3 / −89 | 50.2 / −43 | 58.8 / −43 |
+| Treasury gap, 1-day data lag | 22.3 / −99 | 47.3 / −72 | 59.4 / −43 |
+The gap agrees with the futures gate on 83% of days (correlation 0.59). It matches 2010–25 but did not block in 2001 and blocked late in 2008, so the dot-com and 2008 protection is gone: size it as if it can go to zero. It also blocked spuriously in 2016–17. 18 Dec 2026: 4.74 − 4.14 = +0.60 (≥ 0.50 since the 9 Dec hike), gate BLOCKED, signal OUT.
+
+## Old data source (not used: CME terms forbid automated reading)
 - Fed funds futures settles: CME Group "30 Day Federal Funds Futures Settlements" page (free, no login). Its JSON endpoint `/CmeWS/mvc/Settlements/Futures/Settlements/305/FUT?tradeDate=MM/DD/YYYY` works from the built-in browser and keeps the **last 5 trading days**, which is exactly the run of days the gate needs.
 - QQQ closes: Robinhood `get_equity_historicals` (or any daily close).
 
@@ -55,4 +63,4 @@ S15 wins every period in this test. But S14's rule held up over 75 years (1951�
 - Overlaps S14. Pick one for real money.
 
 ## Paper-trial suggestion
-Log the daily signal for 12 months (or at least 4 IN/OUT switches, about a year at 3.8 a year), with the next-open TQQQ/SGOV fill and the after-tax P&L against plain SPY and against S14's log. No real money before the review that follows. Expect the paper trial to say little: one year holds about 4 switches, and the edge lives in rare crashes.
+Scheduled task "S15 paper trial: daily RateTQ signal (cloud)" (weekdays 6:43 pm ET, fully in the cloud) logs the daily signal to the Notion page "S15 paper trial log (RateTQ sleeve)" for 12 months (or at least 4 IN/OUT switches, about a year at 3.8 a year), with the next-open TQQQ/SGOV fill and the after-tax P&L against plain SPY and against S14's log. No real money before the review that follows. Expect the paper trial to say little: one year holds about 4 switches, and the edge lives in rare crashes.

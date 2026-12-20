@@ -55,6 +55,14 @@ Every variant tried is listed there. In 2010–25 almost all land at 45–62%/yr
 - CME's free settlements page (JSON `/CmeWS/mvc/Settlements/Futures/Settlements/305/FUT?tradeDate=MM/DD/YYYY`, last 5 trading days) works from the built-in browser. On 18 Dec 2026 the spread (Sep 27 vs Dec 26) was +0.65 and ≥ +0.50 for 5 days, so buys are blocked. QQQ 10-day < 20-day, so the signal is **OUT**.
 - Head-to-head with S14 on the same sleeve frame: `results/ratetq/h2h_out.txt` (S15 ahead in every period, in-sample). Proposal: `docs/S15-ratetq-sleeve-proposal.md`.
 
-## 6. What would be needed to use it
+## 6. Live rate gate (changed 20 Dec 2026)
+CME blocks automated reading of its site (cloud IPs get "blocked due to suspected web scraping", and its terms ban scripts), so the live gate uses a stand-in from official government feeds: **gap = 1-year Treasury yield (Treasury daily par yield curve, "1 Yr") − effective fed funds rate (NY Fed EFFR)**, same 0.50 / 0.25 thresholds and 5-day runs, no refitting. Backtest (`analysis/ratetq/proxy.py`, `results/ratetq/proxy_out.txt`):
+| CAGR / max DD | 2000–25 | 2003–25 | 2010–25 |
+|---|---|---|---|
+| Futures gate | 37.3 / −89 | 50.2 / −43 | 58.8 / −43 |
+| Treasury gap, 1-day data lag | 22.3 / −99 | 47.3 / −72 | 59.4 / −43 |
+The gap agrees with the futures gate on 83% of days (correlation 0.59). It matches 2010–25 but did not block in 2001 and blocked late in 2008, so the dot-com and 2008 protection is gone: size it as if it can go to zero. It also blocked spuriously in 2016–17. 18 Dec 2026: 4.74 − 4.14 = +0.60 (≥ 0.50 since the 9 Dec hike), gate BLOCKED, signal OUT.
+
+## 7. What would be needed to use it
 - A sleeve size where a −97% dot-com repeat is survivable: 10–20% of Bucket 2 ($7–15k), worst case ≈ the whole sleeve.
 - It overlaps with S14 (3x S&P trend sleeve): both are "leveraged index, out in bad regimes". Pick one, not both.
