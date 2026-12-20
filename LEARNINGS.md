@@ -253,6 +253,16 @@ Sam's ETF Rotation Runbook v2 (top 3 of 11 SPDR sectors by 3/6/12-month average,
 → *Rule:* a strategy judged against equal-weight sectors on MAR can "pass" with no edge, because any absolute-momentum filter beats a fully invested benchmark on drawdown. Always add the one-ticker version of the same filter as a benchmark.
 → *Rule:* a monthly rotation needs ~2 pts/yr pre-tax over SPY to tie it after NJ tax; a drawdown reducer belongs in a tax-free account or not at all.
 
+**33. Money-flow gauges measure risk, not timing: acting on a risk-off reading lowers after-tax returns. (Added 2026-12-20.)**
+Eight fixed "where is money flowing" gauges (US trend, sector breadth, cyclical vs defensive, credit, global breadth, safe havens, VIX term + yield curve; US vs world as context) summed into a 0–7 risk-off score, QC daily total-return data 2000–2026, NJ tax (`results/money-flow-gauges.md`, QC project 41304349):
+- The score predicts **drawdown risk** well (chance of a >15% SPY drop within a year: 15% at score 0–1, 33% at 2–4, 41% at 5+) but not return: the 5+ months had the **best** average next-year return (+12.9% over T-bills), because high scores cluster near bottoms.
+- SIP pacing (150/100/50% by score): −0.06 pts/yr after tax, worse than all 100 random shuffles of the same scores; 0 of ~30 variants reach +0.5.
+- Lump-sum staging while the score is ≥ 3: median −0.7% of the sum after 3 years when it staged, won 43% of start months, −3.7% median in 2013–26. It did beat a blind 12-month DCA by a median +4.2%.
+- LEAP gate (S11 sleeve only when score ≤ 2): −0.96 pts/yr vs LEAPs always, drawdown −59% vs −66%; gauge 1 alone did better than the composite.
+→ *Rule:* a risk gauge that is right about drawdowns can still lose money as a deployment signal, because the same readings sit at the cheapest entry points. Test the money decision, not the forecast.
+→ *Rule:* adding gauges to a count did not beat the simple trend gauge; before building a composite, show that it beats its best single input.
+→ *Rule:* if money must be staged for comfort, stage it by a signal rather than a fixed 12-month schedule, but "all in now" is still the better default.
+
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
 1. Counterparty named (risk premium, behavioural, or forced flow)?

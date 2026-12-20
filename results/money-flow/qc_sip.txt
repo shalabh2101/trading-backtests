@@ -1,0 +1,11 @@
+SIP $1,000/mo SPY/QQQ 50/50, 2000-01..2026-09, after NJ tax (IRR, money-weighted). Default: contrib 320000 irr_at 12.39 irr_pre 13.60 TWR dd -68.5
+ comp: irr_at 12.32 diff -0.06 ($-24307 final) slow 32 fast 37
+ g1only: 12.22 diff -0.17 (-62797) twr dd -59.3 vs -68.5
+ only_g2 -0.14 (-54156) dd -61.4; only_g3 -0.08 (-31459) dd -57.1; only_g4 -0.04 (-15251); only_g6 -0.09 (-33729); only_g7 -0.08 (-28788); only_g8 +0.14 (+55626) dd -63.8
+ drop_g1 -0.01 (-4093); drop_g2 -0.02 (-6890); drop_g3 -0.03 (-11815); drop_g4 -0.05 (-19970); drop_g6 -0.04 (-14502); drop_g8 -0.06 (-21286); drop_g7 (not read, between)
+ comp_first -0.06; comp_mid -0.07
+ cut 0/4 -0.20 (-74954) dd -64.2; 0/5 -0.07; 0/6 -0.04; 1/4 -0.13; 1/5 -0.06; 1/6 -0.03; 2/4 -0.08; 2/5 -0.03; 2/6 -0.01
+ half 2000-12 comp -0.15 (-2218) | g1 -0.41 dd -59.3 vs -68.5
+ half 2013-26 comp -0.08 (-2914) dd -30.8 vs -30.8 | g1 -0.13
+ yearly excess mean -0.11, w/o best3 -0.16; 2008 +0.8, 2009 -3.0, 2010 -0.3
+ coin (100 permutations): median -0.00 p90 +0.01; composite below every permutation (pct 0)

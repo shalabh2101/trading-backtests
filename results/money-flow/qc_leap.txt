@@ -1,0 +1,15 @@
+LEAP $74k sleeve 2000-01..2026-09, model-priced calls (BS at VIX x1.0, 1% half-spread), NJ tax with loss carry-forward
+ never(SPY): pre 8.1 at 7.2 dd -55.5
+ always: pre 12.5 at 12.0 dd -65.7 (vs SPY at +4.74)
+ calib 2010-03..: always pre 19.6 dd -39.7, SPY 13.6 (S11 real QC 18.1 / 14.2, dd 39) -> model ~1.5 pts/yr optimistic
+ comp (score 0-2 -> LEAPs): pre 11.2 at 11.0 dd -58.9 switches 62 | vs always -0.96
+ g1only: 11.8/11.3 dd -59.4 sw 36 | vs always -0.64
+ only_g2 11.5 dd -59.8 vA -0.50; only_g3 9.8 dd -58.9 vA -2.15; only_g4 9.9 dd -61.9 vA -2.08; only_g6 11.9 dd -59.9 vA -0.09; only_g7 9.9 dd -66.5 vA -2.05; only_g8 11.0 dd -56.6 vA -0.95
+ drop_g1 11.1 dd -57.8 vA -0.94; drop_g3 11.3 dd -59.1 vA -0.66; drop_g4 11.6 dd -60.0 vA -0.41; drop_g6 11.1 dd -58.9 vA -0.85; drop_g7 11.8 dd -59.0 vA -0.14; drop_g8 11.0 dd -58.9 vA -0.98 (drop_g2 not read)
+ comp_first 11.0 dd -57.9 vA -0.99; comp_mid 11.4 dd -57.6 vA -0.60
+ cut1 9.3 dd -58.5; cut3 11.8 dd -58.1
+ half 2000-12: SPY 1.3 dd -55.5 | always 3.4 dd -65.7 | comp 3.4 dd -58.9 | g1 3.4 dd -59.4
+ half 2013-26: SPY 12.5 dd -33.7 | always 18.4 dd -37.0 | comp 18.1 dd -31.6 | g1 18.5 dd -33.3
+ yearly % spy/always/comp/g1: 00:-4/-12/-9/-8 01:-12/-28/-16/-13 02:-22/-30/-23/-23 03:28/48/41/36 04:11/18/18/17 05:4/9/6/9 06:15/25/22/26 07:5/7/4/4 08:-37/-42/-41/-40 09:26/61/42/28 10:15/25/26/20 11:2/1/7/3 12:16/23/8/25 13:32/57/54/59 14:13/21/20/20 15:1/-3/-3/-4 16:12/14/13/13 17:21/40/41/41 18:-5/-4/-7/-3 19:31/34/23/24 20:18/52/38/35 21:28/49/44/47 22:-18/-34/-26/-25 23:26/32/23/23 24:24/38/42/41 25:17/20/16/15 26:12/14/9/12
+ comp yearly excess vs SPY mean 4.28 w/o best3 2.25; g1 4.66 / 2.51
+ coin (40 permutations of the composite) at: median 7.1 p90 8.1; composite above all

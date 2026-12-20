@@ -1,0 +1,24 @@
+DATA 1998-12-01..2026-09-18, treasury yields from 1998-12, VIX 1998-12, VIX3M only from 2009-09 (g8 = curve leg only before)
+AVAIL g1 1999-12 g2 1999-12 g3 1999-06 g4 2002-10 g5 2002-08 g6 2002-06 g7 2002-10 g8 1998-12
+SCORE_DIST (2000-01..2026-08, 320 months) 0:74 1:74 2:59 3:46 4:35 5:15 6:14 7:3
+OFFRATE g1 30.0 g2 23.8 g3 45.0 g4 36.2 g5 39.1 g6 24.1 g7 28.2 g8 24.7 (%)
+FWD by score (SPY minus cash): bucket n | next 3m | next 12m mean +-95% (overlap-adjusted) | next-12m worst dd mean | P(dd12 < -15%)
+ 0-1 n148 | 2.8 | 10.0 +-7.5 | -6.8 | 15%
+ 2-4 n140 | 1.4 | 4.8 +-10.4 | -12.2 | 33%
+ 5-7 n32 | 1.2 | 12.9 +-32.5 | -17.2 | 41%
+ 0 n74 3.2 11.1 -6.0 12% | 1 n74 2.4 8.7 -7.7 18% | 2 n59 1.1 6.1 -10.0 29% | 3 n46 0.1 2.4 -13.2 35% | 4 n35 3.5 5.4 -14.4 37% | 5 n15 5.2 17.5 -11.2 27% | 6+ n17 -2.3 8.8 -22.6 53%
+FWD by gauge off vs on: next12m excess, worst dd
+ g1 off n96 6.2 -15.5 | on n224 8.8 -7.9
+ g2 off n76 6.1 -15.8 | on 8.6 -8.4
+ g3 off n144 4.9 -13.0 | on 10.7 -7.9
+ g4 off n104 8.5 -11.6 | on 12.2 -6.9
+ g5 off n113 4.6 -9.6 | on 14.6 -8.1   (g5 off = US trailing EFA/EEM)
+ g6 off n70 13.5 -12.7 | on 10.0 -7.3
+ g7 off n81 14.7 -8.4 | on 9.4 -8.7
+ g8 off n79 0.1 -18.8 | on 10.2 -7.8
+EP GFC 2007-06..2009-09: 1222134666435666666556222222
+EP COVID 2019-12..2020-09: 2257753111
+EP 2022 2021-10..2023-06: 021453436555433432330
+EP DOTCOM 2000-01..2003-06: 011224112222334433444443330333444433444232
+NOW (QC, last months): 2026-05 score 1, 2026-06 1, 2026-07 1, 2026-08 score ? flags 00001001 pattern (g5 US lagging world, g8 curve re-steepened); Aug: haven_rel -0.03 uup3 +0.013 vix 14.5 vix3m 17.6 curve 0.84 glob_breadth 0.71
+ 2026-06 raw: spy12 22.8% cash12 3.9% spy_vs_200 +8.6% sect_breadth 0.91 cyc_def +9.3% credit +2.8% us_vs_world -9.9% glob_breadth 0.71 haven_rel -23.7% uup3 +1.5% vix 17.7 vix3m 19.5 curve 0.57
