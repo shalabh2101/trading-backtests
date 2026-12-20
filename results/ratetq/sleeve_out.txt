@@ -1,0 +1,15 @@
+2000-2025 sleeve  0%: before final sale   8.0%/yr, after all tax   7.2%/yr, max DD  -55%
+2000-2025 sleeve 10%: before final sale  10.3%/yr, after all tax   9.6%/yr, max DD  -53%
+2000-2025 sleeve 20%: before final sale  12.5%/yr, after all tax  11.9%/yr, max DD  -58%
+2000-2025 sleeve 30%: before final sale  14.5%/yr, after all tax  14.0%/yr, max DD  -64%
+2000-2025 sleeve 100%: before final sale  26.3%/yr, after all tax  25.9%/yr, max DD  -89%
+2007-2025 sleeve  0%: before final sale  10.4%/yr, after all tax   9.3%/yr, max DD  -55%
+2007-2025 sleeve 10%: before final sale  13.5%/yr, after all tax  12.5%/yr, max DD  -52%
+2007-2025 sleeve 20%: before final sale  16.4%/yr, after all tax  15.5%/yr, max DD  -48%
+2007-2025 sleeve 30%: before final sale  19.2%/yr, after all tax  18.4%/yr, max DD  -45%
+2007-2025 sleeve 100%: before final sale  36.3%/yr, after all tax  35.6%/yr, max DD  -49%
+2010-2025 sleeve  0%: before final sale  14.3%/yr, after all tax  12.8%/yr, max DD  -34%
+2010-2025 sleeve 10%: before final sale  17.5%/yr, after all tax  16.3%/yr, max DD  -32%
+2010-2025 sleeve 20%: before final sale  20.5%/yr, after all tax  19.4%/yr, max DD  -30%
+2010-2025 sleeve 30%: before final sale  23.3%/yr, after all tax  22.4%/yr, max DD  -29%
+2010-2025 sleeve 100%: before final sale  40.9%/yr, after all tax  40.1%/yr, max DD  -49%

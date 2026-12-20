@@ -5,6 +5,7 @@
 ## Scoreboard so far
 - **One candidate has beaten SPY after tax:** pure momentum (queue item 2, QuantConnect rerun 2026-12-13, lesson 19) — promising, not proven. Everything else (21 strategies and overlays, incl. value + quality, the S3 VIX gate, Ravish's weekly three-trade system and weekly CSP / covered call / wheel income, regime-switching option hybrids, a monthly defined-risk regime playbook) failed. Second candidate: weekly put spreads as an overlay on 90% SPY (lesson 24): after a >2% down week (S13, fixed rerun: 18.6% vs 15.0%/yr, drawdown 34% vs 32%) or every week (run B: 17.8% vs 15.0%/yr, drawdown 35–38% vs 32%) — thin but real, part of it is leverage.
 - **Earnings drift / PEAD swing (lesson 34, 2026-12-20):** failed. Beats random earnings trades by ~6.6 pts/yr but only ties SPY since 2013 before tax, ~4 pts behind after tax.
+- **RateTQ (Reddit, lesson 35, 2026-12-20):** reproduced exactly (58.8%/yr 2010–25, 43.8% after tax vs SPY 12.8%), but the lead over plain TQQQ is 4 crash years, it was designed on the same data, and 2000–02 survival depends on one setting (−44% to −98%). Not proven; sleeve-sized at most.
 - **Leveraged trend timing (lessons 30–31):** 3x S&P 500 above its 200-day: +6 pts/yr pre-tax over 1951–2026 but only +0.5 pt after tax from 1971, 47–63% drawdowns, and a walk-forward pick loses to SPY. Not a Bucket 2 trade; possibly a tax-free-account idea. The guest's TQQQ version failed (94% drawdown).
 - **Closest calls:**
   - Pure momentum, local engine (superseded by the QC rerun): beat SPY before tax (16.2% vs 13.7%), lost after tax (11.8%), with a 52% drawdown.
@@ -274,6 +275,16 @@ Eight fixed "where is money flowing" gauges (US trend, sector breadth, cyclical 
 - Analyst estimate revisions could not be tested: no free point-in-time data (EODHD keeps only 7 days of consensus, backfilled; Estimize is paid).
 → *Rule:* always run a no-signal control with the same mechanics. A strategy can beat SPY over 25 years only because its base (small/mid, equal weight) did, and the signal's own value is the gap to the control, not to SPY.
 → *Rule:* a pre-2013 lead with a tie since is a size/style effect, not an edge; judge stock-picking strategies on 2013–26 separately.
+
+**35. A leveraged fund that sidesteps a few crashes looks unbeatable in 2010–25; that is the bull market plus three or four lucky exits, not a proven edge. (Added 2026-12-20.)**
+Reddit r/TQQQ "RateTQ": TQQQ or T-bills; new buys blocked when fed funds futures 9 months out price ≥ 50 bp of hikes, sell on QQQ 10/20 SMA cross while blocked, a −4% day or a −3-sd day. Rebuilt from free data (pyfedwatch ZQ settles to Sep 2023, alm0421 prices; `results/ratetq.md`, `analysis/ratetq/`).
+- Reproduced exactly: 58.8%/yr, −42.5% DD, 31 buys 2010–25 (post: 58.82%, −42.51%, 31). After NJ tax 43.8% vs SPY 12.8%; 2000–25 (sim 3x) 27.8% vs 7.2% but an 89% drawdown (97% on clean futures data).
+- Its lead over plain TQQQ is 2018, 2020, 2022 and 2026 alone. 2010–17 it trailed TQQQ hold (47.9% vs 51.7%); excluding 2020 and 2022 it trails (51.1% vs 55.8%). On 1x QQQ it beats QQQ by only 1.1 pts/yr.
+- Neighbours hold in 2010–25 (most variants 45–62%/yr), but in 2000–02 the futures month alone swings the drawdown from −44% (10 months) to −98% (6–7 months). 2008 was dodged for the wrong reason. One day late: −12 pts/yr.
+- Only unseen year, 2026: +36% vs TQQQ −2%, but with the gate assumed open (no futures data after Sep 2023).
+- As a 20% sleeve on SPY: 19.4% vs 12.8% after tax (2010–25), 11.9% vs 7.2% (2000–25) with DD −58% vs −55%.
+→ *Rule:* for any timing rule on a leveraged fund, report its edge over the leveraged fund's own buy-and-hold year by year; if a handful of crash years make all of it, the rule is a crash bet with a sample of three or four.
+→ *Rule:* a rule designed on 2003–25 must be shown surviving 2000–02 across its neighbouring settings, not at one; if survival depends on the setting, size it as if it will go to zero.
 
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
