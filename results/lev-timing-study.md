@@ -53,3 +53,7 @@ By start year (CAGR / after tax / max DD):
 | 2010 | 13.5 / 12.1 / 34% | 14.6 / 11.9 / 56% | 15.4 / 12.1 / 47% | 11.5 / 9.2 / 42% |
 
 Robustness (pre-tax, 1951–2026): without the best 3 years 13.7% vs SPY 10.1% (3x 200-day); behind SPY in 33 of 76 years; 10-year windows beat SPY 90% of the time (worst −7.8%/yr), 20-year windows 99%. Decade CAGR (SPY / 3x 200 / 3x 200+vol): 1950s 17/39/40, 1960s 8/16/15, 1970s 6/6/5, 1980s 17/29/26, 1990s 18/24/19, 2000s −1/0/7, 2010s 13/16/18, 2020s 14/14/13. Yearly table in `results/raw_outputs/lev_timing/detail.txt`.
+
+## Tax-loss harvesting and sleeve scenarios (2026-12-20)
+3x 200-day + vol < 20% rule, after tax: ST gains at 35% / all gains at 21.4% (harvested losses cover the short-term premium) / no tax (unlimited losses). From 1971: 10.5% / 11.6% / 14.2% vs SPY 10.5% / 10.5% / 11.0%. From 2000: 9.9% / 10.6% / 13.0% vs 7.3%. From 2010: 12.1% / 12.7% / 15.4% vs 12.1%.
+Sleeves (SPY + share in the rule, from 1971): 70/30 11.0–11.5% after tax, drawdown 45% vs 55%; 50/50 11.0–11.7%, drawdown 40%. From 2010: 70/30 12.7–13.0% vs 12.1%, drawdown 36% vs 34%. Harvested losses are worth the same elsewhere, so the 35% column is the honest default. Raw output `results/raw_outputs/lev_timing/tax_scenarios.txt`.

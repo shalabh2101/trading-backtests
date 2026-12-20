@@ -1,0 +1,18 @@
+1971 SPY                    pre-tax 11.0% DD 55% worstY -37% | after tax at ST 35% / all 21.4% / zero: 10.5% / 10.5% / 11.0%
+1971 3x 200+vol 100%        pre-tax 14.2% DD 47% worstY -35% | after tax at ST 35% / all 21.4% / zero: 10.5% / 11.6% / 14.2%
+1971 3x 200 100%            pre-tax 14.0% DD 63% worstY -51% | after tax at ST 35% / all 21.4% / zero: 11.0% / 11.6% / 14.0%
+1971 SPY 80 + 3x200vol 20   pre-tax 12.3% DD 49% worstY -30% | after tax at ST 35% / all 21.4% / zero: 10.9% / 11.2% / 12.1%
+1971 SPY 70 + 3x200vol 30   pre-tax 12.8% DD 45% worstY -26% | after tax at ST 35% / all 21.4% / zero: 11.0% / 11.5% / 12.7%
+1971 SPY 50 + 3x200vol 50   pre-tax 13.5% DD 40% worstY -24% | after tax at ST 35% / all 21.4% / zero: 11.0% / 11.7% / 13.4%
+2000 SPY                    pre-tax 8.1% DD 55% worstY -37% | after tax at ST 35% / all 21.4% / zero: 7.3% / 7.3% / 8.1%
+2000 3x 200+vol 100%        pre-tax 13.0% DD 47% worstY -35% | after tax at ST 35% / all 21.4% / zero: 9.9% / 10.6% / 13.0%
+2000 3x 200 100%            pre-tax 10.0% DD 57% worstY -43% | after tax at ST 35% / all 21.4% / zero: 7.9% / 8.2% / 10.0%
+2000 SPY 80 + 3x200vol 20   pre-tax 10.1% DD 49% worstY -29% | after tax at ST 35% / all 21.4% / zero: 8.4% / 8.7% / 9.8%
+2000 SPY 70 + 3x200vol 30   pre-tax 10.5% DD 45% worstY -26% | after tax at ST 35% / all 21.4% / zero: 8.7% / 8.9% / 10.3%
+2000 SPY 50 + 3x200vol 50   pre-tax 11.6% DD 39% worstY -24% | after tax at ST 35% / all 21.4% / zero: 9.0% / 9.5% / 11.3%
+2010 SPY                    pre-tax 13.5% DD 34% worstY -18% | after tax at ST 35% / all 21.4% / zero: 12.1% / 12.1% / 13.5%
+2010 3x 200+vol 100%        pre-tax 15.4% DD 47% worstY -35% | after tax at ST 35% / all 21.4% / zero: 12.1% / 12.7% / 15.4%
+2010 3x 200 100%            pre-tax 14.6% DD 56% worstY -43% | after tax at ST 35% / all 21.4% / zero: 11.9% / 12.2% / 14.6%
+2010 SPY 80 + 3x200vol 20   pre-tax 15.0% DD 36% worstY -20% | after tax at ST 35% / all 21.4% / zero: 12.7% / 12.9% / 14.6%
+2010 SPY 70 + 3x200vol 30   pre-tax 15.3% DD 36% worstY -22% | after tax at ST 35% / all 21.4% / zero: 12.7% / 13.0% / 14.9%
+2010 SPY 50 + 3x200vol 50   pre-tax 15.9% DD 36% worstY -24% | after tax at ST 35% / all 21.4% / zero: 12.5% / 12.9% / 15.4%
