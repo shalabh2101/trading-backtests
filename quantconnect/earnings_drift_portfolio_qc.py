@@ -17,6 +17,7 @@ RULES (base run A)
   * Costs: 10 bps slippage each way, no commission (Robinhood). Start $74,000.
 VARIANTS (set VARIANT): "A" base, "B" idle cash parked in SPY, "C" large caps only (rank 1-500),
   "D" also needs SUE in the top 20% (Morningstar seasonal EPS surprise), "E" hold 20 trading days.
+  Letters combine, e.g. "BD" = SUE filter with idle cash in SPY.
 Output: QC statistics + compact yearly table and per-trade stats in the log.
 """
 
@@ -37,7 +38,7 @@ class EarningsDriftPortfolio(QCAlgorithm):
         self.set_start_date(*START)
         self.set_end_date(*END)
         self.set_cash(CASH)
-        self.hold_days = 20 if VARIANT == "E" else 60
+        self.hold_days = 20 if "E" in VARIANT else 60
         self.add_security_initializer(self.init_sec)
         self.universe_settings.resolution = Resolution.DAILY
         self.universe_settings.schedule.on(self.date_rules.week_start())
@@ -72,7 +73,7 @@ class EarningsDriftPortfolio(QCAlgorithm):
         f.sort(key=lambda x: x.dollar_volume, reverse=True)
         top = f[:UNIV]
         self.rank = {x.symbol: i for i, x in enumerate(top)}
-        if VARIANT == "D" and self.time.month != self.last_month:
+        if "D" in VARIANT and self.time.month != self.last_month:
             self.last_month = self.time.month
             for x in top:
                 self.record_eps(x.symbol, x)
@@ -193,7 +194,7 @@ class EarningsDriftPortfolio(QCAlgorithm):
                 pct = bisect.bisect_left(srt, ear) / len(srt)
             tr.append(ear)
             sq_ok = True
-            if VARIANT == "D":
+            if "D" in VARIANT:
                 try:
                     self.record_eps(sym, self.securities[sym].fundamentals)
                 except Exception:
@@ -208,7 +209,7 @@ class EarningsDriftPortfolio(QCAlgorithm):
                     st.append(s)
             if pct is None or pct < 0.9 or not sq_ok:
                 continue
-            if VARIANT == "C" and bucket != "L":
+            if "C" in VARIANT and bucket != "L":
                 continue
             if sym in self.pos or sym == self.spy:
                 continue
@@ -223,7 +224,7 @@ class EarningsDriftPortfolio(QCAlgorithm):
         tv = self.portfolio.total_portfolio_value
         target = tv / SLOTS
         new_cost = 0.0
-        avail = self.portfolio.cash + (self.portfolio[self.spy].holdings_value if VARIANT == "B" else 0.0)
+        avail = self.portfolio.cash + (self.portfolio[self.spy].holdings_value if "B" in VARIANT else 0.0)
         avail += sum(self.portfolio[s].holdings_value for s, p in self.pos.items() if p["closing"])
         for pct, sym, px in cands[:max(free, 0)]:
             qty = int(min(target, avail - new_cost) * 0.99 / px)
@@ -233,7 +234,7 @@ class EarningsDriftPortfolio(QCAlgorithm):
             self.pos[sym] = {"k": 0, "cost": 0.0, "qty": 0, "closing": False}
             new_cost += qty * px
         # variant B: park idle cash in SPY (target = equity not in stock slots)
-        if VARIANT == "B":
+        if "B" in VARIANT:
             stock_val = sum(self.portfolio[s].holdings_value for s in self.pos) + new_cost
             stock_val -= sum(self.portfolio[s].holdings_value for s, p in self.pos.items() if p["closing"])
             want = max(0.0, tv * 0.98 - stock_val)
