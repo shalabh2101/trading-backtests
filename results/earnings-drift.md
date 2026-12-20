@@ -99,7 +99,7 @@ Open positions at the end are not taxed, which flatters the long-hold exits slig
 | 15% trailing stop, no time limit | 11.1% | 8.9% | 43.3% | 1,457 | +5.1% ± 1.7 | 65 days | 10.0% / 7.5% |
 | 25% trailing stop, no time limit | 10.5% | 9.0% | 49.3% | 582 | +17.3% ± 7.5 | 133 days | 13.4% / 11.3% |
 | −10% stop → breakeven at +10% → trail 15% | 11.5% | 9.3% | **36.5%** | 1,713 | +4.7% ± 1.5 (38% win) | 48 days | 12.8% / 9.8% |
-| −10% stop, else 60 days | _ran, not read yet (browser offline)_ | | | | | | |
+| −10% stop, else 60 days (a2d97ae7…) | 11.1% | 7.7% | 45.7% | 2,841 | +2.5% ± 0.8 (45% win) | 85 days | 11.3% / 7.7% |
 | SPY | 8.2% | 7.0–7.8% | ~55% | | | | |
 
 - Trailing stops do what they promise: most taxable gains become long-term (the losers are cut short-term), so the
@@ -107,6 +107,8 @@ Open positions at the end are not taxed, which flatters the long-hold exits slig
 - But none fixes the real problem: **every exit trails SPY in 2013–26** (by 2.9–7.4 pts after tax), and without the best
   3 years each one trails SPY (TRAIL25 5.6% vs 7.8% after tax; breakeven 8.6% vs 11.2%). The full-period lead is still
   2000–12 small/mid-cap strength, not the exit.
+- The plain 10% stop is the worst after tax (7.7%, all gains short-term) and changes nothing on drawdown (45.7%): it cuts
+  winners that dip before they drift, so trades rise in number but fall in quality.
 - Report of every variant tried: the five exits above, nothing else. No exit is promoted.
 
 ## Verdict: Failed for Bucket 2
