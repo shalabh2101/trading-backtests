@@ -17,6 +17,7 @@ RULES (base run A)
   * Costs: 10 bps slippage each way, no commission (Robinhood). Start $74,000.
 VARIANTS (set VARIANT): "A" base, "B" idle cash parked in SPY, "C" large caps only (rank 1-500),
   "D" also needs SUE in the top 20% (Morningstar seasonal EPS surprise), "E" hold 20 trading days.
+  "R" control: middle 10% of surprises instead of the top 10% (tests whether the signal adds anything).
   Letters combine, e.g. "BD" = SUE filter with idle cash in SPY.
 Output: QC statistics + compact yearly table and per-trade stats in the log.
 """
@@ -207,7 +208,12 @@ class EarningsDriftPortfolio(QCAlgorithm):
                         ss = sorted(st)
                         sq_ok = bisect.bisect_left(ss, s) / len(ss) >= 0.8
                     st.append(s)
-            if pct is None or pct < 0.9 or not sq_ok:
+            if pct is None or not sq_ok:
+                continue
+            if "R" in VARIANT:                 # control: middle 10% of surprises (no signal), same mechanics
+                if not (0.45 <= pct < 0.55):
+                    continue
+            elif pct < 0.9:
                 continue
             if "C" in VARIANT and bucket != "L":
                 continue
