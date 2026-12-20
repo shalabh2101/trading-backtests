@@ -226,3 +226,42 @@ def section_leap(mk, emit):
 
 
 SECTIONS = {"MAIN": section_main, "HIST": section_hist, "SIP": section_sip, "LUMP": section_lump, "LEAP": section_leap}
+
+
+# ----------------------------------------------------------------------------- recheck (2026-12-20, after the fixed tests)
+def section_sip2(mk, emit):
+    """Post-hoc recheck, labelled as such: the opposite (contrarian) SIP rule, and the pre-tax (IRA) view."""
+    sc = monthly_scores(mk)
+    base = run_sip(mk, sc, lambda s: 1.0)
+    emit(f"SIP2 default irr_at {pc(base['irr_at'], 2)} irr_pre {pc(base['irr_pre'], 2)}")
+    def contra(lo, hi, fast=1.5, slow=0.5):
+        def rule(s):
+            if not np.isfinite(s):
+                return 1.0
+            if s >= hi:
+                return fast
+            if s <= lo:
+                return slow
+            return 1.0
+        return rule
+    for nm, rule in (("tested(slow when risk-off)", sip_mult_rule()),
+                     ("contra 0-1:50% 5+:150%", contra(1, 5)), ("contra 0:75% 5+:150%", contra(0, 5, 1.5, 0.75)),
+                     ("contra 0-1:75% 4+:150%", contra(1, 4, 1.5, 0.75)), ("contra 0-1:50% 5+:200%", contra(1, 5, 2.0, 0.5)),
+                     ("contra 0-1:75% 6+:200%", contra(1, 6, 2.0, 0.75))):
+        r = run_sip(mk, sc, rule)
+        line = f" {nm}: at {100 * (r['irr_at'] - base['irr_at']):+.2f} pre {100 * (r['irr_pre'] - base['irr_pre']):+.2f} final {r['final_at'] - base['final_at']:+.0f} buf {r['buf_end']:.0f}"
+        for a, b in (("2000-01-01", "2012-12-31"), ("2013-01-01", None)):
+            bd = run_sip(mk, sc, lambda s: 1.0, start=a, end=b)
+            rr = run_sip(mk, sc, rule, start=a, end=b)
+            line += f" | {a[:4]} {100 * (rr['irr_at'] - bd['irr_at']):+.2f}"
+        emit(line)
+    g8 = monthly_scores(mk, only="g8")
+    r = run_sip(mk, g8, contra(1, 5))
+    emit(f" contra g8 alone: at {100 * (r['irr_at'] - base['irr_at']):+.2f}")
+    # LEAP and lump pre-tax view
+    nv, al = run_leap(mk, "never", tax=False), run_leap(mk, None, tax=False)
+    cg = run_leap(mk, gate_from(sc), tax=False)
+    emit(f" LEAP pre-tax (IRA): SPY {pc(nv['cagr_pre'])} always {pc(al['cagr_pre'])} comp {pc(cg['cagr_pre'])} dd {pc(nv['dd'])}/{pc(al['dd'])}/{pc(cg['dd'])}")
+
+
+SECTIONS["SIP2"] = section_sip2
