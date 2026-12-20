@@ -154,8 +154,7 @@ class EarningsDriftStudy(QCAlgorithm):
             got = data.get(EODHDUpcomingEarnings)
             if got is not None and len(got) > 0:
                 rows = []
-                for kv in got:
-                    v = kv.value
+                for _k, v in got.items():
                     if hasattr(v, "report_date"):
                         rows.append(v)
                     else:
