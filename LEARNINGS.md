@@ -4,6 +4,7 @@
 
 ## Scoreboard so far
 - **One candidate has beaten SPY after tax:** pure momentum (queue item 2, QuantConnect rerun 2026-12-13, lesson 19) — promising, not proven. Everything else (21 strategies and overlays, incl. value + quality, the S3 VIX gate, Ravish's weekly three-trade system and weekly CSP / covered call / wheel income, regime-switching option hybrids, a monthly defined-risk regime playbook) failed. Second candidate: weekly put spreads as an overlay on 90% SPY (lesson 24): after a >2% down week (S13, fixed rerun: 18.6% vs 15.0%/yr, drawdown 34% vs 32%) or every week (run B: 17.8% vs 15.0%/yr, drawdown 35–38% vs 32%) — thin but real, part of it is leverage.
+- **Earnings drift / PEAD swing (lesson 34, 2026-12-20):** failed. Beats random earnings trades by ~6.6 pts/yr but only ties SPY since 2013 before tax, ~4 pts behind after tax.
 - **Leveraged trend timing (lessons 30–31):** 3x S&P 500 above its 200-day: +6 pts/yr pre-tax over 1951–2026 but only +0.5 pt after tax from 1971, 47–63% drawdowns, and a walk-forward pick loses to SPY. Not a Bucket 2 trade; possibly a tax-free-account idea. The guest's TQQQ version failed (94% drawdown).
 - **Closest calls:**
   - Pure momentum, local engine (superseded by the QC rerun): beat SPY before tax (16.2% vs 13.7%), lost after tax (11.8%), with a 52% drawdown.
@@ -262,6 +263,15 @@ Eight fixed "where is money flowing" gauges (US trend, sector breadth, cyclical 
 → *Rule:* a risk gauge that is right about drawdowns can still lose money as a deployment signal, because the same readings sit at the cheapest entry points. Test the money decision, not the forecast.
 → *Rule:* adding gauges to a count did not beat the simple trend gauge; before building a composite, show that it beats its best single input.
 → *Rule:* if money must be staged for comfort, stage it by a signal rather than a fixed 12-month schedule, but "all in now" is still the better default.
+
+**34. Earnings drift (PEAD) is a real relative signal but no Bucket 2 edge: it sits on equal-weighted mid caps, which lag SPY since 2013. (Added 2026-12-20.)**
+130k earnings events, top 1,500 US stocks, 2000–26 (QC, EODHD report dates, `results/earnings-drift.md`).
+- Event study: the top 10% of earnings reactions beat SPY by only ~0.8% over the next 60 days after costs, CI includes zero; mid caps flip sign after 2012; ~0 without the best 3 years. Matches Martineau (2022): PEAD outside microcaps has been gone since ~2006.
+- Portfolio ($74k, 20 slots, 60-day hold): 12.8%/yr vs SPY 8.2%, drawdown 45% vs 55%, ~8.7% vs 7.0–7.8% after tax. But 2013–26: 14.8% vs 14.9% pre-tax, ~9.9% vs ~14.2% after tax (≈ −$3k/yr at $74k). All of the lead is from 2000–12.
+- A no-signal control (middle 10% of reactions, same mechanics) made 7.1%/yr: the signal adds ~6.6 pts/yr over random earnings trades in both halves, but the base (equal-weighted mid caps held 60 days) is far below SPY.
+- Analyst estimate revisions could not be tested: no free point-in-time data (EODHD keeps only 7 days of consensus, backfilled; Estimize is paid).
+→ *Rule:* always run a no-signal control with the same mechanics. A strategy can beat SPY over 25 years only because its base (small/mid, equal weight) did, and the signal's own value is the gap to the control, not to SPY.
+→ *Rule:* a pre-2013 lead with a tie since is a size/style effect, not an edge; judge stock-picking strategies on 2013–26 separately.
 
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**

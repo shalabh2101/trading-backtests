@@ -53,5 +53,39 @@ dilutes EAR for them (entry is then at the reaction open, not after it). No look
 includes zero, mid caps flip sign after 2012, and without the best 3 years (mostly 2020) the drift is ~0. This matches
 Martineau (2022): PEAD outside microcaps is gone. Analyst revisions untested (no free point-in-time data).
 
-## Phase 2 — portfolio (`quantconnect/earnings_drift_portfolio_qc.py`)
-_pending_
+## Phase 2 — portfolio (`quantconnect/earnings_drift_portfolio_qc.py`, QC project 41306784)
+$74k, 2000-01 to 2026-09, buy the top-10% EAR events (highest first) at the next open, 1/20 of equity each, sell after
+60 trading days, 10 bps slippage each way, no margin. After-tax: 35% on each year's net realized gain with loss
+carry-forward (`analysis/earnings_drift_aftertax.py`); SPY 21.4% on dividends yearly, range = hold vs sell at the end.
+
+| Run | CAGR pre-tax | After tax | Max DD | Trades | Mean trade (95% CI) |
+|---|---|---|---|---|---|
+| **A** top 10% surprises (backtest 142706928c…) | **12.8%** | **~8.7%** | **45.0%** | 2,102 | +3.67% ± 0.92 (59% win) |
+| **R** control: middle 10% (no signal), same mechanics (989efdd5…) | 7.1% | ~4.7% | 52.9% | 2,093 | +2.17% ± 0.64 (57% win) |
+| SPY buy-and-hold | 8.2% | 7.0–7.8% | ~55% | — | — |
+| BD SPY core + top-EAR and top-SUE trades (8abb1694…) | _result not read yet (browser went offline)_ | | | | |
+
+Slots were always full (80 trades a year; 11,671 signals skipped for lack of a slot).
+
+**Splits (pre-tax / after tax vs SPY pre-tax):**
+- 2000–12: A 10.7% / 7.5% vs SPY 1.6%. 2013–26: A 14.8% / **9.9%** vs SPY **14.9%** (≈14.2% after tax).
+  The whole lead over SPY comes from the first half: **sign flip in the second half = fails the bar.**
+- Without the 3 best years vs SPY (2001, 2003, 2009): A 8.6% pre-tax / 4.9% after tax vs SPY 7.8%.
+- In dollars at $74k, 2013–26: about −$3,000 a year after tax vs holding SPY.
+- Signal vs control (A − R by year): +6.6 pts/yr ± 5.9, similar in both halves (+7.0 / +6.2). So big positive
+  reactions do beat random earnings trades. The problem is the base: 20 equal-weighted mid caps held 60 days earn
+  less than SPY since 2013, and the signal only lifts that back to about SPY before tax.
+
+Yearly (A pre-tax / SPY): 2000 −19/−8, 2001 +39/−13, 2002 −5/−21, 2003 +63/+24, 2004 +6/+13, 2005 +10/+5,
+2006 +4/+14, 2007 +12/+7, 2008 −20/−38, 2009 +53/+28, 2010 +21/+14, 2011 −10/+3, 2012 +18/+16, 2013 +41/+31,
+2014 +6/+16, 2015 +4/+1, 2016 +19/+12, 2017 +19/+21, 2018 +7/−6, 2019 +22/+33, 2020 +36/+16, 2021 +27/+28,
+2022 −28/−17, 2023 +25/+26, 2024 +4/+28, 2025 +14/+16, 2026 (to Sep) +27/+12.
+
+## Verdict: Failed for Bucket 2
+- The earnings reaction is a real relative signal (it beats random earnings trades by ~6 pts/yr), but in a long-only
+  cash account it only beat SPY in 2000–12, when equal-weighted small and mid caps beat the S&P anyway. Since 2013 it
+  ties SPY before tax and trails by ~4 pts a year after tax, with a −28% 2022.
+- Fails the pre-set bars: Phase 1 CI includes zero; Phase 2 flips sign in the second half and loses without its
+  best 3 years. Analyst revisions could not be tested on free data.
+- Not worth more variants: the gap since 2013 (~4 pts after tax) is bigger than anything a filter has added in this
+  lab (lesson: don't add a filter whose gain is smaller than its own CI).
