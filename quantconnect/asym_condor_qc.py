@@ -124,7 +124,7 @@ class AsymCondorBooks(QCAlgorithm):
         self.books.append(Book("Bc", "B", 0, "call"))
 
         self.refs = {}              # contract symbol -> books holding it
-        self.tr = 1.0               # SPY total-return index (dividends reinvested)
+        self.tri = 1.0               # SPY total-return index (dividends reinvested)
         self.last_px = None
         self.tr_start = None
         self.spy_peak = 0.0
@@ -200,11 +200,11 @@ class AsymCondorBooks(QCAlgorithm):
     # ---------------- main loop ----------------
     def on_data(self, data: Slice):
         if data.dividends.contains_key(self.spy) and self.last_px:
-            self.tr *= 1.0 + float(data.dividends[self.spy].distribution) / self.last_px
+            self.tri *= 1.0 + float(data.dividends[self.spy].distribution) / self.last_px
         bar = data.bars.get(self.spy)
         if bar is not None:
             if self.last_px:
-                self.tr *= float(bar.close) / self.last_px
+                self.tri *= float(bar.close) / self.last_px
             self.last_px = float(bar.close)
         if self.is_warming_up or self.last_px is None:
             return
@@ -300,7 +300,7 @@ class AsymCondorBooks(QCAlgorithm):
                     self.add_option_contract(s, Resolution.HOUR)
                 self.refs[s].add(b.name)
             qty = int(RISK_PCT * b.eq / ml); qty_tb = int(RISK_PCT * b.eq_tb / ml)
-            ov_total = b.ov_units * self.tr + b.ov_cash
+            ov_total = b.ov_units * self.tri + b.ov_cash
             qty_ov = int(RISK_PCT * ov_total / ml)
             b.pos = dict(entry=self.time, exp=exp, credit=credit, width=width, ml=ml, fees=fees, syms=syms,
                          qty=max(qty, 0), qty_tb=max(qty_tb, 0), qty_ov=max(qty_ov, 0))
@@ -368,24 +368,24 @@ class AsymCondorBooks(QCAlgorithm):
     # ---------------- daily bookkeeping ----------------
     def new_day(self, today):
         if self.tr_start is None:
-            self.tr_start = self.tr
-            self.base_units = 0.9 * 100000 / self.tr; self.base_cash = 0.1 * 100000
+            self.tr_start = self.tri
+            self.base_units = 0.9 * 100000 / self.tri; self.base_cash = 0.1 * 100000
             for b in self.books:
-                b.ov_units = 0.9 * 100000 / self.tr; b.ov_cash = 0.1 * 100000
+                b.ov_units = 0.9 * 100000 / self.tri; b.ov_cash = 0.1 * 100000
                 b.ov_year_start = 100000.0
-            self.cur_year = today.year; self.year_tr0 = self.tr
+            self.cur_year = today.year; self.year_tr0 = self.tri
             return
         if today.year != self.cur_year:
-            self.spy_years[self.cur_year] = self.tr / self.year_tr0 - 1
-            self.year_tr0 = self.tr
-            tot = self.base_units * self.tr + self.base_cash
-            self.base_units = 0.9 * tot / self.tr; self.base_cash = 0.1 * tot
+            self.spy_years[self.cur_year] = self.tri / self.year_tr0 - 1
+            self.year_tr0 = self.tri
+            tot = self.base_units * self.tri + self.base_cash
+            self.base_units = 0.9 * tot / self.tri; self.base_cash = 0.1 * tot
             for b in self.books:
-                tot = b.ov_units * self.tr + b.ov_cash
+                tot = b.ov_units * self.tri + b.ov_cash
                 b.ov_years[self.cur_year] = tot / b.ov_year_start - 1
                 b.ov_year_start = tot
                 if b.pos is None:      # rebalance only when flat, so open risk stays funded
-                    b.ov_units = 0.9 * tot / self.tr; b.ov_cash = 0.1 * tot
+                    b.ov_units = 0.9 * tot / self.tri; b.ov_cash = 0.1 * tot
             self.cur_year = today.year
 
     def mark(self, today):
@@ -397,9 +397,9 @@ class AsymCondorBooks(QCAlgorithm):
             b.ov_cash *= 1 + rr * dt
             coll = b.pos["qty_tb"] * b.pos["ml"] if b.pos else 0.0
             b.eq_tb += max(b.eq_tb - coll, 0) * rr * dt
-        v = self.tr / self.tr_start
+        v = self.tri / self.tr_start
         self.spy_peak = max(self.spy_peak, v); self.spy_dd = max(self.spy_dd, 1 - v / self.spy_peak)
-        bv = self.base_units * self.tr + self.base_cash
+        bv = self.base_units * self.tri + self.base_cash
         self.base_peak = max(self.base_peak, bv); self.base_dd = max(self.base_dd, 1 - bv / self.base_peak)
         for b in self.books:
             open_pl = 0.0
@@ -409,7 +409,7 @@ class AsymCondorBooks(QCAlgorithm):
                     open_pl = min(max(b.pos["credit"] - m, -(b.pos["width"] - b.pos["credit"])), b.pos["credit"]) * 100.0
             e = b.eq + (b.pos["qty"] * open_pl if b.pos else 0)
             et = b.eq_tb + (b.pos["qty_tb"] * open_pl if b.pos else 0)
-            ov = b.ov_units * self.tr + b.ov_cash + (b.pos["qty_ov"] * open_pl if b.pos else 0)
+            ov = b.ov_units * self.tri + b.ov_cash + (b.pos["qty_ov"] * open_pl if b.pos else 0)
             b.peak = max(b.peak, e); b.dd = max(b.dd, 1 - e / b.peak)
             b.peak_tb = max(b.peak_tb, et); b.dd_tb = max(b.dd_tb, 1 - et / b.peak_tb)
             b.ov_peak = max(b.ov_peak, ov); b.ov_dd = max(b.ov_dd, 1 - ov / b.ov_peak)
@@ -419,9 +419,9 @@ class AsymCondorBooks(QCAlgorithm):
         if self.tr_start is None:
             self.log("no data"); return
         yrs = self.n_days / 252.0
-        self.spy_years[self.cur_year] = self.tr / self.year_tr0 - 1
-        spy_c = (self.tr / self.tr_start) ** (1 / yrs) - 1
-        bv = self.base_units * self.tr + self.base_cash
+        self.spy_years[self.cur_year] = self.tri / self.year_tr0 - 1
+        spy_c = (self.tri / self.tr_start) ** (1 / yrs) - 1
+        bv = self.base_units * self.tri + self.base_cash
         self.log(f"ASYM BOOKS {START}-{END} yrs={yrs:.2f} SPY_TR cagr={spy_c*100:.2f} dd={self.spy_dd*100:.1f} "
                  f"base90/10 cagr={((bv/1e5)**(1/yrs)-1)*100:.2f} dd={self.base_dd*100:.1f}")
         self.log("SPYyr " + " ".join(f"{y%100}:{v*100:.0f}" for y, v in sorted(self.spy_years.items())))
@@ -446,7 +446,7 @@ class AsymCondorBooks(QCAlgorithm):
             exits = {}
             for t in b.trades:
                 exits[t[3]] = exits.get(t[3], 0) + 1
-            ov = b.ov_units * self.tr + b.ov_cash
+            ov = b.ov_units * self.tri + b.ov_cash
             f = lambda xs: (sum(xs) / len(xs)) if xs else 0
             self.log(f"{b.name},{n},{mu:+.3f},{ci:.3f},{100*sum(1 for x in R if x>0)/n:.0f},{f(h1):+.3f},{f(h2):+.3f},"
                      f"{ex_mu:+.3f},{((b.eq/1e5)**(1/yrs)-1)*100:.2f},{b.dd*100:.1f},"
