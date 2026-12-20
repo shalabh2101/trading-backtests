@@ -22,7 +22,7 @@ Universe: the 1,500 most-traded US stocks with price > $5, split into L (rank 1-
 Output: compact aggregate tables in the log (free tier log cap is 10 KB). No raw data is exported.
 """
 
-START = (2017, 6, 1)
+START = (2018, 1, 1)
 END = (2018, 12, 31)
 UNIV = 1500
 LARGE = 500
@@ -45,7 +45,7 @@ class EarningsDriftStudy(QCAlgorithm):
         self.universe_settings.resolution = Resolution.DAILY
         self.universe_settings.schedule.on(self.date_rules.week_start())
         self.add_universe(self.select)
-        self.add_universe(EODHDUpcomingEarnings, self.on_upcoming)
+        self.earn = self.add_data(EODHDUpcomingEarnings, "earnings").symbol
         self.spy = self.add_equity("SPY", Resolution.DAILY).symbol
 
         self.rank = {}            # symbol -> dollar-volume rank at last selection
@@ -58,7 +58,7 @@ class EarningsDriftStudy(QCAlgorithm):
         self.trail = {"L": deque(maxlen=TRAIL), "M": deque(maxlen=TRAIL)}
         self.strail = {"L": deque(maxlen=TRAIL), "M": deque(maxlen=TRAIL)}
         self.acc = defaultdict(lambda: [0, 0.0, 0.0])
-        self.c = defaultdict(int)
+        self.cnt = defaultdict(int)
         self.last_month = -1
         self.spy_open = None
         self.samples = 0
@@ -82,11 +82,13 @@ class EarningsDriftStudy(QCAlgorithm):
         return list(keep)
 
     def on_upcoming(self, rows):
+        self.cnt["rows"] += len(rows)
+        self.cnt["days_with_rows"] += 1
         for d in rows:
             try:
                 rd = d.report_date.date()
             except Exception:
-                self.c["bad_date"] += 1
+                self.cnt["bad_date"] += 1
                 continue
             t = str(d.report_time).lower()
             code = "B" if "before" in t else ("A" if "after" in t else "U")
@@ -97,10 +99,9 @@ class EarningsDriftStudy(QCAlgorithm):
             self.upcoming[sym] = (rd, code)
             try:
                 if d.estimate is not None and float(d.estimate) != 0:
-                    self.c["est_nonzero"] += 1
+                    self.cnt["est_nonzero"] += 1
             except Exception:
                 pass
-        return Universe.UNCHANGED
 
     # ---------------- helpers ----------------
     def record_eps(self, sym, fobj):
@@ -115,7 +116,7 @@ class EarningsDriftStudy(QCAlgorithm):
                 return
             self.eps[sym][pe] = float(eps)
         except Exception:
-            self.c["eps_err"] += 1
+            self.cnt["eps_err"] += 1
 
     def sue(self, sym, report_date):
         h = self.eps.get(sym)
@@ -149,6 +150,24 @@ class EarningsDriftStudy(QCAlgorithm):
 
     # ---------------- daily ----------------
     def on_data(self, data: Slice):
+        try:
+            got = data.get(EODHDUpcomingEarnings)
+            if got is not None and len(got) > 0:
+                rows = []
+                for kv in got:
+                    v = kv.value
+                    if hasattr(v, "report_date"):
+                        rows.append(v)
+                    else:
+                        try:
+                            rows.extend(list(v))
+                        except Exception:
+                            self.cnt["row_shape"] += 1
+                self.on_upcoming(rows)
+        except Exception as ex:
+            self.cnt["earn_err"] += 1
+            if self.cnt["earn_err"] < 3:
+                self.log(f"earn_err {ex}")
         sb = data.bars.get(self.spy)
         if sb is None:
             return
@@ -159,7 +178,7 @@ class EarningsDriftStudy(QCAlgorithm):
         for e in self.entering:
             b = data.bars.get(e["sym"])
             if b is None or b.open <= 0:
-                self.c["no_entry_bar"] += 1
+                self.cnt["no_entry_bar"] += 1
                 continue
             e["px"] = float(b.open); e["spy"] = spy_open; e["k"] = 0; e["last"] = float(b.close); e["miss"] = 0
             self.active.append(e)
@@ -177,7 +196,7 @@ class EarningsDriftStudy(QCAlgorithm):
             if e["k"] in HORIZONS or e["miss"] >= 15:
                 ks = [h for h in HORIZONS if h >= e["k"]] if e["miss"] >= 15 else [e["k"]]
                 if e["miss"] >= 15:
-                    self.c["vanished"] += 1
+                    self.cnt["vanished"] += 1
                 for h in ks:
                     raw = e["last"] / e["px"] - 1 - COST
                     ab = raw - (spy_close / e["spy"] - 1)
@@ -205,7 +224,7 @@ class EarningsDriftStudy(QCAlgorithm):
             sym, rd, code = p["sym"], p["rd"], p["code"]
             ch = self.closes.get(sym)
             if not ch:
-                del self.pending[key]; self.done.add(key); self.c["no_closes"] += 1; continue
+                del self.pending[key]; self.done.add(key); self.cnt["no_closes"] += 1; continue
             # reaction window end: B -> rd, A/U -> first trading day after rd
             end_ok = (today >= rd) if code == "B" else (today > rd)
             if not end_ok:
@@ -216,18 +235,18 @@ class EarningsDriftStudy(QCAlgorithm):
             del self.pending[key]
             self.done.add(key)
             if b is None:
-                self.c["no_bar_end"] += 1; continue
+                self.cnt["no_bar_end"] += 1; continue
             start_before = rd if code in ("B", "U") else rd + timedelta(days=1)   # start = last close before this date
             pre = [c for d, c in ch if d < start_before]
             spre = [c for d, c in self.spy_hist if d < start_before]
             if code == "A":
                 pre = [c for d, c in ch if d <= rd]; spre = [c for d, c in self.spy_hist if d <= rd]
             if not pre or not spre:
-                self.c["no_pre"] += 1; continue
+                self.cnt["no_pre"] += 1; continue
             ear = float(b.close) / pre[-1] - 1 - (spy_close / spre[-1] - 1)
             rnk = self.rank.get(sym)
             if rnk is None:
-                self.c["not_in_univ"] += 1; continue
+                self.cnt["not_in_univ"] += 1; continue
             bucket = "L" if rnk < LARGE else "M"
             tr = self.trail[bucket]
             dec = None
@@ -236,12 +255,12 @@ class EarningsDriftStudy(QCAlgorithm):
                 dec = min(9, int(10 * bisect.bisect_left(srt, ear) / len(srt)))
             tr.append(ear)
             self.add(("ABS", code), abs(ear))
-            self.c["ev_" + code] += 1
+            self.cnt["ev_" + code] += 1
             # SUE from point-in-time fundamentals
             try:
                 self.record_eps(sym, self.securities[sym].fundamentals)
             except Exception:
-                self.c["fund_err"] += 1
+                self.cnt["fund_err"] += 1
             s = self.sue(sym, rd)
             sq = None
             if s is not None:
@@ -250,9 +269,9 @@ class EarningsDriftStudy(QCAlgorithm):
                     ss = sorted(st)
                     sq = min(4, int(5 * bisect.bisect_left(ss, s) / len(ss)))
                 st.append(s)
-                self.c["sue_ok"] += 1
+                self.cnt["sue_ok"] += 1
             else:
-                self.c["sue_none"] += 1
+                self.cnt["sue_none"] += 1
             if dec is None:
                 continue
             self.entering.append({"sym": sym, "b": bucket, "dec": dec, "sq": sq, "y": rd.year,
@@ -287,7 +306,7 @@ class EarningsDriftStudy(QCAlgorithm):
 
     def on_end_of_algorithm(self):
         L = self.log
-        L(f"EDS counts {dict(self.c)}")
+        L(f"EDS counts {dict(self.cnt)}")
         L("ABS EAR by report time (mean bp/n): " + " ".join(f"{c}:{self.fmt(('ABS', c))}" for c in "BAU"))
         eras = ["E1", "E2", "E3", "E4"]
         for b in ("L", "M"):
