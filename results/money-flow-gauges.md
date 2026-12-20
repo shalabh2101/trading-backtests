@@ -114,6 +114,21 @@ QC's data stops at Sep 18, so this uses Robinhood split-adjusted closes plus app
 
 **Composite: 5 of 7 risk-off**, up from 1 in Jun–Aug 2026. Historically a 5+ reading came with a 41% chance of a >15% SPY drop within a year, but also the best average following-year return (+12.9% over T-bills, very wide range). Per the tests above, that reading is **not** a reason to change the SIP, delay a lump sum or exit LEAPs: every rule that acted on it lost money after tax.
 
+## Recheck after Sam's challenge (post-hoc, same engine, backtest b72dc596…)
+Did we test the wrong direction? The forward-return table says high scores came before good years, so the opposite rule (buy *more* when risk-off) was run too. These were chosen after seeing the data, so a pass would only have been a lead.
+| SIP rule (after tax, vs plain SIP) | 2000–26 | 2000–12 | 2013–26 |
+|---|---|---|---|
+| Tested: slow when risk-off | −0.06 | −0.15 | −0.08 |
+| Contrarian 0–1: 50%, 5+: 150% | −0.65 (−$232k) | −0.20 | −2.24 |
+| Contrarian 0: 75%, 5+: 150% | −0.08 | −0.05 | −0.20 |
+| Contrarian 0–1: 75%, 4+: 150% | −0.05 | +0.08 | −0.60 |
+| Contrarian 0–1: 50%, 5+: 200% | −0.34 | +0.08 | −1.79 |
+| Contrarian 0–1: 75%, 6+: 200% | −0.14 | +0.07 | −0.93 |
+| Contrarian, gauge 8 alone | −1.78 | | |
+
+Both directions lose. The problem isn't the direction: any rule that sits on cash while waiting gives up more than it gains from buying cheaper. Pre-tax (an IRA) gives the same answer for the SIP (pre-tax diffs match after-tax within 0.02).
+LEAP gate pre-tax (IRA view): SPY 8.5%, LEAPs always 15.1%, gated 15.1% with drawdown −56% vs −65%. In a tax-free account the gate costs nothing and trims the drawdown by 13%, still short of the 25% bar.
+
 ## Lessons
 See LEARNINGS.md lesson 33.
 
