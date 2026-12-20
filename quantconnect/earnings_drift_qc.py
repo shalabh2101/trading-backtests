@@ -22,8 +22,8 @@ Universe: the 1,500 most-traded US stocks with price > $5, split into L (rank 1-
 Output: compact aggregate tables in the log (free tier log cap is 10 KB). No raw data is exported.
 """
 
-START = (2018, 1, 1)
-END = (2018, 12, 31)
+START = (2000, 1, 1)
+END = (2026, 9, 30)
 UNIV = 1500
 LARGE = 500
 HORIZONS = (5, 20, 40, 60)
@@ -114,6 +114,8 @@ class EarningsDriftStudy(QCAlgorithm):
             pe = pe.date()
             if pe.year < 1990:
                 return
+            if pe not in self.eps[sym]:
+                self.cnt["eps_rec"] += 1
             self.eps[sym][pe] = float(eps)
         except Exception:
             self.cnt["eps_err"] += 1
@@ -229,8 +231,8 @@ class EarningsDriftStudy(QCAlgorithm):
             if not end_ok:
                 continue
             b = data.bars.get(sym)
-            if code == "A" and today == rd:
-                continue
+            if b is None and (today - rd).days <= 4:
+                continue                      # wait for the first bar after the report
             del self.pending[key]
             self.done.add(key)
             if b is None:
