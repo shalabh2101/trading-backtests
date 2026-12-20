@@ -269,6 +269,7 @@ Eight fixed "where is money flowing" gauges (US trend, sector breadth, cyclical 
 - Event study: the top 10% of earnings reactions beat SPY by only ~0.8% over the next 60 days after costs, CI includes zero; mid caps flip sign after 2012; ~0 without the best 3 years. Matches Martineau (2022): PEAD outside microcaps has been gone since ~2006.
 - Portfolio ($74k, 20 slots, 60-day hold): 12.8%/yr vs SPY 8.2%, drawdown 45% vs 55%, ~8.7% vs 7.0–7.8% after tax. But 2013–26: 14.8% vs 14.9% pre-tax, ~9.9% vs ~14.2% after tax (≈ −$3k/yr at $74k). All of the lead is from 2000–12.
 - A no-signal control (middle 10% of reactions, same mechanics) made 7.1%/yr: the signal adds ~6.6 pts/yr over random earnings trades in both halves, but the base (equal-weighted mid caps held 60 days) is far below SPY.
+- SPY core + trades only when the reaction AND the EPS surprise are both extreme (~20 trades/yr): 9.9% vs 8.2% pre-tax, 17.9% vs 14.9% in 2013–26, but the lead is 2020 and 2026; without the best 3 years 9.9% vs 10.3%, after tax 6.8–8.0% vs SPY 7.0–7.8%.
 - Analyst estimate revisions could not be tested: no free point-in-time data (EODHD keeps only 7 days of consensus, backfilled; Estimize is paid).
 → *Rule:* always run a no-signal control with the same mechanics. A strategy can beat SPY over 25 years only because its base (small/mid, equal weight) did, and the signal's own value is the gap to the control, not to SPY.
 → *Rule:* a pre-2013 lead with a tie since is a size/style effect, not an edge; judge stock-picking strategies on 2013–26 separately.

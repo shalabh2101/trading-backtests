@@ -63,9 +63,16 @@ carry-forward (`analysis/earnings_drift_aftertax.py`); SPY 21.4% on dividends ye
 | **A** top 10% surprises (backtest 142706928c…) | **12.8%** | **~8.7%** | **45.0%** | 2,102 | +3.67% ± 0.92 (59% win) |
 | **R** control: middle 10% (no signal), same mechanics (989efdd5…) | 7.1% | ~4.7% | 52.9% | 2,093 | +2.17% ± 0.64 (57% win) |
 | SPY buy-and-hold | 8.2% | 7.0–7.8% | ~55% | — | — |
-| BD SPY core + top-EAR and top-SUE trades (8abb1694…) | _result not read yet (browser went offline)_ | | | | |
+| **BD** SPY core + trades only when EAR top 10% AND SUE top 20%, idle cash in SPY (8abb1694…) | 9.85% | ~6.8–8.0% | 50.7% | 455 | +5.14% ± 2.39 (61% win) |
 
-Slots were always full (80 trades a year; 11,671 signals skipped for lack of a slot).
+Slots were always full in A and R (80 trades a year; 11,671 signals skipped for lack of a slot). BD trades rarely
+(~20 a year from 2004; SUE needs 2 years of EPS history, so 2000–03 is pure SPY).
+
+**Run BD (SPY core + combined surprise):** 2000–12 1.9% vs SPY 1.6%; 2013–26 17.9% vs SPY 14.9% pre-tax, but ~11.9%
+after tax if every realized gain is taxed at 35% (the SPY parking is rebalanced every few weeks, so most of its sells
+are short-term). After-tax range for the full period 6.8% (all at 35%) to 8.0% (all at 21.4%) vs SPY 7.0–7.8%: a tie at
+best. The lead is 2020 (+43% vs +16%) and 2026 (+31% vs +12%); without the best 3 years 9.9% vs SPY 10.3% pre-tax.
+Per trade +5.1% ± 2.4% raw over 60 days (not vs SPY). Fails the bar: loses without its best 3 years, no after-tax edge.
 
 **Splits (pre-tax / after tax vs SPY pre-tax):**
 - 2000–12: A 10.7% / 7.5% vs SPY 1.6%. 2013–26: A 14.8% / **9.9%** vs SPY **14.9%** (≈14.2% after tax).

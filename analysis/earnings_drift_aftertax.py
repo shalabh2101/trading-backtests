@@ -62,3 +62,22 @@ for i,(y,r,ra) in enumerate(o):
     a*=1+r; at*=1+ra; s*=bench[i+1]/bench[i]
 n=26.75-3
 print("A pre %.2f AT %.2f SPY pre %.2f"%((a**(1/n)-1)*100,(at**(1/n)-1)*100,(s**(1/n)-1)*100))
+print("---- BD")
+E=[67.0,61.4,49.6,61.2,67.5,71.4,80.5,84.3,59.7,74.5,80.8,81.7,94.7,125.8,142.1,143.9,163.2,209.1,195.0,248.8,355.2,475.9,400.3,501.1,651.4,698.3,912.9]
+Rl=[0,0,0,0,-5.7,1.4,2.0,9.3,-7.0,-1.1,-2.8,2.3,11.5,23.2,18.7,16.0,8.9,41.7,15.4,12.1,85.2,157.3,-38.3,6.8,179.7,101.1,213.7]
+st=[74.0]+E[:-1]
+BD=[(2000+i,st[i],E[i],Rl[i]) for i in range(27)]
+for rate in (0.35,0.214):
+    c,oo=aftertax(BD,rate); print(f"BD pre {((912.9/74)**(1/26.75)-1)*100:.2f}% AT@{rate} {c*100:.2f}%")
+c,o=aftertax(BD)
+for lo,hi in [(2000,2012),(2013,2026)]:
+    print("BD",lo,hi, ["%.2f%%"%(x*100) for x in halves(lo,hi)])
+ex=sorted([(o[i][1]-(bench[i+1]/bench[i]-1),o[i][0]) for i in range(len(o))],reverse=True)
+print("best", ex[:3])
+skip={y for _,y in ex[:3]}
+a=s=at=1
+for i,(y,r,ra) in enumerate(o):
+    if y in skip: continue
+    a*=1+r; at*=1+ra; s*=bench[i+1]/bench[i]
+n=23.75; print("no best3 BD pre %.2f AT %.2f SPY %.2f"%((a**(1/n)-1)*100,(at**(1/n)-1)*100,(s**(1/n)-1)*100))
+print(" ".join(f"{y%100:02d}:{r*100:+.0f}/{(bench[i+1]/bench[i]-1)*100:+.0f}" for i,(y,r,ra) in enumerate(o)))
