@@ -178,6 +178,14 @@ def run_sleeve(mk, universe=SECT11, lookbacks=(3, 6, 12), N=3, B=4, filt="cash12
             for t in names:
                 wn[cols.index(t)] = 1.0 / len(names)
             target, ncash = names, 0
+        elif mode == "ewf":   # equal weight over the eligible universe, failing sectors' shares in cash
+            names = list(table.keys())
+            target = [t for t in names if passes(filt, table[t][1], mk, sig_i, k)]
+            for t in target:
+                wn[cols.index(t)] = 1.0 / len(names)
+            wn[-1] = 1.0 - len(target) / len(names)
+            ncash = len(names) - len(target)
+            trades += len([t for t in target if t not in held]) + len([t for t in held if t not in target])
         else:
             target, ncash, order, ok = select(table, held, N, (N if mode == "random" else B), filt, mk, sig_i, k,
                                               rng if mode == "random" else None)
@@ -213,7 +221,7 @@ def run_sleeve(mk, universe=SECT11, lookbacks=(3, 6, 12), N=3, B=4, filt="cash12
         turn_total += tv
         V *= (1 - cost * tv)
         if keep_log:
-            log.append((mk.days[e], list(target), ncash if mode != "ew" else 0, V))
+            log.append((mk.days[e], list(target), ncash, V))
         held = list(target)
         w = wn
         first = False

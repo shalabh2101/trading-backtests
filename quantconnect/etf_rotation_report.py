@@ -283,5 +283,31 @@ def section_curves(cx, emit):
         emit(f"CURVE {k} {me.index[0].strftime('%Y-%m')} " + ",".join(f"{x:.3f}" for x in me.values))
 
 
-SECTIONS = {"MAIN": section_main, "GRID": section_grid, "DETAIL": section_detail, "PORT": section_port,
+def section_extra(cx, emit):
+    """Simple alternatives the handoff did not list (reported, not used in any pass bar)."""
+    mk = cx.mk
+    b = benchmarks(cx)
+    alts = {"SPY 12m>cash else cash": cx.sleeve(universe=["SPY"], N=1, B=1).nav,
+            "EW11 + filter (all passers)": cx.sleeve(mode="ewf").nav,
+            "sleeve": b["sleeve"], "ew11": b["ew11"], "spy": b["spy"]}
+    for k, v in alts.items():
+        M = cx.m(v)
+        s0, s1 = v.index[0], v.index[-1]
+        mid = s0 + (s1 - s0) / 2
+        h1, h2 = cx.m(v, end=mid), cx.m(v, start=mid)
+        p09 = cx.m(v, start=pd.Timestamp("2009-03-01"))
+        emit(line(k, M) + f" | H1 MAR {h1['mar']:.2f} H2 MAR {h2['mar']:.2f} | from Mar-2009 CAGR {f(p09['cagr'])} MDD {f(p09['mdd'])} | after-tax {f(after_tax_cagr(v) if k != 'spy' else bh_after_tax_cagr(v))}")
+        emit("  years " + " ".join(f"{y}:{f(x, 0)}" for y, x in M["years"].items()))
+    # where the sleeve's max drawdown happened
+    s = b["sleeve"]; dd = s / s.cummax() - 1; t = dd.idxmin(); pk = s[:t].idxmax()
+    emit(f"sleeve MDD {f(dd.min())} peak {pk.date()} trough {t.date()}")
+    for nm in ("ew11", "spy"):
+        s = b[nm]; dd = s / s.cummax() - 1; t = dd.idxmin(); pk = s[:t].idxmax()
+        emit(f"{nm} MDD {f(dd.min())} peak {pk.date()} trough {t.date()}")
+    base = cx.sleeve(keep_log=True)
+    emit("2020 holdings: " + " ".join(f"{l[0].date()}:{'/'.join(l[1])}+{l[2]}c" for l in base.log if l[0].year == 2020 or (l[0].year == 2019 and l[0].month == 12)))
+    emit("2008 holdings: " + " ".join(f"{l[0].date()}:{'/'.join(l[1])}+{l[2]}c" for l in base.log if l[0].year == 2008))
+
+
+SECTIONS = {"EXTRA": section_extra, "MAIN": section_main, "GRID": section_grid, "DETAIL": section_detail, "PORT": section_port,
             "CURVES": section_curves}
