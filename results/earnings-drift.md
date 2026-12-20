@@ -88,6 +88,27 @@ Yearly (A pre-tax / SPY): 2000 −19/−8, 2001 +39/−13, 2002 −5/−21, 2003
 2014 +6/+16, 2015 +4/+1, 2016 +19/+12, 2017 +19/+21, 2018 +7/−6, 2019 +22/+33, 2020 +36/+16, 2021 +27/+28,
 2022 −28/−17, 2023 +25/+26, 2024 +4/+28, 2025 +14/+16, 2026 (to Sep) +27/+12.
 
+## Exit rules instead of a fixed 60 days (sam's request, 2026-12-20)
+Same buy signal as run A (top-10% EAR, 20 slots, $74k). `EXIT` switch in `quantconnect/earnings_drift_portfolio_qc.py`.
+After tax: 35% on short-term, 21.4% on gains held over a year, with carry-forward (`analysis/earnings_drift_aftertax_lt.py`).
+Open positions at the end are not taxed, which flatters the long-hold exits slightly.
+
+| Exit | CAGR pre-tax | After tax | Max DD | Trades | Mean trade (95% CI) | Median hold | 2013–26 pre / after tax (SPY 14.9 / ~14.2) |
+|---|---|---|---|---|---|---|---|
+| 60 days (run A) | 12.8% | 8.7% | 45.0% | 2,102 | +3.7% ± 0.9 | 60 tdays | 14.8% / 9.9% |
+| 15% trailing stop, no time limit | 11.1% | 8.9% | 43.3% | 1,457 | +5.1% ± 1.7 | 65 days | 10.0% / 7.5% |
+| 25% trailing stop, no time limit | 10.5% | 9.0% | 49.3% | 582 | +17.3% ± 7.5 | 133 days | 13.4% / 11.3% |
+| −10% stop → breakeven at +10% → trail 15% | 11.5% | 9.3% | **36.5%** | 1,713 | +4.7% ± 1.5 (38% win) | 48 days | 12.8% / 9.8% |
+| −10% stop, else 60 days | _ran, not read yet (browser offline)_ | | | | | | |
+| SPY | 8.2% | 7.0–7.8% | ~55% | | | | |
+
+- Trailing stops do what they promise: most taxable gains become long-term (the losers are cut short-term), so the
+  after-tax gap to pre-tax shrinks from 4 pts to 1.5–2 pts, and the breakeven version cuts the worst drawdown to 36.5%.
+- But none fixes the real problem: **every exit trails SPY in 2013–26** (by 2.9–7.4 pts after tax), and without the best
+  3 years each one trails SPY (TRAIL25 5.6% vs 7.8% after tax; breakeven 8.6% vs 11.2%). The full-period lead is still
+  2000–12 small/mid-cap strength, not the exit.
+- Report of every variant tried: the five exits above, nothing else. No exit is promoted.
+
 ## Verdict: Failed for Bucket 2
 - The earnings reaction is a real relative signal (it beats random earnings trades by ~6 pts/yr), but in a long-only
   cash account it only beat SPY in 2000–12, when equal-weighted small and mid caps beat the S&P anyway. Since 2013 it
