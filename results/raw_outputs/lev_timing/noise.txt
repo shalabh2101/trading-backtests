@@ -1,0 +1,6 @@
+FROM 1951 3x SMA200: 16 versions; CAGR 14.1%..18.4% (median 16.8%); after tax 11.8%..15.3% (median 13.7%); maxDD 56%..82%
+FROM 1951 3x SMA200+vol<20: 16 versions; CAGR 15.0%..18.0% (median 16.8%); after tax 12.1%..14.3% (median 13.3%); maxDD 44%..61%
+FROM 1951 SPY 11.2% AT 10.8% DD 55%
+FROM 2000 3x SMA200: 16 versions; CAGR 7.4%..15.1% (median 11.2%); after tax 5.9%..12.4% (median 9.0%); maxDD 52%..64%
+FROM 2000 3x SMA200+vol<20: 16 versions; CAGR 9.5%..14.2% (median 12.2%); after tax 7.3%..11.3% (median 9.5%); maxDD 42%..59%
+FROM 2000 SPY 8.1% AT 7.3% DD 55%

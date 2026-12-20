@@ -4,7 +4,7 @@
 
 ## Scoreboard so far
 - **One candidate has beaten SPY after tax:** pure momentum (queue item 2, QuantConnect rerun 2026-12-13, lesson 19) — promising, not proven. Everything else (21 strategies and overlays, incl. value + quality, the S3 VIX gate, Ravish's weekly three-trade system and weekly CSP / covered call / wheel income, regime-switching option hybrids, a monthly defined-risk regime playbook) failed. Second candidate: weekly put spreads as an overlay on 90% SPY (lesson 24): after a >2% down week (S13, fixed rerun: 18.6% vs 15.0%/yr, drawdown 34% vs 32%) or every week (run B: 17.8% vs 15.0%/yr, drawdown 35–38% vs 32%) — thin but real, part of it is leverage.
-- **Watch list (2026-12-19, lesson 30):** 3x S&P 500 held only above SPY's 200-day average: 13.8%/yr vs 8.3% (2000–26), same max drawdown as SPY, but fragile to the average's length. The guest's TQQQ version failed (94% drawdown, lost 2000–13).
+- **Leveraged trend timing (lessons 30–31):** 3x S&P 500 above its 200-day: +6 pts/yr pre-tax over 1951–2026 but only +0.5 pt after tax from 1971, 47–63% drawdowns, and a walk-forward pick loses to SPY. Not a Bucket 2 trade; possibly a tax-free-account idea. The guest's TQQQ version failed (94% drawdown).
 - **Closest calls:**
   - Pure momentum, local engine (superseded by the QC rerun): beat SPY before tax (16.2% vs 13.7%), lost after tax (11.8%), with a 52% drawdown.
   - ~~High-VIX iron condors (S9)~~: positive in the model, **negative on real prices** (lesson 15).
@@ -233,6 +233,16 @@ Implied Edge's "TQQQ above QQQ's 200-day average, else T-bills", QC daily closes
 → *Rule:* calibrate any synthetic leveraged series to the real fund before using it outside the fund's life.
 → *Rule:* a parameter that works at one value and fails at its neighbours (200-day yes, 100-day no) is luck until shown otherwise; test the neighbours before believing the winner.
 → *Rule:* judge a leveraged strategy against SPY over a window that starts at a market top (2000 or 2007), never against the leveraged fund's own buy-and-hold.
+
+**31. Leveraged trend timing has a pre-tax edge that taxes and implementation noise mostly erase. (Added 2026-12-20.)**
+75 years of S&P 500 daily data (1951–2026), ~90 timing rules on 1x/2x/3x calibrated funds, NJ tax, walk-forward (`results/lev-timing-study.md`):
+- 3x S&P 500 above its 200-day average: 17.2%/yr vs SPY 11.2% pre-tax, but 13.7% vs 10.8% after tax with a 63% drawdown; from 1971 only 11.0% vs 10.5% after tax. Adding "20-day volatility < 20%" cuts the drawdown to 47% at the same after-tax return.
+- Picking the best rule from past data every 5 years made 9.4–9.9% after tax vs SPY 10.5% (1971–2026). The rules that looked best in 1971 (150-day, 100-day EMA) were not the ones that worked later.
+- 16 implementation versions of the same rule (price or total-return signal, trade same day or next, 0–3% band) spread 5.9–12.4% after tax over 2000–26. Whipsaw timing, not the idea, decides any one decade.
+- Dip-buying the 3x fund in uptrends fails (2.7–8.5%/yr). Nasdaq-100 at 3x has an 88% drawdown even with the filter.
+→ *Rule:* a timing rule that switches ~6 times a year needs about a 3-pt pre-tax edge just to tie SPY in a taxable account; the edge here is real but mostly belongs in a tax-free account.
+→ *Rule:* before trusting a switching rule, rerun it with small implementation changes (signal on price vs total return, one-day delay, a small band); if the result moves by more than its edge, the edge is not tradable.
+→ *Rule:* when a study tests many rules, judge it by the walk-forward pick, not by the best row.
 
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
