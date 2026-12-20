@@ -281,7 +281,7 @@ Reddit r/TQQQ "RateTQ": TQQQ or T-bills; new buys blocked when fed funds futures
 - Reproduced exactly: 58.8%/yr, −42.5% DD, 31 buys 2010–25 (post: 58.82%, −42.51%, 31). After NJ tax 43.8% vs SPY 12.8%; 2000–25 (sim 3x) 27.8% vs 7.2% but an 89% drawdown (97% on clean futures data).
 - Its lead over plain TQQQ is 2018, 2020, 2022 and 2026 alone. 2010–17 it trailed TQQQ hold (47.9% vs 51.7%); excluding 2020 and 2022 it trails (51.1% vs 55.8%). On 1x QQQ it beats QQQ by only 1.1 pts/yr.
 - Neighbours hold in 2010–25 (most variants 45–62%/yr), but in 2000–02 the futures month alone swings the drawdown from −44% (10 months) to −98% (6–7 months). 2008 was dodged for the wrong reason. One day late: −12 pts/yr.
-- Only unseen year, 2026: +36% vs TQQQ −2%, but with the gate assumed open (no futures data after Sep 2023).
+- The only unseen year, 2026, is unknown: +32% if the gate stayed open, −5% if blocked (TQQQ −2%). CME settles show it blocked in Dec 2026. Sam chose a paper-trial proposal anyway: S15 (`docs/S15-ratetq-sleeve-proposal.md`, 10% sleeve).
 - As a 20% sleeve on SPY: 19.4% vs 12.8% after tax (2010–25), 11.9% vs 7.2% (2000–25) with DD −58% vs −55%.
 → *Rule:* for any timing rule on a leveraged fund, report its edge over the leveraged fund's own buy-and-hold year by year; if a handful of crash years make all of it, the rule is a crash bet with a sample of three or four.
 → *Rule:* a rule designed on 2003–25 must be shown surviving 2000–02 across its neighbouring settings, not at one; if survival depends on the setting, size it as if it will go to zero.
