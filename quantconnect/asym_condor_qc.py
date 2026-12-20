@@ -136,6 +136,7 @@ class AsymCondorBooks(QCAlgorithm):
         self.year_tr0 = None
         self.n_days = 0
         self.last_bar_day = None
+        self.last_mark_day = None
 
     # ---------------- helpers ----------------
     def skip(self, b, why):
@@ -229,7 +230,8 @@ class AsymCondorBooks(QCAlgorithm):
             for b in self.books:
                 if b.pos is not None and b.pos["entry"] != self.time:
                     self.manage(b)
-        if hr == 16:
+        if hr == 16 and bar is not None and self.last_mark_day != today:
+            self.last_mark_day = today
             for b in self.books:
                 if b.pos is not None and (b.pos["exp"] - today).days <= EXIT_DTE:
                     self.close(b, "time_exit", force=True)
