@@ -40,7 +40,7 @@ class Market:
         self.o = opens
         self.c = closes
         self.days = closes.index
-        self.di = {d: i for i, d in enumerate(self.days)}
+        self.di = {pd.Timestamp(d): i for i, d in enumerate(self.days)}
         self.co = closes.values
         self.oo = opens.values
         self.col = {t: j for j, t in enumerate(closes.columns)}
@@ -60,7 +60,7 @@ class Market:
             sig = g.apply(lambda x: x[x.dt.day >= 15].min() if (x.dt.day >= 15).any() else x.max())
         else:
             raise ValueError(mode)
-        sig_i = np.array([self.di[d] for d in sig.values if self.di[d] + 1 < len(self.days)])
+        sig_i = np.array([self.di[pd.Timestamp(d)] for d in sig.values if self.di[pd.Timestamp(d)] + 1 < len(self.days)])
         exe_i = sig_i + 1
         self._sched[mode] = (sig_i, exe_i)
         return sig_i, exe_i
