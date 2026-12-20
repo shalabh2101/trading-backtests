@@ -9,7 +9,7 @@ Moved here from the "Trading & Portfolio Coach" project so research and coaching
 | QuantConnect algorithms | `quantconnect/*.py` in the repo (each has True/False or string switches at the top) |
 | Write-ups per strategy | `results/*.md` (momentum-qc, leaps-sleeve, sector-rotation, s3-vix-gate, value-quality, ravish-weekly3, high52-breakout, qqq-put-ladder, highvix-condor, trend-mix, spx-1256-tax-check, cpr-credit-spread, monthly-iron-butterfly, fly2dte-iron-butterfly, weekly-income-csp-cc-wheel, weekly-regime-hybrid, batch1-summary) |
 | Analysis scripts | `analysis/` — `qc_pull_to_json.py` (convert a pulled QC result), `mom_compare.py`, `qc_parse_stock_trades.py` (stock round trips + tax), `s3_vix_parse.py`, `ravish_parse.py`, `ravish_env.py`, `blend_core_satellite.py`, `sector_rot_summary.py` |
-| Why strategies fail | `LEARNINGS.md` (34 lessons; also copied into this project) and the Notion page "Backtest learnings (living)" (id 42b183e3-9e2b-8184-ae6a-db19b151708f) |
+| Why strategies fail | `LEARNINGS.md` (35 lessons; also copied into this project) and the Notion page "Backtest learnings (living)" (id 42b183e3-9e2b-8184-ae6a-db19b151708f) |
 | Strategy cards | Notion **YouTube Strategy Library** (collection://429183e3-9e2b-816e-ab95-000ba1e2dbb2). Never change My Verdict, My Notes, Strategy fit, Fit set by. |
 | Queue | Notion "Backtest Queue & Handoff Brief" (id 42a183e3-9e2b-8164-a5b5-d3c2506d92ae) |
 | Proposals sent to the Coach | `docs/S11-leaps-sleeve-proposal.md`, `docs/S12-momentum-sleeve-proposal.md` (copies live in the Coach project) |
