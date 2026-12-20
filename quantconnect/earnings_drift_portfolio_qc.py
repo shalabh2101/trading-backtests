@@ -23,6 +23,10 @@ Output: QC statistics + compact yearly table and per-trade stats in the log.
 """
 
 VARIANT = "A"
+# EXIT rule: "T60" sell after 60 trading days (base) | "STOP10" -10% stop on the close, else 60 days
+#   "TRAIL15" / "TRAIL25" trailing stop 15% / 25% below the highest close, no time limit
+#   "BE" -10% stop; once a close is +10% the stop moves to breakeven; trails 15% below the peak; no time limit
+EXIT = "T60"
 START = (2000, 1, 1)
 END = (2026, 9, 30)
 CASH = 74000
@@ -63,6 +67,7 @@ class EarningsDriftPortfolio(QCAlgorithm):
         self.year = defaultdict(lambda: {"real": 0.0, "pnl": 0.0, "n": 0, "start": None})
         self.cnt = defaultdict(int)
         self.spy_cost = 0.0
+        self.hold = []
 
     def init_sec(self, s):
         s.set_slippage_model(ConstantSlippageModel(0.001))
@@ -147,7 +152,31 @@ class EarningsDriftPortfolio(QCAlgorithm):
                 p["k"] += 1
                 continue
             p["k"] += 1
-            if p["k"] >= self.hold_days:
+            b = data.bars.get(sym)
+            if b is not None and p["qty"] > 0:
+                c = float(b.close)
+                p["peak"] = max(p.get("peak", 0.0), c)
+                p["last"] = c
+            entry = p["cost"] / p["qty"] if p["qty"] > 0 else None
+            c = p.get("last")
+            sell = False
+            if EXIT in ("T60", "STOP10") and p["k"] >= self.hold_days:
+                sell = True
+            if entry and c:
+                pk = p["peak"]
+                if EXIT == "STOP10" and c <= entry * 0.90:
+                    sell = True
+                elif EXIT == "TRAIL15" and c <= pk * 0.85:
+                    sell = True
+                elif EXIT == "TRAIL25" and c <= pk * 0.75:
+                    sell = True
+                elif EXIT == "BE":
+                    if pk >= entry * 1.10:
+                        p["be"] = True
+                    stop = max(entry if p.get("be") else entry * 0.90, pk * 0.85 if p.get("be") else 0.0)
+                    if c <= stop:
+                        sell = True
+            if sell:
                 self.market_on_open_order(sym, -self.portfolio[sym].quantity, tag="exit")
                 p["closing"] = True
 
@@ -271,10 +300,14 @@ class EarningsDriftPortfolio(QCAlgorithm):
             if p is None:
                 p = self.pos[sym] = {"k": 0, "cost": 0.0, "qty": 0, "closing": False}
             p["cost"] += q * px; p["qty"] += q
+            p.setdefault("t0", self.time)
         elif p is not None and p["qty"] > 0:
             basis = p["cost"] * (-q) / p["qty"]
             gain = (-q) * px - basis
             self.year[y]["real"] += gain
+            lt = (self.time - p.get("t0", self.time)).days > 365
+            self.year[y]["lt"] = self.year[y].get("lt", 0.0) + (gain if lt else 0.0)
+            self.hold.append((self.time - p.get("t0", self.time)).days)
             self.year[y]["pnl"] += gain
             self.year[y]["n"] += 1
             self.trades.append(gain / basis if basis > 0 else 0.0)
@@ -287,9 +320,12 @@ class EarningsDriftPortfolio(QCAlgorithm):
         m = sum(self.trades) / n if n else 0
         sd = math.sqrt(sum((x - m) ** 2 for x in self.trades) / (n - 1)) if n > 1 else 0
         w = sum(1 for x in self.trades if x > 0)
-        self.log(f"PORT {VARIANT} hold={self.hold_days} trades={n} mean={m*100:.2f}% ci95=+-{1.96*sd/math.sqrt(max(n,1))*100:.2f}% win={w/max(n,1)*100:.1f}% counts={dict(self.cnt)}")
+        hs = sorted(self.hold)
+        med = hs[len(hs) // 2] if hs else 0
+        self.log(f"HOLD median_days={med} over1yr={sum(1 for h in hs if h > 365)} of {len(hs)} open_end={len(self.pos)}")
+        self.log(f"PORT {VARIANT} exit={EXIT} hold={self.hold_days} trades={n} mean={m*100:.2f}% ci95=+-{1.96*sd/math.sqrt(max(n,1))*100:.2f}% win={w/max(n,1)*100:.1f}% counts={dict(self.cnt)}")
         ys = sorted(self.year)
         for i, y in enumerate(ys):
             d = self.year[y]
             end = self.year[ys[i + 1]]["start"] if i + 1 < len(ys) else self.portfolio.total_portfolio_value
-            self.log(f"Y {y} start={d['start']:.0f} end={end:.0f} real={d['real']:.0f} tradepnl={d['pnl']:.0f} n={d['n']}")
+            self.log(f"Y {y} start={d['start']:.0f} end={end:.0f} real={d['real']:.0f} lt={d.get('lt', 0):.0f} tradepnl={d['pnl']:.0f} n={d['n']}")
