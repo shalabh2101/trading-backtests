@@ -7,6 +7,7 @@
 - **Earnings drift / PEAD swing (lesson 34, 2026-12-20):** failed. Beats random earnings trades by ~6.6 pts/yr but only ties SPY since 2013 before tax, ~4 pts behind after tax.
 - **Asymmetric weekly SPY condor (Sam, lesson 36, 2026-12-20):** failed. Six variants (16/16, 25Δ/8Δ, trend, VIX, RSI/Bollinger, put-only) all lose or break even per trade on real fills (−0.06R to −0.007R); best as an overlay trails SPY by 2 pts/yr.
 - **RateTQ (Reddit, lesson 35, 2026-12-20):** reproduced exactly (58.8%/yr 2010–25, 43.8% after tax vs SPY 12.8%), but the lead over plain TQQQ is 4 crash years, it was designed on the same data, and 2000–02 survival depends on one setting (−44% to −98%). Not proven; sleeve-sized at most.
+- **SOXL puts 50% below the price (UP Vibe, lesson 37, 2026-12-23):** failed. 99% wins, 0.9%/yr with a 37% drawdown vs T-bills 1.6% and SPY 14.3%.
 - **Leveraged trend timing (lessons 30–31):** 3x S&P 500 above its 200-day: +6 pts/yr pre-tax over 1951–2026 but only +0.5 pt after tax from 1971, 47–63% drawdowns, and a walk-forward pick loses to SPY. Not a Bucket 2 trade; possibly a tax-free-account idea. The guest's TQQQ version failed (94% drawdown).
 - **Closest calls:**
   - Pure momentum, local engine (superseded by the QC rerun): beat SPY before tax (16.2% vs 13.7%), lost after tax (11.8%), with a 52% drawdown.
@@ -295,6 +296,16 @@ Sam's weekly-checked SPY condor (monthly ~35 DTE, $5 wings, 50% profit / 3× cre
 - The model screen's ranking (put-skewed least bad, RSI adds nothing) held; its level did not. Real fills and intraday stops moved every variant below zero.
 → *Rule:* no managed SPY condors in Bucket 2, symmetric or skewed. If a put-premium trade is ever used, it is the held put spread (lessons 24, 27, 29), not a condor with stops.
 → *Rule:* a strike-skew or indicator filter can't rescue a structure whose legs lose on their own; test the legs first.
+
+**37. Selling puts 50% below a 3x fund wins 99% of the time and still earns less than T-bills. (Added 2026-12-23.)**
+UP Vibe's SOXL system (cash-secured puts 50% below the price on red days, ~30 days, three tiers, 50% profit exit, wheel with at-the-money calls), $74k, real bid/ask Jan 2012 to 24 Sep 2026 plus a modelled extension to 21 Dec 2026 because QC's SOXL data stops there (`results/soxl-put-wheel.md`, QC project 41480682):
+- Full system 0.9%/yr with a 37% drawdown vs T-bills 1.6% and SPY 14.3%. To September, before the autumn 2026 crash, it was still only 2.9%/yr, and nearly half of that was interest on the cash.
+- 180 puts, 99% wins, +0.32% of collateral ± 0.54%, worst −48%. One put on every red day: +0.16% ± 0.73% over 823 entries, about zero once autumn 2026 is added.
+- All eight versions fail (−1.9% to 4.1%/yr). Strikes 30–40% below earn more until the crash and then lose a third or more; the protective puts cost more than the premium earned.
+- Which version survived autumn 2026 (−40% to +16%) turned on one entry date.
+→ *Rule:* for far-out puts, count crashes from every possible entry day, not by calendar month; SOXL halved within 21 trading days from red days in 8 different months, not 3.
+→ *Rule:* always show interest separately. If a cash-secured strategy's return is mostly the T-bill rate, there is no strategy.
+→ *Rule:* check the date of the last price bar in every QC run; data that ends before a crash makes a put seller look safe.
 
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
