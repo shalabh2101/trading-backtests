@@ -79,6 +79,9 @@ class SoxlPutWheel(QCAlgorithm):
         self.bench = {}
         self.cov = {}            # year -> [days checked, no expiry, no strike, bid too low, ok, sum bid/k, sum spread/mid]
         self.sx_f = 1.0
+        self.ev = []             # event study: every red day, one put per strike fraction, held to expiry
+        self.ev_open = []
+        self.gaps = []; self.last_day = None
 
     # ---- quotes ----
     def q(self, sym):
@@ -120,6 +123,10 @@ class SoxlPutWheel(QCAlgorithm):
 
     def settle(self, today):
         S = self.last
+        for x in list(self.ev_open):
+            if x[2] < today:
+                self.ev_open.remove(x); self.ev.append((x[0], x[1], (x[4] - max(x[3] - S, 0.0)) / x[3]))
+        if self.last_day and (today - self.last_day).days > 5: self.gaps.append(f"{self.last_day}->{today}")
         for b in self.books:
             for t in list(b.puts):
                 p = b.puts[t]
@@ -171,7 +178,7 @@ class SoxlPutWheel(QCAlgorithm):
             self.prev = self.last
             self.new_day(today)
             self.day = today
-        self.last = float(bar.close)
+        self.last = float(bar.close); self.last_day = today
         if self.prev is None: return
         self.exits()
         if hr == 15:
@@ -261,6 +268,10 @@ class SoxlPutWheel(QCAlgorithm):
             elif x[3] < MIN_BID: v[3] += 1
             else:
                 v[4] += 1; v[5] += x[3] / x[2]; v[6] += (x[4] - x[3]) / (0.5 * (x[4] + x[3]))
+            for f in (0.5, 0.6, 0.7):
+                x = pk[f]
+                if x is not None and x[3] >= MIN_BID and not any(today < d <= x[1] for d in SPLITS):
+                    self.ev_open.append((f, today, x[1], x[2], x[3]))
         self.nd += 1
         for b in self.books:
             if self.nd <= b.delay: continue
@@ -316,7 +327,19 @@ class SoxlPutWheel(QCAlgorithm):
         self.nm = getattr(self, "nm", 0) + 1
 
     def on_end_of_algorithm(self):
-        yrs = (datetime(*END) - datetime(*START)).days / 365.25
+        yrs = (self.last_day - datetime(*START).date()).days / 365.25
+        self.log(f"DATA last SOXL bar {self.last_day} px {self.last} gaps {self.gaps}")
+        for f in (0.5, 0.6, 0.7):
+            ev = [(d, r * 100) for g, d, r in self.ev if g == f]
+            if len(ev) < 2: continue
+            by = {}
+            for d, r in ev: by.setdefault((d.year, d.month), []).append(r)
+            m = [float(np.mean(v)) for v in by.values()]       # monthly clusters, entries overlap
+            r = [x for _, x in ev]
+            yy = {}
+            for d, x in ev: yy.setdefault(d.year, []).append(x)
+            self.log(f"EVENT {f} n={len(r)} mean%={np.mean(r):.2f} clusterCI={1.96*np.std(m, ddof=1)/len(m)**0.5:.2f} win={100*np.mean([x > 0 for x in r]):.1f} worst={min(r):.0f} losers={sum(x < 0 for x in r)} | "
+                     + " ".join(f"{y%100}:{np.mean(v):+.2f}/{sum(x < 0 for x in v)}" for y, v in sorted(yy.items())))
         def yret(y, v0):
             out = []; p = v0
             for k in sorted(y): out.append((k, y[k] / p - 1)); p = y[k]
@@ -342,5 +365,6 @@ class SoxlPutWheel(QCAlgorithm):
             p = b.pl; op = b.eq - CAP - sum(p.values())
             self.log(f"{b.name}|{((b.eq/CAP)**(1/yrs)-1)*100:.2f} {b.dd*100:.1f} {halves(yr)}|{n} {100*sum(x>0 for x in r)/max(n,1):.0f} {mu:.2f} {ci:.2f} {min(r or [0]):.1f} {np.mean([t[2] for t in b.trades]) if n else 0:.0f}"
                      f"|{ex} {b.assigned} {b.called} {b.nh}|{b.eq/1e3:.1f}: {p['int']/1e3:.1f} {p['put']/1e3:.1f} {p['call']/1e3:.1f} {p['sh']/1e3:.1f} {p['hedge']/1e3:.1f} {op/1e3:.1f}|{100*b.dep/self.nm:.0f} {b.min_free:.0f} {b.skips}")
+        self.log("T26 " + " ".join(f"{t[4]:%m%d}/{t[2]}d/{t[1]*100:.1f}/{t[3][:2]}" for t in self.books[0].trades if t[0] == 2026))
         for b in self.books[:8] + self.books[16:]:
             self.log(f"Y {b.name} " + " ".join(f"{y%100}:{r*100:.1f}" for y, r in yret(b.years, CAP)))
