@@ -8,6 +8,7 @@
 - **Asymmetric weekly SPY condor (Sam, lesson 36, 2026-12-20):** failed. Six variants (16/16, 25Δ/8Δ, trend, VIX, RSI/Bollinger, put-only) all lose or break even per trade on real fills (−0.06R to −0.007R); best as an overlay trails SPY by 2 pts/yr.
 - **RateTQ (Reddit, lesson 35, 2026-12-20):** reproduced exactly (58.8%/yr 2010–25, 43.8% after tax vs SPY 12.8%), but the lead over plain TQQQ is 4 crash years, it was designed on the same data, and 2000–02 survival depends on one setting (−44% to −98%). Not proven; sleeve-sized at most.
 - **SOXL puts 50% below the price (UP Vibe, lesson 37, 2026-12-23):** failed. 99% wins, 0.9%/yr with a 37% drawdown vs T-bills 1.6% and SPY 14.3%.
+- **SOXL puts in a "good market" only (lesson 38, 2026-12-23):** failed. All six filters do worse than no filter; both crashes began with every light green.
 - **Leveraged trend timing (lessons 30–31):** 3x S&P 500 above its 200-day: +6 pts/yr pre-tax over 1951–2026 but only +0.5 pt after tax from 1971, 47–63% drawdowns, and a walk-forward pick loses to SPY. Not a Bucket 2 trade; possibly a tax-free-account idea. The guest's TQQQ version failed (94% drawdown).
 - **Closest calls:**
   - Pure momentum, local engine (superseded by the QC rerun): beat SPY before tax (16.2% vs 13.7%), lost after tax (11.8%), with a 52% drawdown.
@@ -306,6 +307,14 @@ UP Vibe's SOXL system (cash-secured puts 50% below the price on red days, ~30 da
 → *Rule:* for far-out puts, count crashes from every possible entry day, not by calendar month; SOXL halved within 21 trading days from red days in 8 different months, not 3.
 → *Rule:* always show interest separately. If a cash-secured strategy's return is mostly the T-bill rate, there is no strategy.
 → *Rule:* check the date of the last price bar in every QC run; data that ends before a crash makes a put seller look safe.
+
+**38. A "good market" filter makes far-out put selling worse, because crashes start in good markets. (Added 2026-12-23.)**
+Sam's follow-up to lesson 37: sell SOXL puts only when SOXX or SPY is above its 200-day, SOXX above its 50-day, VIX under 20, or combinations; six filters fixed in advance, real bid/ask 2012 to Sep 2026 plus the autumn 2026 estimate (`results/soxl-put-wheel.md`):
+- No filter: +0.16% of the cash used per put. Every good-market filter: −0.02% to −0.27% to September, −0.30% to −0.58% with autumn 2026. SPY made +0.5% to +1.05% over the same days.
+- All four lights were green on every red day from 14 to 21 February 2020 (VIX 14–17) and on 6 October 2026 (VIX 15), the entries behind the two worst losses.
+- The filters removed the well-paid puts sold after falls and kept the poorly paid ones sold before them. The bad-market control (SOXX below its 200-day) made +1.34% ± 0.42%, but on 31 entry months, with no 2008, and below SPY after tax.
+→ *Rule:* trend and VIX filters don't protect a put seller from the first leg of a crash; that leg starts while they are green.
+→ *Rule:* always run the opposite of a filter as a control. If the "bad" half does better, the filter is removing the pay, not the risk.
 
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**

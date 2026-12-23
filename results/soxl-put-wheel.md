@@ -52,3 +52,29 @@ Extra runs: mid-price fills instead of bid/ask 6.9%/yr to Sep 2026 (not achievab
 - The premium is about 0.1-0.8% of the cash held in calm years and 1-3% in 2022-26. One halving costs 40-60%, which takes years to earn back.
 - The autumn 2026 spread between versions (-40% to +16%) comes from one entry date: the 50% exit closed a safe $70 put early and replaced it on 6 October with an $80 put that expired with SOXL at $45.97. That is luck, not a better rule.
 - His hedge costs more than the puts earn. His count of three months down more than 50% uses calendar months; November 2026 was -48.6% in this data.
+
+# Follow-up: only sell in a "good market" — FAILED (2026-12-23)
+
+Filters fixed before the run, applied to new puts only (`MODE = "filters"`). All known at entry. "SOXX" is the unleveraged semiconductor ETF.
+
+| Filter | Red-day entries to 24 Sep 2026 | Mean % of cash used, held to expiry (95% CI) | 2012-18 / 2019-26 | SPY over the same days | With autumn 2026 est. | Full system %/yr to Sep | Full period, est. |
+|---|---|---|---|---|---|---|---|
+| None | 823 | +0.16 +/- 0.73 | 0.32 / 0.05 | 1.05 | -0.05 | 2.9 | 0.9 |
+| SOXX > 200-day | 695 | -0.06 +/- 0.87 | 0.28 / -0.32 | 1.05 | -0.37 | 1.9 | -0.1 |
+| SPY > 200-day | 721 | -0.05 +/- 0.82 | 0.31 / -0.35 | 0.81 | -0.30 | 2.0 | -0.2 |
+| SOXX > 50-day | 558 | -0.12 +/- 1.01 | 0.27 / -0.42 | 0.88 | -0.37 | 2.3 | 0.2 |
+| VIX < 20 | 637 | -0.02 +/- 0.93 | 0.30 / -0.37 | 0.61 | -0.33 | 1.8 | -0.4 |
+| SOXX > 200-day and VIX < 20 | 585 | -0.08 +/- 1.04 | 0.27 / -0.43 | 0.80 | -0.45 | 1.6 | -0.4 |
+| All four | 451 | -0.27 +/- 1.21 | 0.26 / -0.83 | 0.52 | -0.58 | 2.1 | 0.1 |
+| Control: SOXX below 200-day | 128 | +1.34 +/- 0.42 | 0.60 / 1.72 | 1.02 | +1.59 | 2.4 | 3.3 |
+
+CIs are clustered by entry month. Strikes 40% below give the same ranking (none +0.60, filters +0.07 to +0.38, control +1.36).
+
+**Return on the cash actually used (full system, to Sep 2026, annualised):** none 5.8%, SOXX>200 1.6%, SPY>200 1.7%, SOXX>50 5.4%, VIX<20 0.8%, SOXX>200+VIX<20 0.0%, all four 5.1%, control 19.0% (only 45 trades, 6% of the cash in use). Idle-cash interest is extra.
+
+**Did a filter avoid the crashes?** No.
+- February 2020: on every red day from 14 to 21 February all four lights were green (VIX 14-17). Puts sold then lost up to 59%.
+- 6 October 2026: all four green (VIX 15). The $80 put sold that day expired with SOXL at $45.97, about -41% on its cash. Every filter took it.
+- The 50-day filter skipped the 24 February 2020 entry that hurt the tiered book, but only because its slot happened to be full or empty on the right days; its red-day average still includes the February losses.
+
+**The bad-market control** is the only positive row, because premiums are far richer after a fall. It is not a rule to adopt: it was a control, it rests on 31 entry months, there is no 2008 in the data, and after 35% tax (+0.87%) it is below SPY over the same days (+1.02%, mostly untaxed until sold).

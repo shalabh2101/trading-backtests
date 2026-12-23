@@ -36,7 +36,15 @@ def vol(d, put):
     return c[-1][1]
 days = [d for d in sorted(S) if D(2026,9,24) <= d <= D(2026,12,21)]
 sx = sorted(SOXX); ma = {d: sum(SOXX[x] for x in sx[i-49:i+1]) / 50 for i, d in enumerate(sx) if i >= 49}
-def run(frac=.5, tiers=3, red=True, take=.5, wheel=True, hedge=False, eq0=112700, show=False, lock=False):
+def sma(D_, n):
+    k = sorted(D_); return {d: sum(D_[x] for x in k[i-n+1:i+1]) / n for i, d in enumerate(k) if i >= n-1}
+X200, P200 = sma(SOXX, 200), sma(SPY, 200)
+VIX = load(sys.argv[5], 'close') if len(sys.argv) > 5 else {}
+def good(f, d):                                                          # same filters as FILTERS in the QC file
+    if f == 'none': return True
+    a, b, c, v = SOXX[d] > X200[d], SPY[d] > P200[d], SOXX[d] > ma[d], VIX[d] < 20
+    return {'SOXX>200': a, 'SPY>200': b, 'SOXX>50': c, 'VIX<20': v, 'SOXX>200+VIX<20': a and v, 'all4': a and b and c and v, 'CONTROL SOXX<200': not a}[f]
+def run(frac=.5, tiers=3, red=True, take=.5, wheel=True, hedge=False, eq0=112700, show=False, lock=False, flt='none', log=None):
     cash = eq0; sh = 0; puts = {}; call = None; h = None; p0 = None; peak = eq0; dd = 0; low = eq0
     px = lambda d, p, put: bs(S[d], p[0], (p[1] - d).days / 365, vol(d, put), put)
     for i, d in enumerate(days[1:], 1):
@@ -46,6 +54,7 @@ def run(frac=.5, tiers=3, red=True, take=.5, wheel=True, hedge=False, eq0=112700
             p = puts[t]
             if p[1] < d:
                 x = max(p[0] - S[y], 0)
+                if x and log is not None: log.append((p[0], round(100*(p[3] - x)/p[0])))
                 if x and wheel: cash -= p[0]*p[2]*100; sh += p[2]*100
                 else: cash -= x*p[2]*100
                 if show: print(' ', d, 'expired', p[0], 'SOXL', S[y], 'ASSIGNED' if x else 'worthless')
@@ -70,7 +79,7 @@ def run(frac=.5, tiers=3, red=True, take=.5, wheel=True, hedge=False, eq0=112700
             if show: print(' ', d, 'sell call', k, round(m, 2))
         coll = sum(p[0]*p[2]*100 for p in puts.values())
         eq = lambda: cash + sh*s - sum(px(d, p, True)*p[2]*100 for p in puts.values()) - (px(d, call, False)*sh if call else 0) + (px(d, h, True)*h[2]*100 if h else 0)
-        if s < S[y] or not red:
+        if (s < S[y] or not red) and good(flt, d):
             w = 1 if 1 not in puts else 2 if tiers == 3 and 2 not in puts and s <= .8*p0 else 3 if tiers == 3 and 3 not in puts and s <= .6*p0 else None
             if w:
                 k = math.floor(frac*s/g)*g; b = bs(s, k, (e-d).days/365, vol(d, True), True)*.9
@@ -91,7 +100,7 @@ for i, d in enumerate(days[1:], 1):
         fr = [d + dt.timedelta(n) for n in range(21, 46) if (d + dt.timedelta(n)).weekday() == 4]
         e = min(fr, key=lambda z: abs((z - d).days - 30)); g = 5 if S[d] > 110 else 1; k = math.floor(.5*S[d]/g)*g
         x = max([z for z in S if z <= e])
-        if e <= days[-1]: ev.append((str(d), k, S[x], round(100*(bs(S[d], k, (e-d).days/365, vol(d, True), True)*.9 - max(k-S[x], 0))/k, 1)))
+        if e <= days[-1]: ev.append((str(d), k, S[x], round(100*(bs(S[d], k, (e-d).days/365, vol(d, True), True)*.9 - max(k-S[x], 0))/k, 1), d))
 r = [x[3] for x in ev]; print('EVENT ext n', len(r), 'mean%', round(sum(r)/len(r), 2), 'losers', sum(x < 0 for x in r), 'worst', min(r))
 print('  combined with QC 823 @ +0.16%:', round((823*.16 + sum(r))/(823+len(r)), 2), '%')
 # yearly % returns from the QC run (2026 = to 24 Sep), interest on all cash
@@ -125,3 +134,11 @@ p = 0; m = 0
 for d in sorted(SPY):
     if d >= D(2012,1,3): p = max(p, SPY[d]); m = max(m, 1-SPY[d]/p)
 print(f"SPY max drawdown (closes) {m*100:.1f}%")
+
+if VIX:
+    print('--- good-market filters, 25 Sep to 21 Dec 2026 (estimate) ---')
+    for f in ['none', 'SOXX>200', 'SPY>200', 'SOXX>50', 'VIX<20', 'SOXX>200+VIX<20', 'all4', 'CONTROL SOXX<200']:
+        e = [x[3] for x in ev if good(f, x[4])]; o = []
+        for kw in (dict(), dict(wheel=False), dict(tiers=1, take=None, wheel=False)):
+            l = []; g, dd = run(eq0=110000, flt=f, log=l, **kw); o.append(f"{100*(g-1):+.1f}% dd{100*dd:.0f} {l}")
+        print(f"{f}: every red day n{len(e)} sum{sum(e):+.1f} losers{sum(z < 0 for z in e)} | full {o[0]} | puts {o[1]} | hold one tier {o[2]}")
