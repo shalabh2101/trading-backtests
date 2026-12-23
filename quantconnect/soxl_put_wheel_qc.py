@@ -26,10 +26,13 @@ MIN_BID = 0.05
 SPLITS = {datetime(2015, 5, 20).date(): 4, datetime(2021, 3, 2).date(): 15}
 PRE_SPLIT = {datetime(2015, 5, 19).date(), datetime(2021, 3, 1).date()}
 HALF = 2019         # first year of the second half
+MODE = "filters"    # "base" = the eight versions; "filters" = new puts only in a "good market" (all fixed before the run)
+FILTERS = ["none", "SOXX>200", "SPY>200", "SOXX>50", "VIX<20", "SOXX>200+VIX<20", "all4", "CONTROL SOXX<200"]
 
 
 class Book:
-    def __init__(self, name, frac=0.5, tiers=3, red=True, take=0.5, wheel=True, hedge=False, lock=False, mid=False, delay=0):
+    def __init__(self, name, frac=0.5, tiers=3, red=True, take=0.5, wheel=True, hedge=False, lock=False, mid=False, delay=0, flt="none"):
+        self.flt = flt
         self.name, self.frac, self.tiers, self.red, self.take = name, frac, tiers, red, take
         self.wheel, self.hedge_on, self.lock, self.mid, self.delay = wheel, hedge, lock, mid, delay
         self.cash = CAP
@@ -66,13 +69,19 @@ class SoxlPutWheel(QCAlgorithm):
         o = self.add_option("SOXL", Resolution.HOUR)
         o.set_filter(lambda u: u.standards_only().strikes(-250, 12).expiration(19, 47))
         self.o = o.symbol
-        self.set_warm_up(90, Resolution.DAILY)
+        self.set_warm_up(320, Resolution.DAILY)
         B = Book
         self.books = [B("1full"), B("2putsonly", wheel=False), B("3onetier", tiers=1), B("4anyday", red=False),
                       B("5hold", take=None), B("6a_30below", frac=0.7), B("6b_40below", frac=0.6), B("7hedge", hedge=True)]
         self.books += [B("1x", lock=True), B("2x", wheel=False, lock=True), B("3x", tiers=1, lock=True), B("4x", red=False, lock=True),
                        B("5x", take=None, lock=True), B("6ax", frac=0.7, lock=True), B("6bx", frac=0.6, lock=True), B("7x", hedge=True, lock=True)]
         self.books += [B("1mid", mid=True), B("1late10", delay=10), B("3putsonly1tier", tiers=1, wheel=False)]
+        if MODE == "filters":
+            self.books = []
+            for f in FILTERS:
+                self.books += [B("full|" + f, flt=f), B("puts|" + f, wheel=False, flt=f), B("hold1|" + f, tiers=1, take=None, wheel=False, flt=f)]
+        self.vix = self.add_index("VIX", Resolution.DAILY).symbol
+        self.ma200 = self.sma(self.soxx, 200, Resolution.DAILY); self.spy200 = self.sma(self.spy, 200, Resolution.DAILY)
         self.day = None; self.last = None; self.prev = None
         self.nd = 0; self.held = set()
         self.bil0 = None
@@ -119,13 +128,13 @@ class SoxlPutWheel(QCAlgorithm):
         b.cash -= px * p["q"] * 100 + fee
         pnl = (p["c"] - px) * p["q"] * 100 - fee - FEE * p["q"]
         b.pl["put"] += pnl
-        b.trades.append((p["d"].year, pnl / (p["k"] * p["q"] * 100), (self.time.date() - p["d"]).days, why, p["d"]))
+        b.trades.append((p["d"].year, pnl / (p["k"] * p["q"] * 100), (self.time.date() - p["d"]).days, why, p["d"], pnl, p["k"] * p["q"] * 100))
 
     def settle(self, today):
         S = self.last
         for x in list(self.ev_open):
             if x[2] < today:
-                self.ev_open.remove(x); self.ev.append((x[0], x[1], (x[4] - max(x[3] - S, 0.0)) / x[3]))
+                self.ev_open.remove(x); self.ev.append((x[0], x[1], (x[4] - max(x[3] - S, 0.0)) / x[3], x[5], self.spy_last / x[6] - 1, (x[2] - x[1]).days))
         if self.last_day and (today - self.last_day).days > 5: self.gaps.append(f"{self.last_day}->{today}")
         for b in self.books:
             for t in list(b.puts):
@@ -178,7 +187,7 @@ class SoxlPutWheel(QCAlgorithm):
             self.prev = self.last
             self.new_day(today)
             self.day = today
-        self.last = float(bar.close); self.last_day = today
+        self.last = float(bar.close); self.last_day = today; self.spy_last = float(self.securities[self.spy].price)
         if self.prev is None: return
         self.exits()
         if hr == 15:
@@ -233,6 +242,12 @@ class SoxlPutWheel(QCAlgorithm):
         S = self.last
         red = S < self.prev
         up = self.ma.is_ready and float(self.securities[self.soxx].price) > self.ma.current.value
+        px = lambda a: float(self.securities[a].price)
+        a, b_, c_, v = px(self.soxx) > self.ma200.current.value, px(self.spy) > self.spy200.current.value, up, px(self.vix)
+        self.ok = {"none": True, "SOXX>200": a, "SPY>200": b_, "SOXX>50": c_, "VIX<20": 0 < v < 20, "SOXX>200+VIX<20": a and 0 < v < 20,
+                   "all4": a and b_ and c_ and 0 < v < 20, "CONTROL SOXX<200": not a}
+        self.nd2 = getattr(self, "nd2", {})
+        for k_, x_ in self.ok.items(): self.nd2[k_] = self.nd2.get(k_, 0) + int(x_)
         cs = []
         if ch is not None:
             for c in ch:
@@ -271,7 +286,7 @@ class SoxlPutWheel(QCAlgorithm):
             for f in (0.5, 0.6, 0.7):
                 x = pk[f]
                 if x is not None and x[3] >= MIN_BID and not any(today < d <= x[1] for d in SPLITS):
-                    self.ev_open.append((f, today, x[1], x[2], x[3]))
+                    self.ev_open.append((f, today, x[1], x[2], x[3], dict(self.ok), float(self.securities[self.spy].price)))
         self.nd += 1
         for b in self.books:
             if self.nd <= b.delay: continue
@@ -286,7 +301,7 @@ class SoxlPutWheel(QCAlgorithm):
                         self.hold(sym); b.cash += px * unc * 100 - FEE * unc
                         b.calls.append(dict(s=sym, k=k, q=int(unc), c=px, e=e, d=today, t=self.time))
             # puts
-            if red or not b.red:
+            if (red or not b.red) and self.ok[b.flt]:
                 want = None
                 if 1 not in b.puts: want = 1
                 elif b.tiers == 3 and 2 not in b.puts and S <= 0.8 * b.p0: want = 2
@@ -327,10 +342,11 @@ class SoxlPutWheel(QCAlgorithm):
         self.nm = getattr(self, "nm", 0) + 1
 
     def on_end_of_algorithm(self):
+        if MODE == "filters": return self.report_filters()
         yrs = (self.last_day - datetime(*START).date()).days / 365.25
         self.log(f"DATA last SOXL bar {self.last_day} px {self.last} gaps {self.gaps}")
         for f in (0.5, 0.6, 0.7):
-            ev = [(d, r * 100) for g, d, r in self.ev if g == f]
+            ev = [(x[1], x[2] * 100) for x in self.ev if x[0] == f]
             if len(ev) < 2: continue
             by = {}
             for d, r in ev: by.setdefault((d.year, d.month), []).append(r)
@@ -368,3 +384,30 @@ class SoxlPutWheel(QCAlgorithm):
         self.log("T26 " + " ".join(f"{t[4]:%m%d}/{t[2]}d/{t[1]*100:.1f}/{t[3][:2]}" for t in self.books[0].trades if t[0] == 2026))
         for b in self.books[:8] + self.books[16:]:
             self.log(f"Y {b.name} " + " ".join(f"{y%100}:{r*100:.1f}" for y, r in yret(b.years, CAP)))
+
+    def report_filters(self):
+        yrs = (self.last_day - datetime(*START).date()).days / 365.25
+        ci = lambda v: 1.96 * float(np.std(v, ddof=1)) / len(v) ** 0.5 if len(v) > 1 else 0
+        self.log(f"DATA last {self.last_day} days on: " + " ".join(f"{k}:{v}" for k, v in self.nd2.items()) + f" of {self.nd}")
+        self.log("EVENT every red day, 50% below, held to expiry: filter|n months mean% ci% win% losers worst% | h1 h2 | SPY same days% | loser months")
+        for frac in (0.5, 0.6):
+            for f in FILTERS:
+                e = [x for x in self.ev if x[0] == frac and x[3][f]]
+                if len(e) < 3: self.log(f"E{frac} {f}|{len(e)}"); continue
+                by = {}
+                for x in e: by.setdefault((x[1].year, x[1].month), []).append(x[2] * 100)
+                r = [x[2] * 100 for x in e]; m = [float(np.mean(v)) for v in by.values()]
+                h = lambda t: float(np.mean([x[2] * 100 for x in e if (x[1].year < HALF) == t] or [0]))
+                self.log(f"E{frac} {f}|{len(r)} {len(m)} {np.mean(r):.2f} {ci(m):.2f} {100*np.mean([x > 0 for x in r]):.1f} {sum(x < 0 for x in r)} {min(r):.0f} | {h(True):.2f} {h(False):.2f} | {100*np.mean([x[4] for x in e]):.2f} | "
+                         + " ".join(sorted({f"{x[1]:%y%m}" for x in e if x[2] < 0})))
+        self.log("BOOK|cagr dd|n win% mean% ci% worst% days|ann% on cash used|end int put call sh|dep%|losers (entry:ret%)")
+        for b in self.books:
+            r = [t[1] * 100 for t in b.trades]; n = len(r)
+            if not n: self.log(f"{b.name} no trades"); continue
+            cd = sum(t[6] * max(t[2], 1) for t in b.trades) / 365.0; p = b.pl
+            self.log(f"{b.name}|{((b.eq/CAP)**(1/yrs)-1)*100:.2f} {b.dd*100:.1f}|{n} {100*sum(x > 0 for x in r)/n:.0f} {np.mean(r):.2f} {ci(r):.2f} {min(r):.0f} {np.mean([t[2] for t in b.trades]):.0f}|{100*sum(t[5] for t in b.trades)/cd:.1f}|"
+                     f"{b.eq/1e3:.1f} {p['int']/1e3:.1f} {p['put']/1e3:.1f} {p['call']/1e3:.1f} {p['sh']/1e3:.1f}|{100*b.dep/self.nm:.0f}|" + " ".join(f"{t[4]:%y%m%d}:{t[1]*100:.0f}" for t in b.trades if t[1] < -0.02))
+        for b in self.books[::3]:
+            y = b.years; q = CAP; o = []
+            for k in sorted(y): o.append(f"{k%100}:{(y[k]/q-1)*100:.1f}"); q = y[k]
+            self.log("Y " + b.name + " " + " ".join(o))
