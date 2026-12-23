@@ -75,6 +75,6 @@ CIs are clustered by entry month. Strikes 40% below give the same ranking (none 
 **Did a filter avoid the crashes?** No.
 - February 2020: on every red day from 14 to 21 February all four lights were green (VIX 14-17). Puts sold then lost up to 59%.
 - 6 October 2026: all four green (VIX 15). The $80 put sold that day expired with SOXL at $45.97, about -41% on its cash. Every filter took it.
-- The 50-day filter skipped the 24 February 2020 entry that hurt the tiered book, but only because its slot happened to be full or empty on the right days; its red-day average still includes the February losses.
+- The 50-day filter skipped the 24 February 2020 entry that hurt the tiered book, because SOXX had just fallen below its average. That was luck of timing: the same filter was green on the red days from 14 to 21 February, and its red-day average includes 6 losing entries from that month.
 
 **The bad-market control** is the only positive row, because premiums are far richer after a fall. It is not a rule to adopt: it was a control, it rests on 31 entry months, there is no 2008 in the data, and after 35% tax (+0.87%) it is below SPY over the same days (+1.02%, mostly untaxed until sold).
