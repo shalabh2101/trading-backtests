@@ -10,6 +10,7 @@
 - **SOXL puts 50% below the price (UP Vibe, lesson 37, 2026-12-23):** failed. 99% wins, 0.9%/yr with a 37% drawdown vs T-bills 1.6% and SPY 14.3%.
 - **SOXL puts in a "good market" only (lesson 38, 2026-12-23):** failed. All six filters do worse than no filter; both crashes began with every light green.
 - **Seven premium-income candidates (lessons 39–45, 2026-12-25):** all failed. Oversold-day SPY tilt (12.5–12.7%/yr after tax at 3:45 pm vs SPY 12.7%), RSI<35 S&P put spread (free screen only), SVXY with a VIX-curve signal (ties SPY), put spreads and condors on TLT/GLD/SLV/USO/UNG (no edge), single-stock cash-secured puts (4.1%/yr after tax vs 13.1%), covered calls on volatile stocks (the call leg loses), earnings calendars (−46% per trade on real fills).
+- **Tax-light funds (lesson 46, 2026-12-25):** nothing passes. SPMO held since 2015: 14.95% after tax vs SPY 12.07%, but t 1.0 and behind without its best three years; other momentum funds average zero. SPY + trend funds 11.4% vs 12.3% since 2010; quality, value, low volatility, small value and bond stacking all trail; GDE (gold) is too young and fails the 1975–92 model.
 - **Leveraged trend timing (lessons 30–31):** 3x S&P 500 above its 200-day: +6 pts/yr pre-tax over 1951–2026 but only +0.5 pt after tax from 1971, 47–63% drawdowns, and a walk-forward pick loses to SPY. Not a Bucket 2 trade; possibly a tax-free-account idea. The guest's TQQQ version failed (94% drawdown).
 - **Closest calls:**
   - Pure momentum, local engine (superseded by the QC rerun): beat SPY before tax (16.2% vs 13.7%), lost after tax (11.8%), with a 52% drawdown.
@@ -349,6 +350,12 @@ Monthly 20Δ/10Δ spreads on TLT, GLD, SLV, USO and UNG, held to expiry, real bi
 At-the-money call calendars the day before earnings, closed the next morning, top 500 US stocks, 14,154 events 2012-26 (`results/premium-seven.md`, section 7): +6.7% ± 1.0% of the price paid at mid prices, -45.5% ± 1.3% at real bid/ask, 11% wins, negative in every year. The filter (rich front IV, implied move above past moves) made -46.5%, no better. The tightest quotes still lost 25%; waiting until noon lost 35%.
 → *Rule:* before testing an idea with four fills on single-stock options, add up the half-spreads. If they exceed the mid-price edge, stop there.
 → *Rule:* never accept an options result quoted at mid prices.
+
+**46. A fund wrapper fixes the tax problem, not the missing edge. (Added 2026-12-25.)**
+19 factor and stacked funds bought once and held, after NJ tax (`results/tax-light.md`): only SPMO clearly led SPY over a long enough life (14.95% vs 12.07% a year since Oct 2015), and it kept nearly all of its pre-tax lead. But seven momentum funds average about zero, SPMO trails without its best three years, and a 99-year momentum model shows most of the edge before 1993 and little since 2010.
+- SPY + trend-following looked best in a model (+4.2 points a year after tax since 1975). Built from real funds (50% SSO + 50% average trend fund) it made 11.4% vs SPY 12.3% since 2010.
+→ *Rule:* a model of a strategy must be checked against every real fund that runs it, not the best one.
+→ *Rule:* for momentum in a taxable account, compare the stock-picking version (S12) with simply holding a momentum fund.
 
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**

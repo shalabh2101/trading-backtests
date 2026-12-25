@@ -1,0 +1,106 @@
+== REAL FUNDS, whole life
+SPMO                               yrs 11.2 pre  17.1 vs  14.1 | afterTax 14.95 vs 12.07 = +2.88 | DD  -30.9 vs  -33.7 | beta 1.02 vol x1.16 alpha +2.94 t +1.0 | vs SPY at same beta +2.66, same vol +1.44
+    pre-tax lead a year +2.46, without best 3 years -0.30, years ahead 67% of 12
+MTUM                               yrs 13.7 pre  14.3 vs  14.1 | afterTax 12.53 vs 12.23 = +0.30 | DD  -34.1 vs  -33.7 | beta 1.05 vol x1.20 alpha +0.25 t +0.1 | vs SPY at same beta -0.21, same vol -1.72
+    pre-tax lead a year +0.20, without best 3 years -2.36, years ahead 50% of 14
+JMOM                               yrs  9.1 pre  14.7 vs  13.9 | afterTax 12.48 vs 11.75 = +0.74 | DD  -34.3 vs  -33.7 | beta 1.02 vol x1.06 alpha +0.76 t +0.4 | vs SPY at same beta +0.60, same vol +0.28
+    pre-tax lead a year +0.60, without best 3 years -1.74, years ahead 40% of 10
+FDMO                               yrs 10.2 pre  13.7 vs  14.3 | afterTax 11.74 vs 12.21 = -0.48 | DD  -33.9 vs  -33.7 | beta 1.07 vol x1.13 alpha -1.12 t -0.6 | vs SPY at same beta -1.17, same vol -1.69
+    pre-tax lead a year -0.49, without best 3 years -2.18, years ahead 45% of 11
+QMOM                               yrs 11.0 pre  10.0 vs  13.9 | afterTax  8.51 vs 11.87 = -3.36 | DD  -39.1 vs  -33.7 | beta 1.07 vol x1.58 alpha -2.42 t -0.5 | vs SPY at same beta -3.98, same vol -8.28
+    pre-tax lead a year -3.17, without best 3 years -9.62, years ahead 25% of 12
+XMMO                               yrs 21.8 pre  11.2 vs  10.6 | afterTax 10.08 vs  9.26 = +0.82 | DD  -55.4 vs  -55.2 | beta 1.02 vol x1.20 alpha +1.05 t +0.5 | vs SPY at same beta +0.67, same vol -0.37
+    pre-tax lead a year +0.56, without best 3 years -1.63, years ahead 41% of 22
+PDP                                yrs 19.8 pre   9.3 vs  10.7 | afterTax  8.19 vs  9.29 = -1.10 | DD  -59.3 vs  -55.2 | beta 1.06 vol x1.18 alpha -1.26 t -0.7 | vs SPY at same beta -1.48, same vol -2.22
+    pre-tax lead a year -1.27, without best 3 years -3.32, years ahead 45% of 20
+QUAL                               yrs 13.4 pre  13.2 vs  13.5 | afterTax 11.43 vs 11.71 = -0.28 | DD  -34.1 vs  -33.7 | beta 0.98 vol x1.00 alpha -0.09 t -0.1 | vs SPY at same beta -0.11, same vol -0.30
+    pre-tax lead a year -0.29, without best 3 years -1.32, years ahead 43% of 14
+SPHQ                               yrs 21.0 pre   9.8 vs  10.8 | afterTax  8.54 vs  9.39 = -0.85 | DD  -57.8 vs  -55.2 | beta 0.92 vol x1.00 alpha -0.09 t -0.1 | vs SPY at same beta -0.31, same vol -0.85
+    pre-tax lead a year -0.86, without best 3 years -2.02, years ahead 50% of 22
+USMV                               yrs 15.1 pre  11.8 vs  14.6 | afterTax 10.17 vs 12.84 = -2.67 | DD  -33.1 vs  -33.7 | beta 0.66 vol x0.78 alpha +1.60 t +1.1 | vs SPY at same beta +1.29, same vol -0.18
+    pre-tax lead a year -2.39, without best 3 years -4.50, years ahead 38% of 16
+SPLV                               yrs 15.6 pre  10.0 vs  13.6 | afterTax  8.50 vs 11.84 = -3.35 | DD  -36.3 vs  -33.7 | beta 0.60 vol x0.82 alpha +1.44 t +0.7 | vs SPY at same beta +0.84, same vol -1.51
+    pre-tax lead a year -3.13, without best 3 years -6.23, years ahead 31% of 16
+VLUE                               yrs 13.7 pre  12.8 vs  14.1 | afterTax 10.94 vs 12.23 = -1.29 | DD  -39.5 vs  -33.7 | beta 1.09 vol x1.20 alpha -1.94 t -0.9 | vs SPY at same beta -2.19, same vol -3.24
+    pre-tax lead a year -1.11, without best 3 years -4.97, years ahead 50% of 14
+MOAT                               yrs 14.6 pre  13.7 vs  13.9 | afterTax 12.00 vs 12.15 = -0.14 | DD  -33.3 vs  -33.7 | beta 0.98 vol x1.10 alpha +0.19 t +0.1 | vs SPY at same beta +0.09, same vol -1.20
+    pre-tax lead a year -0.22, without best 3 years -1.85, years ahead 47% of 15
+COWZ                               yrs 10.0 pre  12.8 vs  14.3 | afterTax 10.78 vs 12.14 = -1.36 | DD  -38.6 vs  -33.7 | beta 1.00 vol x1.26 alpha -1.07 t -0.3 | vs SPY at same beta -1.40, same vol -3.66
+    pre-tax lead a year -1.18, without best 3 years -6.08, years ahead 36% of 11
+AVUV                               yrs  7.2 pre  13.5 vs  14.9 | afterTax 11.26 vs 12.46 = -1.20 | DD  -49.4 vs  -33.7 | beta 1.29 vol x1.67 alpha -3.18 t -0.5 | vs SPY at same beta -3.63, same vol -6.35
+    pre-tax lead a year -1.09, without best 3 years -7.23, years ahead 38% of 8
+RSP                                yrs 23.6 pre  11.2 vs  11.2 | afterTax  9.97 vs  9.92 = +0.05 | DD  -59.9 vs  -55.2 | beta 1.09 vol x1.15 alpha -0.73 t -0.6 | vs SPY at same beta -0.56, same vol -1.02
+    pre-tax lead a year -0.03, without best 3 years -1.46, years ahead 50% of 24
+GDE                                yrs  4.7 pre  20.2 vs  12.8 | afterTax 15.79 vs 10.44 = +5.35 | DD  -34.6 vs  -22.1 | beta 1.12 vol x1.66 alpha +7.39 t +0.9 | vs SPY at same beta +4.66, same vol +2.08
+    pre-tax lead a year +6.03, without best 3 years -14.74, years ahead 60% of 5
+NTSX                               yrs  8.4 pre  11.8 vs  13.9 | afterTax  9.70 vs 11.70 = -2.00 | DD  -31.3 vs  -33.7 | beta 0.90 vol x0.93 alpha -0.86 t -0.7 | vs SPY at same beta -1.15, same vol -1.38
+    pre-tax lead a year -1.73, without best 3 years -3.99, years ahead 44% of 9
+RSST                               yrs  3.3 pre  17.0 vs  17.7 | afterTax 13.72 vs 14.32 = -0.61 | DD  -30.8 vs  -18.8 | beta 1.35 vol x1.62 alpha -3.49 t -0.6 | vs SPY at same beta -4.05, same vol -6.54
+    pre-tax lead a year -0.44, without best 3 years -5.53, years ahead 50% of 4
+
+== momentum model vs real funds on the overlap (monthly)
+  winners top 30%  vs SPMO  corr 0.91 model minus fund -5.15%/yr  (131 months)
+  winners top 30%  vs MTUM  corr 0.93 model minus fund -1.76%/yr  (161 months)
+  winners top 30%  vs PDP   corr 0.93 model minus fund +1.57%/yr  (234 months)
+  winners top 30%  vs JMOM  corr 0.95 model minus fund -2.05%/yr  (106 months)
+  -> yearly cost used 1.00%
+  winners top 20%  vs SPMO  corr 0.91 model minus fund -4.00%/yr  (131 months)
+  winners top 20%  vs MTUM  corr 0.93 model minus fund -0.58%/yr  (161 months)
+  winners top 20%  vs PDP   corr 0.92 model minus fund +1.96%/yr  (234 months)
+  winners top 20%  vs JMOM  corr 0.92 model minus fund -0.60%/yr  (106 months)
+  -> yearly cost used 1.00%
+  winners top 10%  vs SPMO  corr 0.87 model minus fund -0.20%/yr  (131 months)
+  winners top 10%  vs MTUM  corr 0.89 model minus fund +2.64%/yr  (161 months)
+  winners top 10%  vs PDP   corr 0.86 model minus fund +4.29%/yr  (234 months)
+  winners top 10%  vs JMOM  corr 0.84 model minus fund +3.61%/yr  (106 months)
+  -> yearly cost used 2.58%
+
+== LONG MODELS after tax (monthly)
+winners top 30% 1927-01..2026-09   yrs 99.8 pre  13.1 vs  10.1 | afterTax 12.28 vs  9.23 = +3.05 | DD  -76.0 vs  -84.0 | beta 0.97 vol x1.05 alpha +3.18 t +4.5 | vs SPY at same beta +3.17, same vol +2.82
+winners top 30% 1927-01..1992-12   yrs 66.0 pre  14.0 vs   9.7 | afterTax 12.93 vs  8.69 = +4.24 | DD  -76.0 vs  -84.0 | beta 0.98 vol x1.04 alpha +4.25 t +4.9 | vs SPY at same beta +4.32, same vol +4.10
+winners top 30% 1993-01..2009-12   yrs 17.0 pre   9.9 vs   7.6 | afterTax  8.56 vs  6.48 = +2.08 | DD  -49.1 vs  -50.8 | beta 0.90 vol x1.04 alpha +2.74 t +1.4 | vs SPY at same beta +2.38, same vol +1.98
+winners top 30% 2010-01..2026-09   yrs 16.8 pre  13.2 vs  14.2 | afterTax 11.50 vs 12.45 = -0.95 | DD  -26.1 vs  -23.9 | beta 1.04 vol x1.13 alpha -1.11 t -0.7 | vs SPY at same beta -1.37, same vol -2.39
+    1993 on: pre-tax lead a year +0.60, without best 3 years -0.47, years ahead 50% of 34
+    behind SPY before tax in 12% of 10-year windows, worst -2.7%/yr ending 2025-08
+winners top 20% 1927-01..2026-09   yrs 99.8 pre  13.9 vs  10.1 | afterTax 13.05 vs  9.23 = +3.82 | DD  -75.2 vs  -84.0 | beta 0.99 vol x1.11 alpha +3.94 t +4.4 | vs SPY at same beta +3.86, same vol +3.33
+winners top 20% 1927-01..1992-12   yrs 66.0 pre  15.1 vs   9.7 | afterTax 13.98 vs  8.69 = +5.30 | DD  -75.2 vs  -84.0 | beta 0.99 vol x1.08 alpha +5.30 t +4.9 | vs SPY at same beta +5.34, same vol +5.02
+winners top 20% 1993-01..2009-12   yrs 17.0 pre   9.4 vs   7.6 | afterTax  8.12 vs  6.48 = +1.64 | DD  -51.5 vs  -50.8 | beta 0.94 vol x1.16 alpha +2.36 t +1.0 | vs SPY at same beta +1.81, same vol +1.29
+winners top 20% 2010-01..2026-09   yrs 16.8 pre  14.1 vs  14.2 | afterTax 12.41 vs 12.45 = -0.05 | DD  -28.4 vs  -23.9 | beta 1.08 vol x1.23 alpha -0.61 t -0.3 | vs SPY at same beta -0.97, same vol -2.59
+    1993 on: pre-tax lead a year +0.80, without best 3 years -0.50, years ahead 53% of 34
+    behind SPY before tax in 13% of 10-year windows, worst -2.4%/yr ending 1942-06
+winners top 10% 1927-01..2026-09   yrs 99.8 pre  14.0 vs  10.1 | afterTax 13.09 vs  9.23 = +3.85 | DD  -78.0 vs  -84.0 | beta 1.02 vol x1.24 alpha +4.27 t +3.3 | vs SPY at same beta +3.77, same vol +2.82
+winners top 10% 1927-01..1992-12   yrs 66.0 pre  14.9 vs   9.7 | afterTax 13.83 vs  8.69 = +5.15 | DD  -78.0 vs  -84.0 | beta 0.99 vol x1.15 alpha +5.47 t +3.8 | vs SPY at same beta +5.18, same vol +4.64
+winners top 10% 1993-01..2009-12   yrs 17.0 pre   9.5 vs   7.6 | afterTax  8.26 vs  6.48 = +1.78 | DD  -52.5 vs  -50.8 | beta 1.02 vol x1.46 alpha +2.96 t +0.8 | vs SPY at same beta +1.74, same vol +0.92
+winners top 10% 2010-01..2026-09   yrs 16.8 pre  14.8 vs  14.2 | afterTax 13.06 vs 12.45 = +0.61 | DD  -32.4 vs  -23.9 | beta 1.22 vol x1.54 alpha -0.89 t -0.3 | vs SPY at same beta -1.83, same vol -5.36
+    1993 on: pre-tax lead a year +1.16, without best 3 years -1.16, years ahead 50% of 34
+    behind SPY before tax in 21% of 10-year windows, worst -5.2%/yr ending 1942-06
+gold 90/90 1975-01..2026-09        yrs 51.8 pre  12.5 vs  12.6 | afterTax  8.99 vs 11.60 = -2.62 | DD  -61.4 vs  -50.8 | beta 0.93 vol x1.40 alpha +1.64 t +0.7 | vs SPY at same beta -2.10, same vol -5.12
+gold 90/90 1975-01..1992-12        yrs 18.0 pre  10.0 vs  16.0 | afterTax  7.70 vs 14.12 = -6.43 | DD  -61.4 vs  -29.9 | beta 0.91 vol x1.50 alpha -3.05 t -0.7 | vs SPY at same beta -5.84, same vol -9.26
+gold 90/90 1993-01..2009-12        yrs 17.0 pre   9.4 vs   7.6 | afterTax  7.26 vs  6.48 = +0.78 | DD  -43.7 vs  -50.8 | beta 0.88 vol x1.22 alpha +2.80 t +0.9 | vs SPY at same beta +1.13, same vol +0.32
+gold 90/90 2010-01..2026-09        yrs 16.8 pre  18.6 vs  14.2 | afterTax 14.61 vs 12.45 = +2.16 | DD  -29.8 vs  -23.9 | beta 0.99 vol x1.43 alpha +5.02 t +1.4 | vs SPY at same beta +2.22, same vol -2.61
+    1993 on: pre-tax lead a year +2.30, without best 3 years -0.05, years ahead 53% of 34
+    behind SPY before tax in 47% of 10-year windows, worst -13.1%/yr ending 1990-07
+bonds 90/60 1962-02..2026-09       yrs 64.7 pre  10.5 vs  10.5 | afterTax  9.25 vs  9.59 = -0.34 | DD  -46.1 vs  -50.8 | beta 0.94 vol x0.98 alpha +0.36 t +0.7 | vs SPY at same beta -0.05, same vol -0.24
+bonds 90/60 1962-02..1992-12       yrs 30.9 pre   9.9 vs  10.2 | afterTax  8.49 vs  8.86 = -0.37 | DD  -46.1 vs  -46.5 | beta 0.99 vol x1.03 alpha -0.14 t -0.2 | vs SPY at same beta -0.34, same vol -0.41
+bonds 90/60 1993-01..2009-12       yrs 17.0 pre   9.0 vs   7.6 | afterTax  7.52 vs  6.48 = +1.04 | DD  -42.5 vs  -50.8 | beta 0.88 vol x0.92 alpha +1.70 t +1.7 | vs SPY at same beta +1.38, same vol +1.26
+bonds 90/60 2010-01..2026-09       yrs 16.8 pre  13.2 vs  14.2 | afterTax 11.28 vs 12.45 = -1.17 | DD  -30.2 vs  -23.9 | beta 0.89 vol x0.93 alpha +0.40 t +0.4 | vs SPY at same beta +0.10, same vol -0.34
+    1993 on: pre-tax lead a year +0.23, without best 3 years -0.79, years ahead 59% of 34
+    behind SPY before tax in 40% of 10-year windows, worst -3.0%/yr ending 1981-09
+trend 100/100 1975-01..2026-09     yrs 51.8 pre  19.8 vs  12.6 | afterTax 15.77 vs 11.60 = +4.17 | DD  -40.0 vs  -50.8 | beta 1.05 vol x1.27 alpha +6.56 t +4.4 | vs SPY at same beta +3.83, same vol +2.44
+trend 100/100 1975-01..1992-12     yrs 18.0 pre  23.8 vs  16.0 | afterTax 19.32 vs 14.12 = +5.19 | DD  -36.4 vs  -29.9 | beta 1.09 vol x1.28 alpha +6.69 t +2.6 | vs SPY at same beta +4.63, same vol +3.52
+trend 100/100 1993-01..2009-12     yrs 17.0 pre  16.6 vs   7.6 | afterTax 13.11 vs  6.48 = +6.62 | DD  -40.0 vs  -50.8 | beta 1.02 vol x1.25 alpha +8.65 t +3.3 | vs SPY at same beta +6.58, same vol +6.10
+trend 100/100 2010-01..2026-09     yrs 16.8 pre  18.9 vs  14.2 | afterTax 15.39 vs 12.45 = +2.93 | DD  -28.4 vs  -23.9 | beta 1.04 vol x1.28 alpha +4.23 t +1.6 | vs SPY at same beta +2.50, same vol -0.12
+    1993 on: pre-tax lead a year +5.81, without best 3 years +3.80, years ahead 76% of 34
+    behind SPY before tax in 2% of 10-year windows, worst -1.2%/yr ending 2025-01
+
+== RANDOM CONTROL: other prior-return groups, 1993-01..2026-09, no cost
+LoPRIOR                            yrs 33.8 pre   1.8 vs  10.8 | afterTax  1.35 vs  9.73 = -8.37 | DD  -90.1 vs  -50.8 | beta 1.74 vol x2.27 alpha -10.87 t -2.9 | vs SPY at same beta -12.84, same vol -15.28
+PRIOR2                             yrs 33.8 pre   7.2 vs  10.8 | afterTax  6.22 vs  9.73 = -3.50 | DD  -72.4 vs  -50.8 | beta 1.36 vol x1.64 alpha -4.81 t -2.1 | vs SPY at same beta -5.81, same vol -7.42
+PRIOR3                             yrs 33.8 pre   9.7 vs  10.8 | afterTax  8.62 vs  9.73 = -1.11 | DD  -59.8 vs  -50.8 | beta 1.13 vol x1.34 alpha -1.38 t -0.8 | vs SPY at same beta -1.97, same vol -3.30
+PRIOR4                             yrs 33.8 pre  11.5 vs  10.8 | afterTax 10.42 vs  9.73 = +0.69 | DD  -56.8 vs  -50.8 | beta 1.03 vol x1.17 alpha +0.77 t +0.5 | vs SPY at same beta +0.48, same vol -0.47
+PRIOR5                             yrs 33.8 pre  11.1 vs  10.8 | afterTax  9.96 vs  9.73 = +0.23 | DD  -46.1 vs  -50.8 | beta 0.94 vol x1.05 alpha +0.83 t +0.7 | vs SPY at same beta +0.64, same vol -0.09
+PRIOR6                             yrs 33.8 pre  11.7 vs  10.8 | afterTax 10.57 vs  9.73 = +0.85 | DD  -46.1 vs  -50.8 | beta 0.91 vol x1.01 alpha +1.65 t +1.4 | vs SPY at same beta +1.50, same vol +0.75
+PRIOR7                             yrs 33.8 pre  10.9 vs  10.8 | afterTax  9.84 vs  9.73 = +0.11 | DD  -38.0 vs  -50.8 | beta 0.88 vol x0.98 alpha +1.16 t +1.1 | vs SPY at same beta +1.00, same vol +0.27
+PRIOR8                             yrs 33.8 pre  11.8 vs  10.8 | afterTax 10.75 vs  9.73 = +1.03 | DD  -43.7 vs  -50.8 | beta 0.87 vol x0.98 alpha +2.04 t +1.8 | vs SPY at same beta +1.94, same vol +1.19
+PRIOR9                             yrs 33.8 pre  10.1 vs  10.8 | afterTax  9.08 vs  9.73 = -0.64 | DD  -51.2 vs  -50.8 | beta 0.90 vol x1.02 alpha +0.35 t +0.3 | vs SPY at same beta +0.08, same vol -0.81
+HiPRIOR                            yrs 33.8 pre  15.0 vs  10.8 | afterTax 13.85 vs  9.73 = +4.12 | DD  -51.3 vs  -50.8 | beta 1.11 vol x1.50 alpha +4.08 t +1.6 | vs SPY at same beta +3.37, same vol +0.98
