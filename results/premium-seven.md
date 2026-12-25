@@ -37,6 +37,7 @@ S&P 500 up 10 trading days later, one position at a time:
 - Judgment call: the point estimates sit 1-2 points above the base rate, so a literal reading of the kill test is not failed. The gap is far inside the noise, disappears a day later and is negative since 2012, so it is treated as no edge.
 - After the signal the average move is bigger (+0.59% vs +0.35%), but an at-the-money 10-point spread is paid on direction, not size.
 - The video's 49 wins in 54 trades come mostly from the 50% profit target: it needs about 70% wins to break even.
+- Added after the screen, not pre-registered: a 5-day hold, because the video holds about a week. Same answer: -1.9 +/- 4.3 points over 1951-2026, -4.2 before 1989, +6.9 +/- 12.0 since 2012. The recent years look better, but not beyond noise (`c2_screen_5day.txt`).
 - **Not tested:** real option prices. QuantConnect was not run because the screen failed.
 
 ## 3. SVXY only while VIX < VIX3M: failed
