@@ -41,4 +41,8 @@ Common: SPY total return is the benchmark. NJ tax: 35% short-term, 21.4% long-te
 - **Kill if** the average trade after four fills is not above zero, or the filtered trades are no better than the unfiltered ones.
 
 ## Changes after this file was committed
-None yet.
+- 1: added a QuantConnect check that reads the signal at 3:45, 3:55 and 3:58 pm.
+- 2: added a 5-day hold to the free screen. The kill test was applied as a judgment call: the difference is slightly positive but far inside the noise.
+- 4: data starts in January 2012 on QuantConnect, not 2010.
+- 5 and 6: about 100 names a month drawn at random from the top 500, with more weight on volatile names. Weekly calls were sampled once a month.
+- 7: capped at 40 events a day. Added a noon exit, each filter alone, a stricter IV ratio (1.6x) and a tight-quotes group.

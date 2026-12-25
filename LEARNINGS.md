@@ -9,6 +9,7 @@
 - **RateTQ (Reddit, lesson 35, 2026-12-20):** reproduced exactly (58.8%/yr 2010–25, 43.8% after tax vs SPY 12.8%), but the lead over plain TQQQ is 4 crash years, it was designed on the same data, and 2000–02 survival depends on one setting (−44% to −98%). Not proven; sleeve-sized at most.
 - **SOXL puts 50% below the price (UP Vibe, lesson 37, 2026-12-23):** failed. 99% wins, 0.9%/yr with a 37% drawdown vs T-bills 1.6% and SPY 14.3%.
 - **SOXL puts in a "good market" only (lesson 38, 2026-12-23):** failed. All six filters do worse than no filter; both crashes began with every light green.
+- **Seven premium-income candidates (lessons 39–45, 2026-12-25):** all failed. Oversold-day SPY tilt (12.5–12.7%/yr after tax at 3:45 pm vs SPY 12.7%), RSI<35 S&P put spread (free screen only), SVXY with a VIX-curve signal (ties SPY), put spreads and condors on TLT/GLD/SLV/USO/UNG (no edge), single-stock cash-secured puts (4.1%/yr after tax vs 13.1%), covered calls on volatile stocks (the call leg loses), earnings calendars (−46% per trade on real fills).
 - **Leveraged trend timing (lessons 30–31):** 3x S&P 500 above its 200-day: +6 pts/yr pre-tax over 1951–2026 but only +0.5 pt after tax from 1971, 47–63% drawdowns, and a walk-forward pick loses to SPY. Not a Bucket 2 trade; possibly a tax-free-account idea. The guest's TQQQ version failed (94% drawdown).
 - **Closest calls:**
   - Pure momentum, local engine (superseded by the QC rerun): beat SPY before tax (16.2% vs 13.7%), lost after tax (11.8%), with a 52% drawdown.
@@ -316,6 +317,37 @@ Sam's follow-up to lesson 37: sell SOXL puts only when SOXX or SPY is above its 
 → *Rule:* trend and VIX filters don't protect a put seller from the first leg of a crash; that leg starts while they are green.
 → *Rule:* always run the opposite of a filter as a control. If the "bad" half does better, the filter is removing the pay, not the risk.
 
+**39. Buying SPY after a weak close works on paper and dies in the last fifteen minutes. (Added 2026-12-25.)**
+80% SPY + 20% reserve that goes into UPRO after SPY closes in the bottom 20% of its day's range (`results/premium-seven.md`, section 1; QC project 41649716):
+- The bounce is real: +13.0 bp the next day against -0.4 bp after other days, 1993-2026, in both halves. After tax 11.2%/yr vs SPY 9.9%, but that reads the signal and trades at the same close.
+- With the signal read before the close (2010-26, real UPRO, after tax): 3:45 pm 12.5-12.7%, 3:55 pm 13.2%, 3:58 pm 14.0%, SPY 12.7%. 2020 supplies about half the lead, and at 3:45 or 3:55 pm nothing is left without the best 3 years.
+→ *Rule:* a signal that uses the closing price must be rerun with the signal read 15 minutes earlier and with a next-open fill. If the after-tax lead disappears, there is no edge to trade.
+
+**40. An "oversold" S&P is not reliably likelier to rise in the next two weeks. (Added 2026-12-25.)**
+RSI(14) < 35, S&P 500 daily closes 1951-2026, one position at a time (`results/premium-seven.md`, section 2): up 10 days later 60.1% of the time vs 59.0% for all windows (+1.1 ± 5.2 points), 57.1% if entered a day late, 62.5% vs 63.8% since 2012. The video's 49 wins in 54 trades is mostly its 50% profit target, which needs about 70% wins to break even. Failed on the free screen; real option prices were not tested.
+→ *Rule:* before pricing an option trade that is a bet on direction, compare the signal's up-rate with the base rate on 50+ years of free daily data.
+
+**41. Selling volatility only when the VIX curve is calm earns SPY's return, not more. (Added 2026-12-25.)**
+10% SVXY sleeve while VIX < VIX3M, today's half-strength fund rebuilt back to Oct 2011 (`results/premium-seven.md`, section 3): 13.61% after tax vs SPY 13.59%; 13.23% with a one-day delay; behind SPY since the 2018 redesign (11.7% vs 11.9%). Always holding SVXY did slightly better than the signal. The February 2018 crash was dodged by one trading day and 1.6% on the ratio. 2008 is not covered.
+→ *Rule:* for a crash-exposed sleeve, look at the signal on the days just before each crash; if it stepped aside by a hair, count the crash as a full hit when sizing.
+
+**42. Other asset classes don't pay put sellers more than SPY does. (Added 2026-12-25.)**
+Monthly 20Δ/10Δ spreads on TLT, GLD, SLV, USO and UNG, held to expiry, real bid/ask 2012-26 (`results/premium-seven.md`, section 4; QC project 41649857): put spreads -0.004R ± 0.027 (814 trades), call spreads -0.050R ± 0.024, condors -0.053R ± 0.032. SPY put spreads on the same dates: +0.044R ± 0.031. GLD's +0.039R is gold's own rise (-0.011R once removed).
+→ *Rule:* diversify only edges that exist; five zero-edge markets make a smoother zero. Always subtract entry delta times the underlying's move before crediting a premium.
+
+**43. A yield screen on single-stock puts buys more risk, not more pay. (Added 2026-12-25.)**
+25Δ cash-secured puts, 28-60 days, top 500 US stocks incl. delisted, 17,457 puts 2012-26 (`results/premium-seven.md`, section 5): the YouTube screen (24%+ annualized) made +1.17% ± 0.78% of the cash used per put, of which only +0.23% ± 0.43% is left after subtracting the same stock at the same delta. As a portfolio with T-bill interest: 4.1%/yr after tax with a 31% drawdown. SPY puts made the same 4.1% with a 16% drawdown; SPY itself made 13.1%. Wins 79%, not the claimed 90%.
+→ *Rule:* a high-yield put screen selects volatile stocks. Compare it with SPY puts at equal risk and with the shares at the same delta before calling the yield income.
+
+**44. Covered calls on volatile stocks lose the most, not the least. (Added 2026-12-25.)**
+27.5Δ calls, same stocks and dates (`results/premium-seven.md`, section 6): the call leg on the most volatile fifth lost 0.57% ± 0.46% of the stock price per weekly call and 0.99% ± 0.61% per monthly call; every volatility group and SPY were negative too, in both halves, also at mid prices. 79% of the monthly calls on the most volatile stocks won; the worst cost 344% of the stock price.
+→ *Rule:* with lesson 23, call selling is closed for indexes and single stocks. A call sold against a stock Sam wants to keep is a cost, not income.
+
+**45. The earnings-calendar premium exists at mid prices and the bid/ask eats it many times over. (Added 2026-12-25.)**
+At-the-money call calendars the day before earnings, closed the next morning, top 500 US stocks, 14,154 events 2012-26 (`results/premium-seven.md`, section 7): +6.7% ± 1.0% of the price paid at mid prices, -45.5% ± 1.3% at real bid/ask, 11% wins, negative in every year. The filter (rich front IV, implied move above past moves) made -46.5%, no better. The tightest quotes still lost 25%; waiting until noon lost 35%.
+→ *Rule:* before testing an idea with four fills on single-stock options, add up the half-spreads. If they exceed the mid-price edge, stop there.
+→ *Rule:* never accept an options result quoted at mid prices.
+
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
 1. Counterparty named (risk premium, behavioural, or forced flow)?
@@ -337,6 +369,9 @@ Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
   - Turn off early assignment **on every contract** with `add_security_initializer`. Setting it on the canonical option doesn't reach individual contracts. **This applies to European index options too (SPXW):** missed in the 2026-12-18 overlay runs, where the short leg was "assigned" at the prior close on expiry morning and one spread lost $0.9M against a $119k max loss. Check every run for "Simulated option assignment" orders.
   - Since 2026-12-18 QC's compiler rejects quote loggers (raw bid/asks in order tags) as a Terms of Service violation. Simulate inside the algorithm and log only trades and aggregates.
   - QC daily option quotes sometimes have bid > ask. They create impossible trades (a condor at +42R). Drop crossed quotes, skip entries whose opening spread exceeds the max loss, and check that no trade makes more than its own max gain (2026-12-18).
+  - `TOTAL_RETURN` prices add dividends without reinvesting them; use `ADJUSTED` for a buy-and-hold benchmark (2026-12-25).
+  - A daily bar's `end_time` is the next midnight; use the bar's start date for expiry-day settlement (2026-12-25).
+  - Fast single-stock option runs: read the chain with `option_chain()` and ask history for hourly quotes on only the contracts picked. About an hour for 500 stocks, 2012–26 (2026-12-25).
   - Exercise records carry the strike as "price".
   - The free tier can't write to the Object Store.
   - The last 90 days are held back.

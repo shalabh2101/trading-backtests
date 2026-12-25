@@ -3,6 +3,19 @@
 Rules and kill tests were committed first: `results/premium-seven/prereg.md`. Raw outputs are in `results/premium-seven/`, scripts in `analysis/premium_seven/`, the QuantConnect engine in `quantconnect/premium_seven_qc.py` and `quantconnect/ibs_tilt_intraday_qc.py`.
 Data for 1-3: daily OHLC and adjusted closes from the public repo alm0421/alm0421, to 24 Dec 2026.
 
+## Summary: none of the seven clears the bar
+| # | Candidate | Result | Compared with |
+|---|---|---|---|
+| 1 | Oversold-day SPY tilt | 12.5-12.7% a year after tax, signal read at 3:45 pm | SPY 12.7% |
+| 2 | S&P put spread when RSI < 35 | Up 60.1% of the time (free screen only) | 59.0% on any day |
+| 3 | SVXY while VIX < VIX3M | 13.61% a year after tax | SPY 13.59% |
+| 4 | Put spreads on TLT, GLD, SLV, USO, UNG | -0.004R a trade | SPY put spreads +0.044R |
+| 5 | Screened single-stock cash-secured puts | 4.1% a year after tax, 31% drawdown | SPY 13.1%; SPY puts 4.1%, 16% drawdown |
+| 6 | Covered calls on volatile stocks | Call leg loses 0.6% (weekly) or 1.0% (monthly) of the stock price | Zero |
+| 7 | Filtered earnings calendars | -46.5% of the price paid per trade | Every event -45.5% |
+
+The closest is number 1: the bounce is real, but it can't be captured after tax without trading in the last two minutes. No proposal is made.
+
 ## 1. Oversold-day SPY tilt: real bounce, fails the bar
 80% SPY + 20% reserve that goes into UPRO when SPY closes in the bottom 20% of its range, out in the top 20%. After NJ tax:
 
@@ -122,5 +135,34 @@ Same stocks and dates, 27.5-delta calls. Call leg alone, % of the stock price pe
 - Weekly calls were sampled once a month, not every week. Only names with a listed weekly could be tested.
 - The published edge needs daily hedging. Hedging only at entry was tested; daily hedging was not.
 
-## 7. Earnings calendars
-Running on QuantConnect.
+## 7. Earnings calendars: failed, the bid/ask costs far more than the edge
+At-the-money call calendars on the last close before the report: sell the first expiry after it, buy about 30 days later, close the next morning. Jan 2012 to Sep 2026, QuantConnect project 41649857. Result as % of the price paid for the calendar:
+
+| | Trades | Net, out at 10:00 | At mid prices | Wins | Median net | Net, out at noon |
+|---|---|---|---|---|---|---|
+| Filter (front IV 1.3x back, implied move 1.2x past moves) | 6,406 | -46.5 +/- 1.4 | +8.0 +/- 1.4 | 10% | -43.3 | -36.0 +/- 1.6 |
+| Every event (control) | 14,154 | -45.5 +/- 1.3 | +6.7 +/- 1.0 | 11% | -42.6 | -35.3 +/- 1.3 |
+| Failed the filter | 7,076 | -45.7 +/- 1.5 | +5.7 +/- 1.4 | 11% | -43.5 | -35.3 +/- 1.5 |
+| IV ratio test only | 12,497 | -45.6 +/- 1.3 | +7.1 +/- 1.1 | 11% | -43.3 | -35.2 +/- 1.3 |
+| Implied-move test only | 7,382 | -46.7 +/- 1.5 | +7.3 +/- 1.3 | 9% | -43.3 | -36.4 +/- 1.6 |
+| Filter with IV ratio 1.6x | 4,432 | -46.7 +/- 1.5 | +8.8 +/- 1.8 | 11% | -44.2 | -36.1 +/- 1.8 |
+| Tightest quotes, every event | 4,816 | -24.8 +/- 1.1 | +2.7 +/- 1.0 | 21% | -20.4 | -17.9 +/- 1.1 |
+| Tightest quotes, filter | 1,999 | -25.1 +/- 1.6 | +3.4 +/- 1.5 | 21% | -20.7 | -18.4 +/- 1.7 |
+
+- Both kill tests are failed: the average trade after four fills is far below zero, and the filter is no better than taking every event.
+- The premium is real at mid prices (+7% to +8%), but crossing half the bid/ask costs 24% of the price on the way in and 52% on the way out at 10:00 (33% at noon). Even with the tightest quotes it costs 7% in and 21% out, against a 3% edge.
+- It loses in every year from 2012 to 2026: between -29.5% (2012) and -52.9% (2026) for every event. Halves for the filter: -46.8 / -46.2. Without the best 3 years it is still about -47%.
+- Some trades lost more than the calendar cost (worst -122%), because with wide morning quotes closing it cost money instead of paying some back. That is a fill effect of the test's rules, not a bug; a patient trader would wait.
+- A trader who gets fills near the middle would do much better than this, but would need to save roughly 90% of the bid/ask on all four fills just to break even. That estimate is inferred from the averages, not tested.
+- 25,556 events: 10,064 had no usable pair of expiries, 711 were dropped by the limit of 40 events a day, and about 630 had missing or unusable quotes. 672 of the trades had too little earnings history for the filter.
+- "Tightest quotes" means the calendar's mid price was at least 90% of its ask-side cost at entry.
+- **Not tested:** limit orders inside the spread, exits later than noon, and put calendars. Percentages only were used, so no portfolio was built.
+- **By year, net %, out at 10:00** (every event / filter):
+
+| 2012 | 2013 | 2014 | 2015 | 2016 | 2017 | 2018 | 2019 |
+|---|---|---|---|---|---|---|---|
+| -29.5 / none | -32.0 / -33.3 | -49.5 / -50.9 | -50.7 / -51.0 | -44.6 / -46.0 | -51.7 / -55.0 | -43.8 / -43.9 | -44.4 / -42.3 |
+
+| 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 |
+|---|---|---|---|---|---|---|
+| -46.4 / -48.7 | -47.8 / -48.0 | -44.1 / -42.3 | -42.0 / -44.2 | -47.0 / -47.5 | -44.6 / -45.4 | -52.9 / -54.1 |
