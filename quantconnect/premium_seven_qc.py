@@ -2,6 +2,7 @@
 from AlgorithmImports import *
 from collections import defaultdict
 import math, random
+import numpy as np, pandas as pd
 # endregion
 """
 Premium seven, candidates 4-7, on real QuantConnect option quotes (rules fixed in results/premium-seven/prereg.md).
@@ -234,10 +235,8 @@ class PremiumSeven(QCAlgorithm):
             u = data.get(EODHDUpcomingEarnings) if hasattr(data, "get") else None
         except Exception: u = None
         if not u: return
-        for kv in u.items():
-            d = kv[1] if isinstance(kv, tuple) else kv.value; sym = kv[0] if isinstance(kv, tuple) else kv.key
-            items = [d] if not isinstance(d, (list, tuple)) else d
-            for x in items: self.note(x)
+        for _k, v in u.items():
+            for x in ([v] if hasattr(v, "report_date") else list(v)): self.note(x)
 
     def note(self, x):
         try:
