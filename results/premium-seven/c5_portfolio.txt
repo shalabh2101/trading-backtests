@@ -1,0 +1,8 @@
+months 175 1202 2608
+per 45-day put, equal weight per month: mean {'SCREEN24': 0.64, 'SPY': 0.583} 95% CI {'SCREEN24': 0.731, 'SPY': 0.346} sd {'SCREEN24': 4.94, 'SPY': 2.33} mean/sd {'SCREEN24': 0.13, 'SPY': 0.25}
+SPY puts levered 2.12x to equal risk: mean 1.233; screened minus that -0.593 +/- 0.592
+SPY 0.1471 pre-tax, after tax 0.1311, daily DD -0.337
+SCREEN24 pre-tax 0.0627 after tax 0.0412 monthly DD -0.312
+   yearly pre-tax % {'12': 5, '13': 19, '14': -9, '15': -15, '16': 9, '17': 12, '18': -4, '19': 19, '20': 6, '21': 0, '22': -6, '23': 20, '24': 18, '25': 15, '26': 10}
+SPY pre-tax 0.0635 after tax 0.0414 monthly DD -0.162
+   yearly pre-tax % {'12': 5, '13': 7, '14': 7, '15': 2, '16': 8, '17': 6, '18': 2, '19': 11, '20': -3, '21': 10, '22': 3, '23': 12, '24': 13, '25': 6, '26': 6}

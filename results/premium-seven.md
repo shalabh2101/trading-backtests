@@ -84,5 +84,43 @@ Standard monthlies about 40 days out, 20/10-delta, held to expiry, bid/ask fills
 - Both kill tests are failed, so no portfolio was built. Diversifying across these funds spreads a zero edge.
 - Data starts January 2012 on QuantConnect, not 2010. 46 put trades in UNG were lost to missing strikes or no credit.
 
-## 5-7
+## 5. Cash-secured puts on single stocks: failed
+First trading day of each month, Jan 2012 to Aug 2026 entries, 25-delta puts, 28-60 days, held to expiry, bid/ask. Universe: top 500 US stocks by dollar volume above $1B and $10, delisted names included, about 100 a month drawn at random with more weight on volatile names. Result per put, % of the cash used:
+
+| | Puts | Net | Minus the same stock at the same delta | Wins | Halves (to 2018 / from 2019) |
+|---|---|---|---|---|---|
+| YouTube screen (yield 24%+) | 4,323 | +1.17 +/- 0.78 | +0.23 +/- 0.43 | 79% | +0.59 / +1.38 |
+| Below the screen | 13,134 | +0.14 +/- 0.45 | -0.13 +/- 0.29 | 83% | +0.30 / -0.04 |
+| No screen (control) | 17,457 | +0.40 +/- 0.46 | -0.04 +/- 0.27 | 82% | +0.34 / +0.45 |
+| SPY puts | 176 | +0.58 +/- 0.34 | +0.15 +/- 0.24 | 91% | +0.58 / +0.59 |
+
+The per-put averages are weighted by trade, so they lean on 2020-22, when many stocks pass the screen. As a cash-secured portfolio with equal money each month and T-bill interest (`c5_portfolio.txt`):
+
+| Feb 2012 to Aug 2026 | Pre-tax | After NJ tax | Worst drawdown |
+|---|---|---|---|
+| Screened stock puts | 6.3% | 4.1% | -31% (monthly results only) |
+| SPY puts, same delta | 6.4% | 4.1% | -16% (monthly results only) |
+| SPY held | 14.7% | 13.1% | -34% (daily) |
+
+- The screen earns the same as SPY puts with twice the drawdown. At equal risk it is 0.59 points a trade worse (+/- 0.59). That fails the second kill test.
+- The first kill test is passed only within noise (+0.23 +/- 0.43). The 90% win rate claimed is 79% here, on puts held to expiry.
+- **Not tested:** early profit-taking, rolling, or picking stocks by judgment. Drawdowns are understated because open puts are not marked between months.
+
+## 6. Covered calls on high-volatility stocks: failed
+Same stocks and dates, 27.5-delta calls. Call leg alone, % of the stock price per trade:
+
+| | Weekly (5-9 days) | Monthly (28-45 days) |
+|---|---|---|
+| Most volatile fifth | -0.57 +/- 0.46 (1,650) | -0.99 +/- 0.61 (4,475) |
+| Same, entry delta removed | -0.20 +/- 0.30 | -0.44 +/- 0.31 |
+| Most volatile fifth at mid prices | -0.38 | -0.57 |
+| Least volatile fifth | -0.14 +/- 0.13 (306) | -0.51 +/- 0.26 (949) |
+| SPY | -0.21 +/- 0.15 (140) | -0.32 +/- 0.25 (168) |
+
+- The call leg loses money in every volatility group, at both expiries, in both halves, even at mid prices. The most volatile stocks are the worst place to sell calls, not the best.
+- 79% of calls on the most volatile fifth finished as winners, and they still lost: the worst single call cost 344% of the stock price.
+- Weekly calls were sampled once a month, not every week. Only names with a listed weekly could be tested.
+- The published edge needs daily hedging. Hedging only at entry was tested; daily hedging was not.
+
+## 7. Earnings calendars
 Running on QuantConnect.
