@@ -32,7 +32,7 @@ Data for 1-3: daily OHLC and adjusted closes from the public repo alm0421/alm042
 | SPY | 14.2% | 12.7% | -34% | | |
 
 - At 3:45 pm the signal agrees with the closing signal on only 81% of days (85% at 3:55), and the after-tax lead is gone. The result moves by 1.3-1.5 points a year depending on which of the last 15 minutes is used. By lesson 31's rule that is not a tradable edge.
-- 2020 alone supplies most of it (45% vs 18% at the close). Yearly t-statistics are 1.1 to 1.9 before tax.
+- 2020 alone supplies about half of it (41% vs 18% at 3:58 pm). Yearly t-statistics are 1.1 to 1.9 before tax.
 - **Verdict: fails the bar.** The bounce after a weak close is real, but the after-tax gain needs a trade in the last two minutes of about 58 days a year and leans on 2020.
 - Other variants (90/10, plain SPY reserve, 50% borrowed, other thresholds) are in `c1_output.txt`.
 
