@@ -23,7 +23,7 @@ END = (2026, 12, 11)
 FEE = 0.0065                    # $0.65 per contract, per share
 FUNDS = ["TLT", "GLD", "SLV", "USO", "UNG", "SPY"]
 SAMPLE = {5: 40, 4: 30, 3: 12, 2: 12, 1: 12}   # names per realized-vol quintile each month (seeded)
-MAX_EVENTS_DAY = 25
+MAX_EVENTS_DAY = 40
 
 
 class PremiumSeven(QCAlgorithm):
@@ -43,7 +43,8 @@ class PremiumSeven(QCAlgorithm):
             self.add_universe(self.select)
         if MODE == "earnings":
             self.earn = self.add_data(EODHDUpcomingEarnings, "earnings").symbol
-            self.schedule.on(self.date_rules.every_day(self.spy), self.time_rules.after_market_open(self.spy, 65), self.exit_calendars)
+            self.schedule.on(self.date_rules.every_day(self.spy), self.time_rules.after_market_open(self.spy, 35), lambda: self.exit_calendars(10))
+            self.schedule.on(self.date_rules.every_day(self.spy), self.time_rules.after_market_open(self.spy, 155), lambda: self.exit_calendars(12))
         self.schedule.on(self.date_rules.every_day(self.spy), self.time_rules.before_market_close(self.spy, 20), self.daily)
 
     # ---------------------------------------------------------------- data helpers
@@ -289,25 +290,30 @@ class PremiumSeven(QCAlgorithm):
             self.cal.append(dict(s=s, t=self.time, react=react, f=f["cs"], b=b["cs"], k=float(k), S=S, debit=debit, dm=dm, ratio=float(f["impliedvolatility"]) / float(b["impliedvolatility"]),
                                  im=im, past=sum(past) / len(past) if len(past) >= 4 else None))
 
-    def exit_calendars(self):
+    def exit_calendars(self, hr):
+        """hr 10 = quote at 10:00 (the pre-registered next-morning exit), 12 = quote at noon (does the wide opening spread matter?)"""
         today = self.time.date()
         for p in [x for x in self.cal if x["react"] <= today]:
-            self.cal.remove(p); g = p["t"].strftime("%y%m")
-            if p["react"] != today: self.cnt["lateexit"] += 1; continue
+            if p["react"] != today: self.cal.remove(p); self.cnt["lateexit"] += 1; continue
             qf, qb = self.quote(p["f"]), self.quote(p["b"]); S = self.spot(p["s"])
-            if S is None: self.cnt["exit nospot"] += 1; continue
-            if qb is None: self.cnt["exit noback"] += 1; continue
-            if qf is None: self.cnt["exit nofront"] += 1; continue
-            val = max(qb[0] - qf[1], 0); m = .5 * (sum(qb) - sum(qf))   # never pay to close: exercise parity floor at 0
-            r = (val - p["debit"] - 4 * FEE) / p["debit"]; rm = (m - p["dm"]) / p["dm"]; mv = abs(S / p["S"] - 1)
-            row = (g, r, rm, mv, p["dm"] / p["debit"]); self.rows[("cal", "ALL")].append(row)
-            hi = p["ratio"] >= 1.3; rich = p["im"] is not None and p["past"] is not None and p["im"] >= 1.2 * p["past"]
-            if p["past"] is not None and p["im"] is not None: self.rows[("cal", "ALL w/history")].append(row); self.rows[("cal", "FILTER" if hi and rich else "FILTERED OUT")].append(row)
-            if hi: self.rows[("cal", "ratio only")].append(row)
-            if rich: self.rows[("cal", "rich only")].append(row)
-            if hi and rich and p["ratio"] >= 1.6: self.rows[("cal", "FILTER ratio1.6")].append(row)
-            if p["dm"] / p["debit"] >= .9: self.rows[("cal", "tight ALL")].append(row)
-            if p["dm"] / p["debit"] >= .9 and hi and rich: self.rows[("cal", "tight FILTER")].append(row)
+            if hr == 12: self.cal.remove(p)
+            if S is None or qb is None or qf is None: self.cnt[f"exit{hr} missing"] += 1; continue
+            val = max(qb[0] - qf[1], 0); m = .5 * (sum(qb) - sum(qf))   # floor 0: a long calendar is never worth less, so don't pay to close
+            p[hr] = ((val - p["debit"] - 4 * FEE) / p["debit"], (m - p["dm"]) / p["dm"], abs(S / p["S"] - 1), .5 * (qb[1] - qb[0] + qf[1] - qf[0]) / p["dm"])
+            if hr == 12 and 10 in p: self.file_calendar(p)
+
+    def file_calendar(self, p):
+        g = p["t"].strftime("%y%m"); x, y = p[10], p[12]
+        row = (g, x[0], x[1], x[2], y[0], y[1], p["debit"] / p["dm"] - 1, x[3], y[3]); add = lambda k: self.rows[("cal", k)].append(row)
+        hi = p["ratio"] >= 1.3; known = p["im"] is not None and p["past"] is not None; rich = known and p["im"] >= 1.2 * p["past"]; tight = p["dm"] / p["debit"] >= .9
+        add("ALL")
+        if tight: add("tight ALL")
+        if hi: add("ratio only")
+        if known:
+            add("ALL w/history"); add("FILTER" if hi and rich else "FILTERED OUT")
+            if rich: add("rich only")
+            if hi and rich and p["ratio"] >= 1.6: add("FILTER ratio1.6")
+            if hi and rich and tight: add("tight FILTER")
 
     # ---------------------------------------------------------------- report
     @staticmethod
@@ -334,6 +340,10 @@ class PremiumSeven(QCAlgorithm):
             m1, c1 = self.ci(r, 1); m2, c2 = self.ci(r, 2); m3, _ = self.ci(r, 3)
             h = " ".join(f"{sum(x[1] for x in z) / len(z) * mul:+.3f}" if z else "na" for z in (a, b))
             self.log(f"{key[0]} {key[1]} n={len(r)} net {m1 * mul:+.3f}+-{c1 * mul:.3f} adj {m2 * mul:+.3f}+-{c2 * mul:.3f} c3 {m3 * mul:+.3f} win {sum(x[1] > 0 for x in r) / len(r) * 100:.0f} worst {min(x[1] for x in r) * mul:.2f} H {h} x3 {sum(no3) / max(len(no3), 1) * mul:+.3f}")
+            if MODE == "earnings":
+                med = lambda j: sorted(x[j] for x in r)[len(r) // 2] * 100
+                a5, c5 = self.ci(r, 4); a6, c6 = self.ci(r, 5); q = lambda j: sum(x[j] for x in r) / len(r) * 100
+                self.log(f"  median net {med(1):+.1f} mid {med(2):+.1f} | noon net {a5 * 100:+.2f}+-{c5 * 100:.2f} mid {a6 * 100:+.2f}+-{c6 * 100:.2f} | half-spread cost, % of mid debit: in {q(6):.1f} out10 {q(7):.1f} out12 {q(8):.1f}")
         out = {"funds": [("POOL5", "put"), ("POOL5", "condor")], "stocks": [("put", "SCREEN24"), ("put", "SPY")], "earnings": [("cal", "FILTER"), ("cal", "ALL")]}[MODE]
         for key in out:                    # monthly averages for the after-tax portfolio sums
             g = defaultdict(list)
