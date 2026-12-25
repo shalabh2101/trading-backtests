@@ -1,0 +1,125 @@
+data 1993-01-29..2026-12-24  synthetic UPRO vs real CAGR 0.274 0.311  time in signal 0.381
+  next close-to-close  all in   13.0bp  out   -0.4bp  diff  13.5 +/-  5.4
+  next close-to-close  H1  in   13.1bp  out   -2.7bp  diff  15.8 +/-  8.0
+  next close-to-close  H2  in   13.0bp  out    1.6bp  diff  11.3 +/-  7.3
+  next overnight       all in    8.8bp  out    1.2bp  diff   7.6 +/-  3.0
+  next overnight       H1  in    8.7bp  out    1.5bp  diff   7.2 +/-  4.0
+  next overnight       H2  in    8.8bp  out    0.9bp  diff   7.9 +/-  4.6
+  next open-to-close   all in    4.3bp  out   -1.6bp  diff   5.9 +/-  4.5
+  next open-to-close   H1  in    4.4bp  out   -4.2bp  diff   8.6 +/-  6.9
+  next open-to-close   H2  in    4.2bp  out    0.8bp  diff   3.4 +/-  5.6
+== FULL
+SPY hold                                       CAGR 10.65  afterTax  9.89  DD  -55.2  Sharpe 0.64  trades/yr   0.1
+80/20 UPRO IBS fill=close                      CAGR 13.51  afterTax 11.17  DD  -47.6  Sharpe 0.72  trades/yr  60.3
+80/20 UPRO IBS fill=open                       CAGR 12.77  afterTax 10.64  DD  -49.7  Sharpe 0.69  trades/yr  60.1
+80/20 UPRO IBS fill=close1                     CAGR 11.71  afterTax  9.91  DD  -56.1  Sharpe 0.64  trades/yr  60.1
+80/20 UPRO CONSTANT same avg                   CAGR 10.53  afterTax  9.52  DD  -54.6  Sharpe 0.64  trades/yr   2.1
+90/10 UPRO IBS fill=close                      CAGR 12.08  afterTax 10.53  DD  -47.4  Sharpe 0.69  trades/yr  60.3
+90/10 UPRO IBS fill=open                       CAGR 11.73  afterTax 10.27  DD  -49.5  Sharpe 0.67  trades/yr  60.1
+90/10 UPRO IBS fill=close1                     CAGR 11.19  afterTax  9.90  DD  -55.4  Sharpe 0.64  trades/yr  60.1
+90/10 UPRO CONSTANT same avg                   CAGR 10.59  afterTax  9.70  DD  -54.9  Sharpe 0.64  trades/yr   2.1
+80/20 SPY IBS fill=close                       CAGR 10.78  afterTax  9.28  DD  -42.7  Sharpe 0.71  trades/yr  60.3
+80/20 SPY IBS fill=open                        CAGR 10.54  afterTax  9.11  DD  -44.3  Sharpe 0.69  trades/yr  60.1
+80/20 SPY IBS fill=close1                      CAGR 10.20  afterTax  8.87  DD  -48.7  Sharpe 0.67  trades/yr  60.1
+80/20 SPY CONSTANT same avg                    CAGR  9.81  afterTax  8.84  DD  -49.5  Sharpe 0.66  trades/yr   2.1
+100/50 SPY margin IBS fill=close               CAGR 14.09  afterTax 12.11  DD  -54.6  Sharpe 0.68  trades/yr  60.3
+100/50 SPY margin IBS fill=open                CAGR 13.51  afterTax 11.69  DD  -55.5  Sharpe 0.65  trades/yr  60.1
+100/50 SPY margin IBS fill=close1              CAGR 12.64  afterTax 11.11  DD  -62.2  Sharpe 0.62  trades/yr  60.1
+100/50 SPY margin CONSTANT same avg            CAGR 11.62  afterTax 10.81  DD  -63.5  Sharpe 0.60  trades/yr   2.1
+== H1 2010-01-07
+SPY hold                                       CAGR  7.73  afterTax  6.68  DD  -55.2  Sharpe 0.47  trades/yr   0.2
+80/20 UPRO IBS fill=close                      CAGR 11.42  afterTax  9.00  DD  -47.6  Sharpe 0.60  trades/yr  64.5
+80/20 UPRO IBS fill=open                       CAGR 10.79  afterTax  8.55  DD  -49.7  Sharpe 0.58  trades/yr  64.3
+80/20 UPRO IBS fill=close1                     CAGR  8.87  afterTax  7.14  DD  -56.1  Sharpe 0.49  trades/yr  64.3
+80/20 UPRO CONSTANT same avg                   CAGR  7.53  afterTax  6.40  DD  -55.2  Sharpe 0.47  trades/yr   2.2
+90/10 UPRO IBS fill=close                      CAGR  9.59  afterTax  7.87  DD  -47.4  Sharpe 0.55  trades/yr  64.5
+90/10 UPRO IBS fill=open                       CAGR  9.29  afterTax  7.65  DD  -49.5  Sharpe 0.53  trades/yr  64.3
+90/10 UPRO IBS fill=close1                     CAGR  8.32  afterTax  6.93  DD  -55.4  Sharpe 0.49  trades/yr  64.3
+90/10 UPRO CONSTANT same avg                   CAGR  7.63  afterTax  6.54  DD  -55.2  Sharpe 0.47  trades/yr   2.2
+80/20 SPY IBS fill=close                       CAGR  8.79  afterTax  7.17  DD  -42.7  Sharpe 0.57  trades/yr  64.5
+80/20 SPY IBS fill=open                        CAGR  8.60  afterTax  7.04  DD  -44.3  Sharpe 0.56  trades/yr  64.3
+80/20 SPY IBS fill=close1                      CAGR  7.93  afterTax  6.54  DD  -48.7  Sharpe 0.52  trades/yr  64.3
+80/20 SPY CONSTANT same avg                    CAGR  7.46  afterTax  6.34  DD  -49.7  Sharpe 0.50  trades/yr   2.2
+100/50 SPY margin IBS fill=close               CAGR 11.26  afterTax  9.17  DD  -54.6  Sharpe 0.54  trades/yr  64.5
+100/50 SPY margin IBS fill=open                CAGR 10.79  afterTax  8.80  DD  -55.5  Sharpe 0.53  trades/yr  64.3
+100/50 SPY margin IBS fill=close1              CAGR  8.98  afterTax  7.48  DD  -62.2  Sharpe 0.46  trades/yr  64.3
+100/50 SPY margin CONSTANT same avg            CAGR  7.81  afterTax  6.75  DD  -64.0  Sharpe 0.43  trades/yr   2.2
+== H2
+SPY hold                                       CAGR 13.63  afterTax 12.23  DD  -33.7  Sharpe 0.83  trades/yr   0.2
+80/20 UPRO IBS fill=close                      CAGR 15.64  afterTax 12.86  DD  -23.5  Sharpe 0.87  trades/yr  56.2
+80/20 UPRO IBS fill=open                       CAGR 14.77  afterTax 12.22  DD  -38.2  Sharpe 0.82  trades/yr  56.1
+80/20 UPRO IBS fill=close1                     CAGR 14.62  afterTax 12.18  DD  -38.8  Sharpe 0.82  trades/yr  56.1
+80/20 UPRO CONSTANT same avg                   CAGR 13.46  afterTax 11.85  DD  -32.9  Sharpe 0.83  trades/yr   2.1
+90/10 UPRO IBS fill=close                      CAGR 14.63  afterTax 12.53  DD  -27.2  Sharpe 0.86  trades/yr  56.2
+90/10 UPRO IBS fill=open                       CAGR 14.22  afterTax 12.23  DD  -36.0  Sharpe 0.83  trades/yr  56.1
+90/10 UPRO IBS fill=close1                     CAGR 14.13  afterTax 12.20  DD  -36.2  Sharpe 0.83  trades/yr  56.1
+90/10 UPRO CONSTANT same avg                   CAGR 13.55  afterTax 12.04  DD  -33.3  Sharpe 0.83  trades/yr   2.1
+80/20 SPY IBS fill=close                       CAGR 12.80  afterTax 10.89  DD  -25.3  Sharpe 0.87  trades/yr  56.2
+80/20 SPY IBS fill=open                        CAGR 12.51  afterTax 10.68  DD  -31.1  Sharpe 0.85  trades/yr  56.1
+80/20 SPY IBS fill=close1                      CAGR 12.52  afterTax 10.70  DD  -31.6  Sharpe 0.85  trades/yr  56.1
+80/20 SPY CONSTANT same avg                    CAGR 12.15  afterTax 10.69  DD  -29.5  Sharpe 0.85  trades/yr   2.1
+100/50 SPY margin IBS fill=close               CAGR 17.00  afterTax 14.44  DD  -29.2  Sharpe 0.84  trades/yr  56.2
+100/50 SPY margin IBS fill=open                CAGR 16.31  afterTax 13.93  DD  -42.7  Sharpe 0.80  trades/yr  56.1
+100/50 SPY margin IBS fill=close1              CAGR 16.41  afterTax 14.10  DD  -43.9  Sharpe 0.81  trades/yr  56.1
+100/50 SPY margin CONSTANT same avg            CAGR 15.42  afterTax 13.95  DD  -39.4  Sharpe 0.81  trades/yr   2.1
+== 2010 on
+SPY hold                                       CAGR 13.67  afterTax 12.27  DD  -33.7  Sharpe 0.83  trades/yr   0.2
+80/20 UPRO IBS fill=close                      CAGR 15.68  afterTax 12.89  DD  -23.5  Sharpe 0.87  trades/yr  56.2
+80/20 UPRO IBS fill=open                       CAGR 14.80  afterTax 12.26  DD  -38.2  Sharpe 0.82  trades/yr  56.0
+80/20 UPRO IBS fill=close1                     CAGR 14.66  afterTax 12.21  DD  -38.8  Sharpe 0.82  trades/yr  56.0
+80/20 UPRO CONSTANT same avg                   CAGR 13.51  afterTax 11.90  DD  -32.9  Sharpe 0.83  trades/yr   2.1
+90/10 UPRO IBS fill=close                      CAGR 14.67  afterTax 12.57  DD  -27.2  Sharpe 0.86  trades/yr  56.2
+90/10 UPRO IBS fill=open                       CAGR 14.25  afterTax 12.27  DD  -36.0  Sharpe 0.84  trades/yr  56.0
+90/10 UPRO IBS fill=close1                     CAGR 14.17  afterTax 12.24  DD  -36.2  Sharpe 0.83  trades/yr  56.0
+90/10 UPRO CONSTANT same avg                   CAGR 13.59  afterTax 12.08  DD  -33.3  Sharpe 0.83  trades/yr   2.1
+80/20 SPY IBS fill=close                       CAGR 12.83  afterTax 10.92  DD  -25.3  Sharpe 0.87  trades/yr  56.2
+80/20 SPY IBS fill=open                        CAGR 12.55  afterTax 10.71  DD  -31.1  Sharpe 0.85  trades/yr  56.0
+80/20 SPY IBS fill=close1                      CAGR 12.56  afterTax 10.73  DD  -31.6  Sharpe 0.85  trades/yr  56.0
+80/20 SPY CONSTANT same avg                    CAGR 12.19  afterTax 10.73  DD  -29.5  Sharpe 0.85  trades/yr   2.1
+100/50 SPY margin IBS fill=close               CAGR 17.05  afterTax 14.48  DD  -29.2  Sharpe 0.84  trades/yr  56.2
+100/50 SPY margin IBS fill=open                CAGR 16.35  afterTax 13.98  DD  -42.7  Sharpe 0.80  trades/yr  56.0
+100/50 SPY margin IBS fill=close1              CAGR 16.45  afterTax 14.15  DD  -43.9  Sharpe 0.81  trades/yr  56.0
+100/50 SPY margin CONSTANT same avg            CAGR 15.47  afterTax 13.99  DD  -39.4  Sharpe 0.81  trades/yr   2.1
+== thresholds, 80/20 UPRO, full, same close
+IBS 0.1/0.7                                    CAGR 13.57  afterTax 11.18  DD  -42.2  Sharpe 0.79  trades/yr  44.0
+IBS 0.2/0.8                                    CAGR 13.51  afterTax 11.17  DD  -47.6  Sharpe 0.72  trades/yr  60.3
+IBS 0.3/0.9                                    CAGR 12.79  afterTax 10.62  DD  -56.5  Sharpe 0.65  trades/yr  55.0
+       ibs  ibs_open  const   spy
+date                             
+1993   8.9      10.5    8.3   8.7
+1994  -3.4      -3.2   -0.2   0.4
+1995  38.9      40.0   40.2  38.0
+1996  21.3      26.7   22.5  22.5
+1997  45.1      45.9   33.6  33.5
+1998  37.5      36.2   28.0  28.7
+1999  15.6      16.9   19.7  20.4
+2000  -4.7      -5.2  -10.7  -9.7
+2001  -8.1     -14.5  -12.6 -11.8
+2002 -23.8     -18.5  -21.9 -21.6
+2003  30.1      30.0   28.8  28.2
+2004  12.4       9.7   10.3  10.7
+2005   5.5       3.6    4.2   4.8
+2006  18.1      16.7   15.6  15.8
+2007  11.6       9.4    4.2   5.1
+2008 -17.6     -23.4  -35.8 -36.8
+2009  32.7      31.0   25.5  26.4
+2010  17.1      15.0   14.8  15.1
+2011   2.6       8.3    0.6   1.9
+2012  15.1      15.6   16.4  16.0
+2013  34.1      33.5   34.9  32.3
+2014  16.4      15.8   13.7  13.5
+2015   2.3       7.0    0.6   1.2
+2016  12.6      13.5   12.0  12.0
+2017  22.4      19.8   22.9  21.7
+2018 -12.5     -11.3   -5.3  -4.6
+2019  31.5      32.7   33.0  31.2
+2020  43.4      25.9   15.5  18.3
+2021  28.0      29.6   30.5  28.7
+2022  -4.7      -9.6  -18.6 -18.2
+2023  23.0      20.0   26.8  26.2
+2024  20.4      20.1   25.4  24.9
+2025  21.3      21.8   17.1  17.7
+2026   9.9       7.9    9.1   9.8
+ibs excess vs constant: mean 2.77 without best 3 1.1 years ahead 0.62
+ibs_open excess vs constant: mean 2.01 without best 3 1.07 years ahead 0.56
+shifted-pattern after-tax: median 7.77 5-95% 6.73..8.84; signal same close 11.17 pct 1.000; next open 10.64 pct 1.000

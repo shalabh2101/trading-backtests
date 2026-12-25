@@ -1,0 +1,29 @@
+fill=close vs SPY      1993-2009        excess  3.34 pts/yr +/- 2.91
+fill=close vs SPY      2010-2026        excess  1.78 pts/yr +/- 3.07
+fill=close vs SPY      2010-26 ex 2020  excess  0.69 pts/yr +/- 2.01
+fill=close vs SPY      2013-19          excess -0.33 pts/yr +/- 2.32
+fill=close vs SPY      2021-26          excess  1.94 pts/yr +/- 3.59
+fill=close vs constant 1993-2009        excess  3.54 pts/yr +/- 2.89
+fill=close vs constant 2010-2026        excess  1.78 pts/yr +/- 3.16
+fill=close vs constant 2010-26 ex 2020  excess  0.53 pts/yr +/- 2.07
+fill=close vs constant 2013-19          excess -0.76 pts/yr +/- 2.33
+fill=close vs constant 2021-26          excess  1.84 pts/yr +/- 3.74
+fill=open  vs SPY      1993-2009        excess  2.78 pts/yr +/- 2.87
+fill=open  vs SPY      2010-2026        excess  1.02 pts/yr +/- 1.97
+fill=open  vs SPY      2010-26 ex 2020  excess  0.70 pts/yr +/- 1.91
+fill=open  vs SPY      2013-19          excess  0.29 pts/yr +/- 2.62
+fill=open  vs SPY      2021-26          excess  0.57 pts/yr +/- 3.49
+fill=open  vs constant 1993-2009        excess  2.98 pts/yr +/- 2.90
+fill=open  vs constant 2010-2026        excess  1.02 pts/yr +/- 2.02
+fill=open  vs constant 2010-26 ex 2020  excess  0.54 pts/yr +/- 1.97
+fill=open  vs constant 2013-19          excess -0.15 pts/yr +/- 2.66
+fill=open  vs constant 2021-26          excess  0.47 pts/yr +/- 3.58
+SPY $74k from 2010 -> $527,322
+80/20 same close $74k from 2010 -> $579,525
+80/20 next open $74k from 2010 -> $526,354
+UPRO cost per side 0.0005 2010 on after tax 13.32 next open 12.68
+UPRO cost per side 0.001 2010 on after tax 12.89 next open 12.26
+UPRO cost per side 0.002 2010 on after tax 12.05 next open 11.4
+UPRO cost per side 0.003 2010 on after tax 11.18 next open 10.53
+signal noise: thresholds 0.15000000000000002 0.75 12.48
+signal noise: thresholds 0.25 0.8500000000000001 12.26

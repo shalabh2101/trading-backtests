@@ -1,0 +1,54 @@
+2011-10-04 2026-12-24 signal on 0.931 2018-02-02..06 half-strength -0.508 signal those closes [0.915 1.016 1.327 1.262 1.204]
+== FULL
+SPY                                    CAGR 15.17 afterTax 13.59 DD  -33.7 Sharpe 0.93 trades/yr  0.1
+PRIMARY 10% VIX<VIX3M                  CAGR 15.59 afterTax 13.61 DD  -31.9 Sharpe 0.93 trades/yr 14.5
+10% off=SPY                            CAGR 15.80 afterTax 13.78 DD  -34.3 Sharpe 0.92 trades/yr 27.1
+10% always SVXY                        CAGR 15.55 afterTax 13.80 DD  -35.8 Sharpe 0.90 trades/yr  2.2
+10% opposite                           CAGR 13.47 afterTax 11.84 DD  -35.0 Sharpe 0.87 trades/yr 13.7
+10% T-bills only                       CAGR 13.89 afterTax 12.26 DD  -30.5 Sharpe 0.94 trades/yr  1.1
+5%                                     CAGR 15.39 afterTax 13.60 DD  -32.8 Sharpe 0.93 trades/yr 14.5
+20%                                    CAGR 15.98 afterTax 13.62 DD  -30.0 Sharpe 0.92 trades/yr 14.5
+10% next close                         CAGR 15.15 afterTax 13.23 DD  -32.2 Sharpe 0.91 trades/yr 14.5
+10% ratio<0.95                         CAGR 14.67 afterTax 12.75 DD  -31.1 Sharpe 0.90 trades/yr 23.2
+10% ratio<0.90                         CAGR 14.42 afterTax 12.54 DD  -30.5 Sharpe 0.93 trades/yr 29.6
+sleeve alone 100%                      CAGR 17.50 afterTax 12.96 DD  -36.0 Sharpe 0.69 trades/yr 13.4
+SVXY alone always                      CAGR 13.66 afterTax 12.14 DD  -76.5 Sharpe 0.54 trades/yr  1.1
+== H1
+SPY                                    CAGR 15.29 afterTax 12.99 DD  -19.4 Sharpe 1.13 trades/yr  0.3
+PRIMARY 10% VIX<VIX3M                  CAGR 15.98 afterTax 13.27 DD  -20.2 Sharpe 1.11 trades/yr 16.4
+10% off=SPY                            CAGR 16.25 afterTax 13.46 DD  -20.7 Sharpe 1.11 trades/yr 30.7
+10% always SVXY                        CAGR 16.08 afterTax 13.63 DD  -20.9 Sharpe 1.08 trades/yr  2.6
+10% opposite                           CAGR 13.35 afterTax 11.17 DD  -19.9 Sharpe 1.05 trades/yr 15.6
+10% T-bills only                       CAGR 13.84 afterTax 11.67 DD  -17.5 Sharpe 1.13 trades/yr  1.3
+== H2 from 2019-05-15
+SPY                                    CAGR 15.05 afterTax 12.78 DD  -33.7 Sharpe 0.81 trades/yr  0.3
+PRIMARY 10% VIX<VIX3M                  CAGR 15.20 afterTax 12.75 DD  -31.9 Sharpe 0.82 trades/yr 13.1
+10% off=SPY                            CAGR 15.34 afterTax 12.87 DD  -34.3 Sharpe 0.80 trades/yr 23.9
+10% always SVXY                        CAGR 15.01 afterTax 12.71 DD  -35.8 Sharpe 0.78 trades/yr  2.4
+10% opposite                           CAGR 13.59 afterTax 11.39 DD  -35.0 Sharpe 0.78 trades/yr 12.0
+10% T-bills only                       CAGR 13.91 afterTax 11.68 DD  -30.5 Sharpe 0.83 trades/yr  1.2
+== after Feb 2018 redesign
+SPY                                    CAGR 13.97 afterTax 11.94 DD  -33.7 Sharpe 0.78 trades/yr  0.2
+PRIMARY 10% VIX<VIX3M                  CAGR 13.87 afterTax 11.72 DD  -31.9 Sharpe 0.78 trades/yr 14.9
+10% off=SPY                            CAGR 14.03 afterTax 11.85 DD  -34.3 Sharpe 0.76 trades/yr 27.9
+10% always SVXY                        CAGR 13.94 afterTax 11.87 DD  -35.8 Sharpe 0.75 trades/yr  2.3
+10% opposite                           CAGR 12.81 afterTax 10.75 DD  -35.0 Sharpe 0.75 trades/yr 14.2
+10% T-bills only                       CAGR 12.95 afterTax 10.93 DD  -30.5 Sharpe 0.80 trades/yr  1.1
+      sleeve   spy  alone
+date                     
+2011    11.3  12.4    2.1
+2012    20.6  16.0   61.6
+2013    31.4  32.3   23.3
+2014    11.9  13.5   -2.2
+2015     3.0   1.2   18.5
+2016    13.5  12.0   26.9
+2017    26.1  21.7   70.1
+2018    -6.6  -4.6  -25.1
+2019    30.1  31.2   19.9
+2020    17.0  18.3    5.0
+2021    30.1  28.7   42.2
+2022   -17.3 -18.2   -9.4
+2023    31.2  26.2   76.1
+2024    22.3  24.9   -1.0
+2025    18.8  17.7   28.6
+2026     7.2   9.8  -15.9
