@@ -47,6 +47,14 @@ The closest is number 1: the bounce is real, but it can't be captured after tax 
 - At 3:45 pm the signal agrees with the closing signal on only 81% of days (85% at 3:55), and the after-tax lead is gone. The result moves by 1.3-1.5 points a year depending on which of the last 15 minutes is used. By lesson 31's rule that is not a tradable edge.
 - 2020 alone supplies about half of it (41% vs 18% at 3:58 pm). Yearly t-statistics are 1.1 to 1.9 before tax.
 - **Verdict: fails the bar.** The bounce after a weak close is real, but the after-tax gain needs a trade in the last two minutes of about 58 days a year and leans on 2020.
+- **Trailing stop on the UPRO part (Sam's follow-up, 2026-12-25): makes it worse.** 2, 3, 5, 7, 10 and 15% below the highest price since entry, waiting for a new signal or rebuying at the next weak close, same-close or next-open entry, both assumptions about the order of the day's high and low. All 48 stop versions earn less after tax than no stop, in 1993-2026 and in 2010-2026. 2010-2026, same-close entry, after tax (range over the re-entry and high/low assumptions; SPY 12.3%):
+
+| Stop | None | 3% | 5% | 10% | 15% |
+|---|---|---|---|---|---|
+| After tax | 12.9% | 6.5-11.2% | 8.0-11.4% | 10.5-11.6% | 11.1-12.1% |
+| Worst drawdown | -24% | -22 to -29% | -20 to -31% | -24 to -27% | -23 to -25% |
+
+  A 3% stop on UPRO is a 1% move in SPY: it sells 53-79% of the trades, and wins fall from 67% to 40-52%. Daily bars, so fills inside the day are estimated; gaps through the stop fill at the open (worst single trade still -24% with a 10% stop). Full grid: `c1_trailing_stop.txt`.
 - Other variants (90/10, plain SPY reserve, 50% borrowed, other thresholds) are in `c1_output.txt`.
 
 ## 2. At-the-money S&P put spread when RSI(14) < 35: failed the free screen

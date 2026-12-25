@@ -321,6 +321,8 @@ Sam's follow-up to lesson 37: sell SOXL puts only when SOXX or SPY is above its 
 80% SPY + 20% reserve that goes into UPRO after SPY closes in the bottom 20% of its day's range (`results/premium-seven.md`, section 1; QC project 41649716):
 - The bounce is real: +13.0 bp the next day against -0.4 bp after other days, 1993-2026, in both halves. After tax 11.2%/yr vs SPY 9.9%, but that reads the signal and trades at the same close.
 - With the signal read before the close (2010-26, real UPRO, after tax): 3:45 pm 12.5-12.7%, 3:55 pm 13.2%, 3:58 pm 14.0%, SPY 12.7%. 2020 supplies about half the lead, and at 3:45 or 3:55 pm nothing is left without the best 3 years.
+- A trailing stop of 2-15% on the UPRO part made it worse in all 48 versions: 3% gave 6.5-11.2% after tax against 12.9% without a stop (2010-26, same close).
+→ *Rule:* don't put a tight stop on a trade that buys weakness; it sells before the bounce it was bought for.
 → *Rule:* a signal that uses the closing price must be rerun with the signal read 15 minutes earlier and with a next-open fill. If the after-tax lead disappears, there is no edge to trade.
 
 **40. An "oversold" S&P is not reliably likelier to rise in the next two weeks. (Added 2026-12-25.)**
