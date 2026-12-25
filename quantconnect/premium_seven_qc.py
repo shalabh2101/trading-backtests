@@ -86,7 +86,7 @@ class PremiumSeven(QCAlgorithm):
     def closes(self, sym, a, b, mode):
         try:
             h = self.history[TradeBar](sym, a, b, Resolution.DAILY, data_normalization_mode=mode)
-            return [(x.end_time.date(), float(x.close)) for x in h]
+            return [(x.time.date(), float(x.close)) for x in h]   # bar START date: daily bars end at the next midnight here
         except Exception as e:
             self.cnt["histerr"] += 1
             if len(self.err) < 5: self.err.append("hist " + str(e)[:150])

@@ -5,9 +5,9 @@ from AlgorithmImports import *
 Candidate 1 realism check: SPY core + UPRO on oversold days (IBS), with the signal read BEFORE the close.
 The free daily test reads IBS at the same close it trades. Here IBS uses only the day's range up to the read
 time, and the trade fills either at the official close (market-on-close order) or at the next minute's bid/ask.
-Virtual books, real minute prices (total-return adjusted), T-bill cash, NJ tax with FIFO lots. 2010-2026.
+Virtual books, real minute prices (split and dividend adjusted; QC's TOTAL_RETURN mode only adds dividends without reinvesting them), T-bill cash, NJ tax with FIFO lots. 2010-2026.
 Books: C = close signal, close fill (same as the free test); M45 = 15:45 signal, close fill;
-Q45 = 15:45 signal, quote fill; Q55 = 15:55 signal, quote fill; K = constant same average; S = SPY.
+Q45 = 15:45 signal, quote fill; Q55 / Q58 = 15:55 / 15:58 signal, quote fill; K = constant same average; S = SPY.
 """
 RATES = {2010: .001, 2011: .001, 2012: .001, 2013: .001, 2014: .001, 2015: .001, 2016: .003, 2017: .009, 2018: .019,
          2019: .021, 2020: .004, 2021: .0005, 2022: .02, 2023: .051, 2024: .05, 2025: .042, 2026: .038}
@@ -54,14 +54,15 @@ class IbsTilt(QCAlgorithm):
         self.set_start_date(2010, 1, 4); self.set_end_date(2026, 12, 18); self.set_cash(100000)
         self.sy = {}
         for k, t in (("C", "SPY"), ("X", "UPRO")):
-            e = self.add_equity(t, Resolution.MINUTE); e.set_data_normalization_mode(DataNormalizationMode.TOTAL_RETURN); self.sy[k] = e.symbol
+            e = self.add_equity(t, Resolution.MINUTE); e.set_data_normalization_mode(DataNormalizationMode.ADJUSTED); self.sy[k] = e.symbol
         self.hi = self.lo = None; self.pday = None; self.last = None; self.pyr = None
-        self.state = {"C": 0, "M45": 0, "Q45": 0, "Q55": 0}; self.agree = [0, 0]; self.days = 0; self.ondays = 0; self.spr = []
+        self.state = {"C": 0, "M45": 0, "Q45": 0, "Q55": 0, "Q58": 0}; self.agree = [0, 0]; self.days = 0; self.ondays = 0; self.spr = []
         self.bk = {}
-        for n, c, x in (("C", .8, .2), ("M45", .8, .2), ("Q45", .8, .2), ("Q55", .8, .2), ("K", .8, .2), ("S", 1., 0.)):
+        for n, c, x in (("C", .8, .2), ("M45", .8, .2), ("Q45", .8, .2), ("Q55", .8, .2), ("Q58", .8, .2), ("K", .8, .2), ("S", 1., 0.)):
             self.bk[n] = Bk(c, x, False); self.bk[n + "t"] = Bk(c, x, True)
         self.schedule.on(self.date_rules.every_day(self.sy["C"]), self.time_rules.before_market_close(self.sy["C"], 15), lambda: self.quote("45"))
         self.schedule.on(self.date_rules.every_day(self.sy["C"]), self.time_rules.before_market_close(self.sy["C"], 5), lambda: self.quote("55"))
+        self.schedule.on(self.date_rules.every_day(self.sy["C"]), self.time_rules.before_market_close(self.sy["C"], 2), lambda: self.quote("58"))
         self.pend = {}
 
     def ibs(self, c): return .5 if self.hi is None or self.hi <= self.lo else (c - self.lo) / (self.hi - self.lo)
@@ -73,7 +74,7 @@ class IbsTilt(QCAlgorithm):
     def quote(self, tag):
         x = self.ibs(self.securities[self.sy["C"]].price)
         if tag == "45": self.step("M45", x); self.step("Q45", x)
-        else: self.step("Q55", x)
+        else: self.step("Q" + tag, x)
         self.pend["Q" + tag] = True                      # filled on the next minute bar
 
     def on_data(self, d):
