@@ -1,7 +1,7 @@
-"""Candidate 2 free screen: is the S&P 500 likelier to be up 10 trading days after RSI(14) < 35? Usage: DATA_DIR"""
+"""Candidate 2 free screen: is the S&P 500 likelier to be up N (default 10) trading days after RSI(14) < 35? Usage: DATA_DIR"""
 import sys, numpy as np, pandas as pd
 from common import px
-D = sys.argv[1]; c = px(D, "^GSPC").close.loc["1950":]; idx = c.index; x = c.values; H = 10
+D = sys.argv[1]; c = px(D, "^GSPC").close.loc["1950":]; idx = c.index; x = c.values; H = int(sys.argv[2]) if len(sys.argv) > 2 else 10
 d = np.diff(x, prepend=x[0]); up, dn = np.maximum(d, 0), np.maximum(-d, 0); au = up[1:15].mean(); ad = dn[1:15].mean(); rsi = np.full(len(x), np.nan)
 for i in range(15, len(x)):
     au, ad = (au*13 + up[i]) / 14, (ad*13 + dn[i]) / 14; rsi[i] = 100 - 100 / (1 + au / ad) if ad else 100

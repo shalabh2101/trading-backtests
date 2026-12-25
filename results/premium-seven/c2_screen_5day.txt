@@ -1,0 +1,38 @@
+PRIMARY RSI14 < 35, close to close, 10 trading days
+1951-2026                          base  56.7%  every day n=1510 up  55.7%  one at a time n=500 up  54.8% (diff  -1.9 +/-  4.3)  mean +0.31% vs +0.18%  worst -16.7%
+1951-1988                          base  55.5%  every day n=1017 up  51.7%  one at a time n=310 up  51.3% (diff  -4.2 +/-  5.5)  mean +0.03% vs +0.16%  worst -16.7%
+1989-2026                          base  57.8%  every day n= 493 up  63.9%  one at a time n=190 up  60.5% (diff  +2.7 +/-  7.0)  mean +0.77% vs +0.20%  worst -12.5%
+2012-2026                          base  60.3%  every day n= 164 up  70.7%  one at a time n= 64 up  67.2% (diff  +6.9 +/- 12.0)  mean +0.72% vs +0.26%  worst -12.5%
+2021-2026                          base  58.1%  every day n=  75 up  72.0%  one at a time n= 31 up  71.0% (diff +12.9 +/- 17.4)  mean +0.98% vs +0.25%  worst -4.0%
+one day late
+1951-2026                          base  56.7%  every day n=1510 up  56.6%  one at a time n=500 up  56.0% (diff  -0.7 +/-  4.3)  mean +0.30% vs +0.18%  worst -14.6%
+1951-1988                          base  55.5%  every day n=1017 up  53.9%  one at a time n=310 up  52.9% (diff  -2.6 +/-  5.5)  mean +0.13% vs +0.16%  worst -12.2%
+1989-2026                          base  57.8%  every day n= 493 up  62.3%  one at a time n=190 up  61.1% (diff  +3.2 +/-  7.0)  mean +0.57% vs +0.20%  worst -14.6%
+2012-2026                          base  60.3%  every day n= 164 up  67.1%  one at a time n= 64 up  60.9% (diff  +0.7 +/- 12.0)  mean +0.90% vs +0.26%  worst -12.4%
+2021-2026                          base  58.1%  every day n=  75 up  66.7%  one at a time n= 31 up  64.5% (diff  +6.4 +/- 17.4)  mean +1.10% vs +0.25%  worst -3.6%
+neighbours
+RSI<25 1951-1988                   base  55.5%  every day n= 181 up  59.7%  one at a time n= 72 up  51.4% (diff  -4.1 +/- 11.5)  mean +0.12% vs +0.16%  worst -12.2%
+RSI<25 1989-2026                   base  57.8%  every day n=  43 up  81.4%  one at a time n= 20 up  85.0% (diff +27.2 +/- 21.6)  mean +1.86% vs +0.20%  worst -9.3%
+RSI<25 2012-2026                   base  60.3%  every day n=  16 up 100.0%  one at a time n=  9 up 100.0% (diff +39.7 +/- 32.0)  mean +2.92% vs +0.26%  worst 0.8%
+RSI<30 1951-1988                   base  55.5%  every day n= 498 up  54.2%  one at a time n=169 up  50.9% (diff  -4.6 +/-  7.5)  mean +0.01% vs +0.16%  worst -12.2%
+RSI<30 1989-2026                   base  57.8%  every day n= 155 up  69.7%  one at a time n= 69 up  62.3% (diff  +4.5 +/- 11.7)  mean +0.99% vs +0.20%  worst -13.1%
+RSI<30 2012-2026                   base  60.3%  every day n=  59 up  83.1%  one at a time n= 27 up  70.4% (diff +10.1 +/- 18.5)  mean +1.03% vs +0.26%  worst -13.1%
+RSI<40 1951-1988                   base  55.5%  every day n=1784 up  52.0%  one at a time n=502 up  50.6% (diff  -4.9 +/-  4.3)  mean +0.05% vs +0.16%  worst -12.2%
+RSI<40 1989-2026                   base  57.8%  every day n=1078 up  60.9%  one at a time n=344 up  57.3% (diff  -0.6 +/-  5.2)  mean +0.50% vs +0.20%  worst -13.1%
+RSI<40 2012-2026                   base  60.3%  every day n= 367 up  65.9%  one at a time n=119 up  62.2% (diff  +1.9 +/-  8.8)  mean +0.60% vs +0.26%  worst -13.1%
+RSI<45 1951-1988                   base  55.5%  every day n=2654 up  52.0%  one at a time n=676 up  49.1% (diff  -6.4 +/-  3.7)  mean -0.01% vs +0.16%  worst -16.7%
+RSI<45 1989-2026                   base  57.8%  every day n=2058 up  59.5%  one at a time n=597 up  57.8% (diff  -0.1 +/-  4.0)  mean +0.42% vs +0.20%  worst -17.4%
+RSI<45 2012-2026                   base  60.3%  every day n= 690 up  63.6%  one at a time n=215 up  60.9% (diff  +0.6 +/-  6.5)  mean +0.53% vs +0.26%  worst -13.1%
+opposite control
+RSI>65 1951-1988                   base  55.5%  every day n=2315 up  60.8%  one at a time n=607 up  61.6% (diff  +6.1 +/-  4.0)  mean +0.26% vs +0.16%  worst -6.2%
+RSI>65 1989-2026                   base  57.8%  every day n=1760 up  57.4%  one at a time n=483 up  55.1% (diff  -2.8 +/-  4.4)  mean +0.10% vs +0.20%  worst -6.7%
+RSI>65 2012-2026                   base  60.3%  every day n= 816 up  56.0%  one at a time n=221 up  53.8% (diff  -6.4 +/-  6.5)  mean +0.12% vs +0.26%  worst -6.7%
+S13 trigger
+1951-2026                          base  56.7%  every day n= 486 up  54.7%  one at a time n=474 up  55.3% (diff  -1.4 +/-  4.5)  mean +0.31% vs +0.18%  worst -18.2%
+1951-1988                          base  55.5%  every day n= 219 up  50.7%  one at a time n=216 up  50.9% (diff  -4.6 +/-  6.6)  mean +0.11% vs +0.16%  worst -12.2%
+1989-2026                          base  57.8%  every day n= 267 up  58.1%  one at a time n=258 up  58.9% (diff  +1.1 +/-  6.0)  mean +0.49% vs +0.20%  worst -18.2%
+2012-2026                          base  60.3%  every day n=  93 up  64.5%  one at a time n= 92 up  65.2% (diff  +4.9 +/- 10.0)  mean +1.28% vs +0.26%  worst -15.0%
+2021-2026                          base  58.1%  every day n=  45 up  62.2%  one at a time n= 45 up  62.2% (diff  +4.1 +/- 14.4)  mean +1.10% vs +0.25%  worst -5.8%
+overlap: share of RSI<35 days within 5 days of an S13 trigger since 2012: 0.63
+RSI<35 but no S13 trigger, 2012-26 base  60.3%  every day n=  61 up  55.7%  one at a time n= 35 up  60.0% (diff  -0.3 +/- 16.2)  mean -0.08% vs +0.26%  worst -13.1%
+same, 1951-2026                    base  56.7%  every day n= 649 up  51.6%  one at a time n=284 up  53.5% (diff  -3.1 +/-  5.8)  mean +0.07% vs +0.18%  worst -13.1%
