@@ -357,6 +357,13 @@ At-the-money call calendars the day before earnings, closed the next morning, to
 → *Rule:* a model of a strategy must be checked against every real fund that runs it, not the best one.
 → *Rule:* for momentum in a taxable account, compare the stock-picking version (S12) with simply holding a momentum fund.
 
+**47. Momentum's lead over SPY is recent, and S12's was measured on the wrong universe. (Added 2026-12-25.)**
+SPMO vs S12 vs SPY, same dates, after NJ tax (`results/spmo-vs-s12.md`, QC project 41662446). SPMO since Oct 2015: 14.9% vs SPY 12.0%, but level with SPY in the first half and behind without its best 3 years. S&P's own index history shows 7.2% vs 7.4% a year for 2006-16; a rebuild from S&P's rules agrees (4.6%). S12 as proposed: about 10.3% vs SPMO 14.6% and SPY 11.7% since Nov 2015, after falling about 32% from 25 Sep to 24 Dec 2026 and about 50% from its June high (last 3 months estimated).
+- S12's headline numbers came from the 500 largest companies. On S&P 500 members, its actual universe, it trailed SPY after tax from 2010 (12.1% vs 12.4%) even before the fall.
+→ *Rule:* test a proposal on the exact universe, day and filter it will trade. Change one of them and the evidence no longer applies.
+→ *Rule:* before trusting a fund's lead, split the index provider's published 5/10/15/20-year returns into separate periods. It takes a minute and shows when the lead was earned.
+→ *Rule:* QuantConnect hides the last 90 days. Extend any momentum result to today before reporting it.
+
 ## Screen for new YouTube strategies (before they enter the queue)
 Score each card. **Any "no" on questions 1–3 puts it at Low priority.**
 1. Counterparty named (risk premium, behavioural, or forced flow)?

@@ -1,0 +1,13 @@
+members with prices 503 last 2026-12-24 16:00:00
+               2025  2026 to 25 Sep  25 Sep to now  2026  drop from 2026 high
+S12 day 1      76.7            84.9          -32.1  25.6                -49.5
+S12 day 15     65.9           103.7          -30.2  42.2                -48.3
+S12 no filter  94.1            87.6          -33.2  25.3                -50.8
+SPMO           26.6            28.9            NaN   NaN                -26.8
+SPY            17.7            14.0           -3.7   9.8                -11.6
+S12 day 1 cash share 0.00 {'MU': 0.063, 'MRNA': 0.074, 'OKTA': 0.086, 'CRL': 0.071, 'MPC': 0.061, 'SN': 0.08, 'APA': 0.062, 'VLO': 0.068, 'CRWD': 0.075, 'PSX': 0.055, 'ROIV': 0.06, 'PANW': 0.082, 'TGT': 0.061, 'VTRS': 0.066, 'REGN': 0.036}
+S12 day 15 cash share 0.29 {'MU': 0.15, 'MRNA': 0.079, 'SN': 0.07, 'OKTA': 0.086, 'CRL': 0.069, 'MPC': 0.06, 'VTRS': 0.063, 'VLO': 0.066, 'RVTY': 0.07}
+S12 no filter cash share 0.00 {'MU': 0.038, 'MRNA': 0.104, 'OKTA': 0.086, 'CRL': 0.071, 'MPC': 0.061, 'SN': 0.08, 'APA': 0.062, 'VLO': 0.068, 'CRWD': 0.075, 'ROIV': 0.06, 'PANW': 0.082, 'TGT': 0.061, 'VTRS': 0.066, 'REGN': 0.07, 'SWK': 0.016}
+
+Drop check through 25 Sep: {'S12 day 1': np.float64(-39.0), 'S12 day 15': np.float64(-39.5), 'S12 no filter': np.float64(-41.0), 'SPMO': np.float64(-15.6), 'SPY': np.float64(-8.9)} peak 2026-06-22 trough 2026-11-20
+top 15 on 30 Sep and their return since: {'SNDK': -60.0, 'MRNA': 30.0, 'MU': -29.0, 'DELL': -31.0, 'LITE': -35.0, 'AMD': -21.0, 'STX': -35.0, 'INTC': -53.0, 'BE': -25.0, 'MRVL': -39.0, 'HPE': -24.0, 'ILMN': -15.0, 'TWLO': -40.0, 'OKTA': 10.0, 'CRWD': -2.0} average -24.5

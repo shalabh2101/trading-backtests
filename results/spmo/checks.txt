@@ -1,0 +1,32 @@
+
+== SPMO 2015-10-13..2026-12-21 after tax 14.90 vs SPY 12.03; pre-tax 17.10 vs 14.05; DD -30.9 vs -33.7
+  half 2015-10-12..2021-05-17 after tax 13.13 vs 13.16 = -0.04
+  half 2021-05-17..2026-12-21 after tax 15.30 vs 9.93 = +5.37
+date  2015  2016  2017  2018  2019  2020  2021  2022  2023  2024  2025  2026
+f      2.8   7.2  27.8  -0.9  25.9  27.8  22.5 -10.5  17.6  45.8  26.6   9.5
+s      1.8  12.0  21.7  -4.6  31.2  18.3  28.7 -18.2  26.2  24.9  17.7   8.5
+d      1.0  -4.8   6.1   3.7  -5.3   9.5  -6.2   7.7  -8.6  20.9   8.9   1.1
+  ahead 8 of 12 years; mean lead +2.46; without best 1/2/3: +1.27 +0.50 -0.30; best 2024,2022,2020
+  lead +2.62/yr, 95% range -2.00 to +7.27 (12-month blocks); beta 1.00
+  start any month, hold 1: ahead after tax 61% of 123, median +1.82, worst -7.68, best +27.42
+  start any month, hold 3: ahead after tax 73% of 99, median +2.57, worst -4.30, best +17.06
+  start any month, hold 5: ahead after tax 87% of 75, median +1.93, worst -2.05, best +8.55
+  start any month, hold to end: ahead after tax 95% of 123, median +3.60, worst -2.05, best +10.37
+  2020 crash: -30.9 vs -33.7
+  2022 bear: -18.6 vs -24.5
+
+== MTUM 2013-04-19..2026-12-24 after tax 12.50 vs SPY 12.20; pre-tax 14.30 vs 14.07; DD -34.1 vs -33.7
+  half 2013-04-18..2020-02-20 after tax 14.28 vs 11.88 = +2.40
+  half 2020-02-20..2026-12-24 after tax 9.64 vs 11.47 = -1.83
+date  2013  2014  2015  2016  2017  2018  2019  2020  2021  2022  2023  2024  2025  2026
+f     19.2  14.6   8.9   5.0  37.5  -1.7  27.3  29.9  13.4 -18.3   9.1  32.9  22.1   8.7
+s     21.7  13.5   1.2  12.0  21.7  -4.6  31.2  18.3  28.7 -18.2  26.2  24.9  17.7   9.8
+d     -2.5   1.2   7.7  -7.0  15.8   2.9  -4.0  11.5 -15.4  -0.1 -17.0   8.0   4.4  -1.1
+  ahead 7 of 14 years; mean lead +0.20; without best 1/2/3: -0.72 -1.56 -2.36; best 2017,2020,2015
+  lead +0.20/yr, 95% range -3.89 to +4.02 (12-month blocks); beta 1.00
+  start any month, hold 1: ahead after tax 62% of 153, median +1.52, worst -17.10, best +15.15
+  start any month, hold 3: ahead after tax 61% of 129, median +1.79, worst -8.69, best +9.18
+  start any month, hold 5: ahead after tax 50% of 105, median -0.15, worst -4.46, best +4.47
+  start any month, hold to end: ahead after tax 41% of 153, median -0.25, worst -4.76, best +3.44
+  2020 crash: -34.1 vs -33.7
+  2022 bear: -25.4 vs -24.5

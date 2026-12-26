@@ -7,9 +7,9 @@ Moved here from the "Trading & Portfolio Coach" project so research and coaching
 |---|---|
 | Code, results, trade CSVs, LEARNINGS.md | GitHub **shalabh2101/trading-backtests** (public; raw files readable at `https://raw.githubusercontent.com/shalabh2101/trading-backtests/main/<path>`) |
 | QuantConnect algorithms | `quantconnect/*.py` in the repo (each has True/False or string switches at the top) |
-| Write-ups per strategy | `results/*.md` (momentum-qc, leaps-sleeve, sector-rotation, s3-vix-gate, value-quality, ravish-weekly3, high52-breakout, qqq-put-ladder, highvix-condor, trend-mix, spx-1256-tax-check, cpr-credit-spread, monthly-iron-butterfly, fly2dte-iron-butterfly, weekly-income-csp-cc-wheel, weekly-regime-hybrid, soxl-put-wheel, premium-seven, tax-light, batch1-summary) |
+| Write-ups per strategy | `results/*.md` (momentum-qc, leaps-sleeve, sector-rotation, s3-vix-gate, value-quality, ravish-weekly3, high52-breakout, qqq-put-ladder, highvix-condor, trend-mix, spx-1256-tax-check, cpr-credit-spread, monthly-iron-butterfly, fly2dte-iron-butterfly, weekly-income-csp-cc-wheel, weekly-regime-hybrid, soxl-put-wheel, premium-seven, tax-light, spmo-vs-s12, batch1-summary) |
 | Analysis scripts | `analysis/` — `qc_pull_to_json.py` (convert a pulled QC result), `mom_compare.py`, `qc_parse_stock_trades.py` (stock round trips + tax), `s3_vix_parse.py`, `ravish_parse.py`, `ravish_env.py`, `blend_core_satellite.py`, `sector_rot_summary.py` |
-| Why strategies fail | `LEARNINGS.md` (46 lessons; also copied into this project) and the Notion page "Backtest learnings (living)" (id 42b183e3-9e2b-8184-ae6a-db19b151708f) |
+| Why strategies fail | `LEARNINGS.md` (47 lessons; also copied into this project) and the Notion page "Backtest learnings (living)" (id 42b183e3-9e2b-8184-ae6a-db19b151708f) |
 | Strategy cards | Notion **YouTube Strategy Library** (collection://429183e3-9e2b-816e-ab95-000ba1e2dbb2). Never change My Verdict, My Notes, Strategy fit, Fit set by. |
 | Queue | Notion "Backtest Queue & Handoff Brief" (id 42a183e3-9e2b-8164-a5b5-d3c2506d92ae) |
 | Proposals sent to the Coach | `docs/S11-leaps-sleeve-proposal.md`, `docs/S12-momentum-sleeve-proposal.md` (copies live in the Coach project) |
@@ -20,11 +20,11 @@ Moved here from the "Trading & Portfolio Coach" project so research and coaching
 - Long runs (option strategies take 1–4 hours): schedule a check-in instead of waiting.
 - **Free tier logs are capped at 10 KB per backtest.** To export bulk data, put it in order tags (see `weekly_quote_logger_qc.py`) and read `backtests/orders/read`; analyse in the page with a JS port (e.g. `analysis/weekly_income_sim.js`) rather than moving the raw data out.
 - Results larger than the tool limit are saved to a file; convert with `analysis/qc_pull_to_json.py`.
-- QC projects: momentum 40961544 (defaults: RUN_REGIME False, UNIVERSE "spy", PERIOD "default"); S3 VIX gate 41036499; value-quality 41038944; Ravish weekly 3 41145721; sector rotation 40372719; weekly quote logger 41165955; TQQQ/UPRO 200-day 41297486; money-flow gauges 41304349; SOXL put wheel 41480682; oversold-day intraday check 41649716; premium seven (funds, single stocks, earnings) 41649857.
+- QC projects: momentum 40961544 (defaults: RUN_REGIME False, UNIVERSE "spy", PERIOD "default"); S3 VIX gate 41036499; value-quality 41038944; Ravish weekly 3 41145721; sector rotation 40372719; weekly quote logger 41165955; TQQQ/UPRO 200-day 41297486; money-flow gauges 41304349; SOXL put wheel 41480682; oversold-day intraday check 41649716; premium seven (funds, single stocks, earnings) 41649857; SPMO vs S12 41662446.
 - Known QC traps: option margin model rejects calendars (use the NO_MARGIN_CHECK pattern for defined-risk trades); option filters relative to the current price can drop held legs after big moves (keep strikes wide); set_holdings sells and buys together can reject buys (sell day 1, buy day 2); bad option marks can inflate drawdowns (use weekly closes).
 
-## Scoreboard (46 lessons)
-- **One candidate:** momentum, top 15 of the S&P 500, out at rank 30, market filter on new buys (S12). 2005–26: 16.4%/yr vs SPY 11.0%, after tax ≈ 13.5–14% vs 9.4–10.4%, max drawdown 41%. Out-of-sample 1999–2005: all gains from 1999, then ties SPY with a 55% drawdown. Promising, not proven.
+## Scoreboard (47 lessons)
+- **Former candidate (see lesson 47: weakened 2026-12-25):** momentum, top 15 of the S&P 500, out at rank 30, market filter on new buys (S12). 2005–26: 16.4%/yr vs SPY 11.0%, after tax ≈ 13.5–14% vs 9.4–10.4%, max drawdown 41%. Out-of-sample 1999–2005: all gains from 1999, then ties SPY with a 55% drawdown. Promising, not proven.
 - **Second candidate (narrow):** S13 selloff put-spread overlay on 90% SPY: 17.5%/yr vs 15.0% (2012–26), drawdown 31.5% vs 31.1%, but 2018/2022 much worse than SPY and half the profit from 2020. Paper trial proposed.
 - **Overlay, every week (run B, 2026-12-18):** put spread 1%→3% below every Friday, 5% risk on 90% SPY: 17.8%/yr vs 15.0%, drawdown 35–38% vs 32%, about +2 pts after tax, 678 trades +0.027R ± 0.024 (`results/weekly-put-overlay-runB-qc.md`). S13 rerun with the fix (2026-12-18): 18.6%/yr vs 15.0%, drawdown 33.8–34.4%, 73 trades +0.133R ± 0.089, still the better version.
 - **Leveraged trend timing (lessons 30–31):** 3x S&P 500 above its 200-day: +6 pts/yr pre-tax 1951–2026 but +0.5 pt after tax from 1971, drawdown 47–63%; walk-forward pick loses to SPY; only interesting in a tax-free account. Sam chose a paper-trial proposal: S14 (70% SPY + 30% UPRO sleeve, 200-day + vol<20%), `docs/S14-leveraged-trend-sleeve-proposal.md`. `results/tqqq-200dma.md`, `results/lev-timing-study.md` (local 75-year engine in `analysis/lev_timing/`; QC project 41297486).
@@ -44,8 +44,10 @@ Moved here from the "Trading & Portfolio Coach" project so research and coaching
 
 - **Tax-light funds (lesson 46, 2026-12-25):** nothing passes. SPMO held since 2015: 14.95% after tax vs SPY 12.07%, but t 1.0 and behind without its best three years; other momentum funds average zero. SPY + trend funds 11.4% vs 12.3% since 2010; quality, value, low volatility, small value and bond stacking all trail; GDE (gold) is too young and fails the 1975–92 model.
 
+- **SPMO vs S12 (lesson 47, 2026-12-25):** neither passes. After tax since Nov 2015: S12 as proposed about 10.3%, SPMO 14.6%, SPY 11.7% (S12's last 3 months estimated; it fell about 50% from its June high). SPMO's lead is from recent years: none in 2006-16. On S&P 500 members S12 trails SPY after tax from 2010. `results/spmo-vs-s12.md`, `analysis/spmo/`.
+
 ## Status of live decisions (owned by the Coach project)
-- **S12 momentum:** proposal; G-10 and G-20 exemptions decided by Sam 2026-12-14; S12-07 stop changed to "45% loss of capital" (pending approval). Paper scheduled task "Momentum S12 monthly signal" runs from 4 Jan 2027 (`live/momentum_signal.py`; checked against QC: same holdings 71 of 75).
+- **S12 momentum:** proposal, **evidence weakened 2026-12-25 (lesson 47): not recommended for real money**; G-10 and G-20 exemptions decided by Sam 2026-12-14; S12-07 stop changed to "45% loss of capital" (pending approval). Paper scheduled task "Momentum S12 monthly signal" runs from 4 Jan 2027 (`live/momentum_signal.py`; checked against QC: same holdings 71 of 75).
 - **S11 SPY LEAPs:** proposal; decision at the 9 Jan 2027 quarterly review; entry on a fixed date (11 Jan) if approved.
 
 ## What's left to test

@@ -1,0 +1,4 @@
+S12 d1           from 2015-11-03: pre-tax S12 12.8 SPMO 16.8 SPY 13.7 | after tax S12 10.3 SPMO 14.6 SPY 11.7 | $15,000 after tax: 45k / 68k / 51k
+S12 d15          from 2016-03-16: pre-tax S12 18.3 SPMO 17.8 SPY 14.5 | after tax S12 14.9 SPMO 15.5 SPY 12.4 | $15,000 after tax: 67k / 71k / 53k
+S12 d1 nofilter  from 2015-11-03: pre-tax S12 17.1 SPMO 16.8 SPY 13.7 | after tax S12 13.7 SPMO 14.6 SPY 11.7 | $15,000 after tax: 63k / 68k / 51k
+SPMO drop from its 2026 high -26.8

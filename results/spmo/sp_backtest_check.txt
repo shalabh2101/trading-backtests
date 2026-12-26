@@ -1,0 +1,10 @@
+1995-03..2001-06: S&P Momentum 21.0 vs S&P 500 17.4 (+3.6) | rebuild: 
+2001-06..2006-06: S&P Momentum 5.7 vs S&P 500 2.5 (+3.2) | rebuild: 500 largest 8.9
+2006-06..2011-06: S&P Momentum 2.8 vs S&P 500 2.9 (-0.1) | rebuild: 500 largest 0.3
+2011-06..2016-06: S&P Momentum 11.6 vs S&P 500 12.1 (-0.5) | rebuild: 500 largest 9.1 S&P members 10.9
+2016-06..2021-06: S&P Momentum 19.4 vs S&P 500 17.6 (+1.7) | rebuild: 500 largest 19.5 S&P members 17.9
+2021-06..2026-06: S&P Momentum 23.8 vs S&P 500 13.4 (+10.4) | rebuild: 500 largest 20.1 S&P members 21.7
+longer:
+2001-06..2016-06: S&P Momentum 6.7 vs S&P 500 5.7 (+0.9) | rebuild: 500 largest 6.0
+2006-06..2016-06: S&P Momentum 7.2 vs S&P 500 7.4 (-0.3) | rebuild: 500 largest 4.6
+2016-06..2026-06: S&P Momentum 21.6 vs S&P 500 15.5 (+6.1) | rebuild: 500 largest 19.8 S&P members 19.8

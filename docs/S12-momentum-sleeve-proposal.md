@@ -2,6 +2,8 @@
 
 **Status: PROPOSAL.** Sam approves it in chat (planned: January 2027 quarterly review); then it goes into claude/rulebook.md. Until then the monthly task runs in **paper mode** only.
 
+**Evidence update 2026-12-25 (`results/spmo-vs-s12.md`, lesson 47): Claude no longer recommends funding this.** The numbers below used the 500 largest companies. On S&P 500 members (S12-01), this version made about 10.3% a year after tax since Nov 2015, vs 11.7% for SPY and 14.6% for the SPMO fund. It fell about 50% from its June 2026 high to 20 Nov (estimated from free prices). The rules below are unchanged.
+
 Evidence: results/momentum-qc.md and LEARNINGS.md lesson 19. **Out-of-sample 1999–2005 (dot-com):** 16.3%/yr vs SPY 1.9%, all of it from 1999 (+196%); 2000–05 tied SPY (≈ −1%/yr) with a 55% drawdown. Plan for drawdowns of 55%, not 41%. QuantConnect, survivorship-free, 2005–2026, run B (market filter on new buys): **16.4%/yr vs SPY 11.0%**, after tax roughly 13.5–14% vs 9.4–10.4%; 2008 −14%; max drawdown 41% (2021–23); Sharpe 0.90 vs 0.73. Passed the rebalance-day test. **Not proven:** the profit comes from a handful of giant winners; without its best three years it trails SPY by about 1 pt/yr.
 
 Live signal: `live/momentum_signal.py` (same logic as `quantconnect/momentum_qc.py`). Checked against QuantConnect's own trades for Jun–Oct 2026: the same stocks held 71 of 75 times (14–15 of 15 each month; August exact). The remaining differences come from index-membership timing (e.g. MRVL and ECHO joining the S&P 500 in June 2026), not from the logic.

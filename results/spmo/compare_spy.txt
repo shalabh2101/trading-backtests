@@ -1,0 +1,57 @@
+
+===== results/spmo/qc_spy.txt to 2026-09-25
+S12 d1|gross|2015            2015-11-03 pre-tax    17.14 | SPMO  18.96 | SPY  14.50 | DD -35.6 vs SPY -33.7 | 412 trades, 40% won
+S12 d1|gross|2010            2010-01-05 pre-tax    15.35 | SPMO    -   | SPY  14.13 | DD -35.6 vs SPY -33.7 | 627 trades, 44% won
+S12 d1|net|2015              2015-11-03 after tax  13.57 | SPMO  16.59 | SPY  12.41 | DD -37.0 vs SPY -33.7 | 412 trades, 40% won
+S12 d1|net|2010              2010-01-05 after tax  12.11 | SPMO    -   | SPY  12.42 | DD -37.5 vs SPY -33.7 | 627 trades, 44% won
+S12 d15|gross|2015           2016-03-16 pre-tax    22.87 | SPMO  20.10 | SPY  15.38 | DD -38.3 vs SPY -33.7 | 371 trades, 45% won
+S12 d15|gross|2010           2010-01-19 pre-tax    17.73 | SPMO    -   | SPY  14.08 | DD -38.3 vs SPY -33.7 | 584 trades, 46% won
+S12 d15|net|2015             2016-03-16 after tax  18.32 | SPMO  17.62 | SPY  13.19 | DD -42.3 vs SPY -33.7 | 371 trades, 45% won
+S12 d15|net|2010             2010-01-19 after tax  14.18 | SPMO    -   | SPY  12.37 | DD -42.3 vs SPY -33.7 | 579 trades, 46% won
+S12 d1 nofilter|gross|2015   2015-11-03 pre-tax    21.93 | SPMO  18.96 | SPY  14.50 | DD -37.6 vs SPY -33.7 | 493 trades, 44% won
+S12 d1 nofilter|gross|2010   2010-01-05 pre-tax    19.03 | SPMO    -   | SPY  14.13 | DD -37.6 vs SPY -33.7 | 756 trades, 47% won
+S12 d1 nofilter|net|2015     2015-11-03 after tax  17.27 | SPMO  16.59 | SPY  12.41 | DD -41.4 vs SPY -33.7 | 493 trades, 44% won
+S12 d1 nofilter|net|2010     2010-01-05 after tax  14.96 | SPMO    -   | SPY  12.42 | DD -42.4 vs SPY -33.7 | 756 trades, 47% won
+S12 d1|net|2013              2013-01-03 after tax  14.24 | SPMO    -   | SPY  12.92 | DD -37.5 vs SPY -33.7 | 512 trades, 42% won
+S12 d1|net|2017              2017-01-04 after tax  12.96 | SPMO  18.13 | SPY  12.97 | DD -35.6 vs SPY -33.7 | 361 trades, 41% won
+S12 d1|net|2018              2018-01-03 after tax  12.15 | SPMO  17.10 | SPY  12.22 | DD -35.6 vs SPY -33.7 | 330 trades, 39% won
+S12 d1|net|2019              2019-03-04 after tax  16.62 | SPMO  18.43 | SPY  13.56 | DD -35.6 vs SPY -33.7 | 272 trades, 43% won
+S12 d1|net|2020              2020-01-03 after tax  16.95 | SPMO  19.20 | SPY  12.90 | DD -35.6 vs SPY -33.7 | 222 trades, 38% won
+S12 d1|net|2021              2021-01-05 after tax  18.34 | SPMO  18.36 | SPY  12.53 | DD -35.6 vs SPY -24.5 | 188 trades, 36% won
+CLONE|gross                  2010-01-19 pre-tax    16.16 | SPMO    -   | SPY  14.08 | DD -32.3 vs SPY -33.7 | 0 trades, 0% won
+
+ S12 d1|gross|2015
+  vs SPY: 2015-12..2026-09 17.3 vs 14.7; halves -4.1 / +9.4; lead +2.2/yr (95% -8.9 to +14.9); ahead 6/12 yrs; without best 3 -6.8 (2026,2022,2017); corr 0.57
+  vs SPMO: 2015-12..2026-09 17.3 vs 19.0; halves -4.4 / +1.2; lead -1.4/yr (95% -11.1 to +9.6); ahead 5/12 yrs; without best 3 -8.3 (2026,2022,2017); corr 0.73
+
+ S12 d1|net|2015
+  vs SPY: 2015-12..2026-09 15.8 vs 14.7; halves -5.5 / +8.0; lead +1.0/yr (95% -10.5 to +13.7); ahead 5/12 yrs; without best 3 -7.8 (2026,2022,2017); corr 0.56
+  vs SPMO: 2015-12..2026-09 15.8 vs 19.0; halves -5.8 / -0.2; lead -2.7/yr (95% -12.9 to +8.5); ahead 5/12 yrs; without best 3 -9.2 (2026,2022,2017); corr 0.72
+
+ S12 d15|gross|2015
+  vs SPY: 2016-04..2026-09 22.8 vs 15.3; halves -4.7 / +20.8; lead +6.4/yr (95% -5.3 to +20.1); ahead 6/11 yrs; without best 3 -3.8 (2026,2022,2025); corr 0.57
+  vs SPMO: 2016-04..2026-09 22.8 vs 19.8; halves -6.0 / +13.1; lead +2.5/yr (95% -7.8 to +14.8); ahead 5/11 yrs; without best 3 -5.3 (2026,2022,2025); corr 0.71
+
+ CLONE|gross
+  vs SPY: 2010-02..2026-09 16.8 vs 14.6; halves +0.9 / +3.6; lead +1.9/yr (95% -1.2 to +5.3); ahead 11/17 yrs; without best 3 -0.2 (2024,2025,2022); corr 0.89
+  vs SPMO: 2015-11..2026-09 17.7 vs 18.9; halves -1.1 / -1.3; lead -1.0/yr (95% -2.6 to +0.2); ahead 4/12 yrs; without best 3 -1.9 (2025,2024,2015); corr 0.98
+  vs SPY before launch: 2010-02..2015-10 15.0 vs 14.5; halves +4.7 / -3.5; lead +0.5/yr (95% -3.1 to +4.0); ahead 4/6 yrs; without best 3 -2.4 (2011,2010,2015); corr 0.94
+     after tax 12.41 vs 11.92; DD (monthly) -14.8 vs -16.2
+      S12 d1|gross|2015  S12 d1|net|2015  S12 d15|gross|2015  CLONE|gross  SPMO   SPY
+2010                NaN              NaN                 NaN         24.3   NaN  15.1
+2011                NaN              NaN                 NaN          6.1   NaN   1.9
+2012                NaN              NaN                 NaN         17.4   NaN  16.0
+2013                NaN              NaN                 NaN         28.2   NaN  32.3
+2014                NaN              NaN                 NaN          7.7   NaN  13.5
+2015               -0.5             -0.5                 NaN          5.1  -1.1   1.2
+2016               11.6             11.6                13.9          3.4   7.2  12.0
+2017               33.3             33.3                27.0         25.8  27.8  21.7
+2018              -14.9            -15.5                -6.2         -1.1  -0.9  -4.6
+2019               14.3              7.2                15.3         27.5  25.9  31.2
+2020               18.1             17.9                 6.3         25.4  27.8  18.3
+2021               -5.3             -5.1                 5.4         21.2  22.5  28.7
+2022                5.0              2.7                 4.5        -11.5 -10.5 -18.2
+2023               11.8             11.7                17.8         16.3  17.6  26.2
+2024               31.7             32.0                44.0         48.4  45.8  24.9
+2025               18.5             16.7                38.5         29.6  26.6  17.7
+2026               90.2             85.3               100.9         19.7  28.9  14.0
